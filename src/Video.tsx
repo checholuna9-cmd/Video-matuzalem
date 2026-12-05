@@ -1,56 +1,127 @@
 import React from 'react';
+import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {scenes as generatedScenes} from './generated-scenes';
-import {AbsoluteFill,Audio,Img,interpolate,Sequence,staticFile,useCurrentFrame} from 'remotion';
 
-type SceneData={start:number;duration:number;order:number;eyebrow:string;title:string;sub:string;accent:string};
-const scenes:SceneData[] = generatedScenes as unknown as SceneData[];
-
-const hills=(y:number,color:string,shift:number=0)=><path d={`M ${-120+shift} ${y+170} Q 150 ${y-80} 390 ${y+90} T 850 ${y+40} T 1250 ${y+150} V 1950 H -120Z`} fill={color}/>;
-const Figure=({x=540,y=1100,scale=1,cloak='#4a4140'}:{x?:number;y?:number;scale?:number;cloak?:string})=><g transform={`translate(${x} ${y}) scale(${scale})`}><ellipse cx="0" cy="340" rx="125" ry="25" fill="#090f17" opacity=".5"/><path d="M-52 35 Q-100 105 -125 330 L-80 350 L0 270 L80 350 L125 330 Q100 105 52 35Z" fill={cloak} stroke="#b18a5a" strokeWidth="5"/><path d="M-48 45 Q0 95 48 45 L30 175 L0 230 L-30 175Z" fill="#d1b58a" opacity=".65"/><circle cy="-8" r="54" fill="#b98765"/><path d="M-58 -25 Q-45 -95 20 -75 Q75 -60 57 10 Q35 -28 0 -30 Q-30 -10 -58 -25" fill="#d0c1a2"/><path d="M-52 2 Q-30 42 0 48 Q32 40 52 2 L40 70 Q0 110 -40 70Z" fill="#d0c1a2"/><path d="M-38 -12 Q-20 -25 -5 -13 M12 -13 Q28 -25 42 -10" stroke="#392b27" strokeWidth="5" fill="none"/></g>;
-
-const SceneArt:React.FC<{kind:number;frame:number;accent:string}> = ({kind,frame,accent})=>{
- const drift=interpolate(frame,[0,210],[0,65],{extrapolateRight:'clamp'});
- const stars=Array.from({length:34},(_,i)=><circle key={i} cx={(i*137)%1080} cy={(i*251)%1000} r={i%3===0?3:1.7} fill="#fff1d2" opacity={.2+((i*7)%7)/12}/>);
- return <svg viewBox="0 0 1080 1920" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" style={{position:'absolute',inset:0}}>
- <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stopColor={kind===4?'#182f45':kind===5?'#171a2b':'#101e30'}/><stop offset=".55" stopColor={kind===1?'#8c7357':kind===4?'#456b7c':'#394b55'}/><stop offset="1" stopColor="#171d26"/></linearGradient>
- <radialGradient id="sun"><stop stopColor="#fff0c5" stopOpacity=".95"/><stop offset="1" stopColor="#e6b66b" stopOpacity="0"/></radialGradient>
- <linearGradient id="water" x2="0" y2="1"><stop stopColor="#7298a5"/><stop offset="1" stopColor="#172e42"/></linearGradient>
- </defs>
- <rect width="1080" height="1920" fill="url(#sky)"/>
- <circle cx={kind===5?540:790} cy="600" r="420" fill="url(#sun)" opacity=".7"/>
- {kind===0||kind===5?stars:null}
- {kind===0&&<><g transform={`translate(${-drift} 0)`}>{hills(1050,'#273941')}{hills(1190,'#182a32',120)}</g><path d="M0 1450 Q250 1320 540 1450 T1080 1420 V1920 H0Z" fill="#121d25"/><g transform="translate(0 120)"><Figure x={540} y={1120} scale={1.9}/></g><path d="M120 1450 Q540 1370 960 1450" stroke={accent} strokeWidth="3" opacity=".35" fill="none"/></>}
- {kind===1&&<><g transform={`translate(${-drift} 0)`}>{hills(1020,'#65715e')}{hills(1190,'#3d5148',120)}<path d="M0 1260 L160 1000 L330 1260Z M210 1260 L450 900 L700 1260Z M620 1260 L850 980 L1100 1260Z" fill="#8b8068" opacity=".55"/><g fill="#b89a70" stroke="#4b443b" strokeWidth="8"><path d="M90 1190V900H300V1190Z M330 1200V980H540V1200Z M700 1190V890H930V1190Z"/><path d="M60 900L195 790L330 900Z M300 980L435 865L570 980Z M670 890L815 760L960 890Z"/></g><g fill="#263a3c"><rect x="145" y="1000" width="50" height="90"/><rect x="235" y="1000" width="40" height="90"/><rect x="390" y="1060" width="48" height="85"/><rect x="770" y="990" width="50" height="100"/></g></g><path d="M0 1360 Q300 1260 560 1360 T1080 1330 V1920 H0Z" fill="#283c34"/><g fill="#d0ad77"><circle cx="240" cy="1280" r="19"/><circle cx="835" cy="1260" r="20"/><circle cx="930" cy="1330" r="16"/></g><g stroke="#c2a17a" strokeWidth="12" fill="none"><path d="M240 1300v90m-28-55h56 M835 1280v95m-28-55h56 M930 1345v75"/></g></>}
- {kind===2&&<><path d="M0 1120 Q260 980 540 1120 T1080 1080 V1920H0Z" fill="#293b3d"/><g stroke="#d6b67c" strokeWidth="4" fill="none" opacity=".8"><path d="M150 1160V780H930"/><path d="M150 900H930 M150 1030H930" strokeDasharray="10 18" opacity=".45"/></g>{[{x:250,y:800,h:'930',n:'ADÁN'},{x:540,y:960,h:'800+',n:'PATRIARCAS'},{x:830,y:1080,h:'700+',n:'GENERACIONES'}].map((p,i)=><g key={i}><circle cx={p.x} cy={p.y} r="78" fill="#e0bd7d" opacity=".14"/><circle cx={p.x} cy={p.y} r="12" fill={accent}/><text x={p.x} y={p.y-115} fill="#f6e7c8" fontSize="62" fontWeight="bold" textAnchor="middle">{p.h}</text><text x={p.x} y={p.y+145} fill="#d6bd91" fontSize="24" letterSpacing="4" textAnchor="middle">{p.n}</text></g>)}<path d="M0 1320Q500 1200 1080 1320V1920H0Z" fill="#17262c"/></>}
- {kind===3&&<><g transform="translate(540 1040)">{[0,1,2].map((v)=><g key={v} transform={`translate(${(v-1)*260} 0)`}><circle r="118" fill="#d7c49b" opacity=".08" stroke={accent} strokeWidth="3"/><circle r="72" fill="none" stroke={accent} strokeWidth="3" opacity=".6"/><path d={v===0?'M-60 30Q0 -80 60 30M-40 50V-20M0 50V-55M40 50V-20':v===1?'M0 -75C-90 -10 -70 70 0 75C70 70 90 -10 0 -75Z M0 -65V65':'M-70 0H70M0 -70V70M-50 -50L50 50M50 -50L-50 50'} stroke={accent} strokeWidth="8" fill="none" strokeLinecap="round"/></g>)}</g><path d="M0 1370Q540 1240 1080 1370V1920H0Z" fill="#1a2933"/><g fill="#cbb58a" opacity=".8"><circle cx="540" cy="1430" r="5"/><circle cx="500" cy="1500" r="3"/><circle cx="600" cy="1540" r="4"/></g></>}
- {kind===4&&<><path d="M0 980Q200 880 390 980T780 960T1200 1000V1920H0Z" fill="#486d7b" opacity=".5"/><path d={`M-80 ${1250+Math.sin(frame/13)*24} Q180 ${1080+Math.sin(frame/13)*24} 400 1250 T900 1250 T1200 1220 V1920H-80Z`} fill="url(#water)"/><path d={`M-80 ${1440+Math.sin(frame/10)*30} Q180 ${1280+Math.sin(frame/10)*30} 400 1440 T900 1440 T1200 1410`} fill="none" stroke="#b6d1d4" strokeWidth="14" opacity=".55"/><path d="M80 1110Q540 1030 1000 1110" stroke="#d2e0dc" strokeWidth="6" fill="none" opacity=".45"/><g transform="translate(540 1050)"><path d="M-330 0L-250 -150H250L330 0Z" fill="#4b382b" stroke="#d0ae7a" strokeWidth="9"/><path d="M-250 -150L-180 -260H180L250 -150Z" fill="#654b36" stroke="#d0ae7a" strokeWidth="9"/><path d="M-70 -260V-390H70V-260" fill="#654b36" stroke="#d0ae7a" strokeWidth="8"/><path d="M-300 0L-260 90H260L300 0" fill="#322c2a" stroke="#d0ae7a" strokeWidth="8"/></g><path d="M0 1610Q540 1490 1080 1610V1920H0Z" fill="#142638"/></>}
- {kind===5&&<><g transform="translate(0 120)">{hills(1160,'#33454a')}{hills(1280,'#1b3038',100)}</g><path d="M0 1430Q540 1310 1080 1430V1920H0Z" fill="#14222b"/><g transform="translate(540 1170)"><path d="M-310 80L0 -80L310 80L260 130H-260Z" fill="#8b6746" stroke="#d6b57e" strokeWidth="8"/><path d="M-260 80L0 240L260 80" fill="#ead8b2"/><path d="M0 -80V240" stroke="#a78659" strokeWidth="7"/><path d="M-310 80L-260 130M310 80L260 130" stroke="#e5c995" strokeWidth="6"/></g><path d="M540 500V950" stroke="#f4d99c" strokeWidth="5" opacity=".4"/></>}
- </svg>;
+type SceneData = {
+  start: number; duration: number; order: number;
+  eyebrow: string; title: string; sub: string; accent: string;
 };
 
-const Scene:React.FC<{v:SceneData}> = ({v})=>{
- const f=useCurrentFrame();
- const enter=interpolate(f,[0,28],[0,1],{extrapolateRight:'clamp'});
- const zoom=interpolate(f,[0,v.duration],[1.08,1],{extrapolateRight:'clamp'});
- const titleSize=v.title.length>20?62:v.title.length>14?72:104;
- return <AbsoluteFill style={{background:'#101b29',color:'#f6ead2',overflow:'hidden'}}>
- <Img src={staticFile(`scenes/scene-${v.order}.png`)} style={{width:'100%',height:'100%',objectFit:'cover',position:'absolute'}}/>
- <AbsoluteFill style={{background:'linear-gradient(180deg,rgba(5,12,20,.58) 0%,transparent 34%,transparent 60%,rgba(4,10,17,.84) 100%)'}}/>
- <AbsoluteFill style={{justifyContent:'space-between',alignItems:'center',padding:'150px 66px 105px',textAlign:'center'}}>
- <div style={{fontSize:23,fontWeight:700,letterSpacing:4,color:v.accent,opacity:enter}}>{v.eyebrow}</div>
- <div style={{transform:`scale(${zoom}) translateY(${(1-enter)*35}px)`,opacity:enter,width:'100%',marginTop:400}}>
- <div style={{fontSize:titleSize,fontWeight:900,letterSpacing:1,lineHeight:1.08,textShadow:'0 8px 35px #000',fontFamily:'Georgia,serif'}}>{v.title}</div>
- <div style={{fontSize:38,letterSpacing:5,fontWeight:700,color:v.accent,marginTop:30,textShadow:'0 4px 18px #000'}}>{v.sub}</div>
- 
- 
- </div>
- <div style={{width:'100%'}}>
- <div style={{height:3,background:'#ffffff35',width:'100%'}}><div style={{height:3,width:`${(v.start+f)/1800*100}%`,background:v.accent}}/></div>
- <div style={{display:'flex',justifyContent:'space-between',marginTop:16,fontSize:18,letterSpacing:3,color:'#d9c9ab'}}><span>DOCUMENTAL BÍBLICO</span><span>60 SEC</span></div>
- </div>
- </AbsoluteFill>
- </AbsoluteFill>;
+const scenes = generatedScenes as unknown as SceneData[];
+const W = 1080, H = 1920;
+
+const Cloud: React.FC<{x:number;y:number;s?:number}> = ({x,y,s=1}) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`} fill="#d9d4c4" stroke="#172b36" strokeWidth="9" strokeLinejoin="round">
+    <path d="M-130 35 Q-150 -35 -82 -48 Q-55 -125 18 -91 Q74 -145 119 -74 Q192 -83 194 -10 Q246 34 192 65 H-100 Q-146 64 -130 35Z"/>
+  </g>
+);
+const Person: React.FC<{x:number;y:number;s?:number;color?:string}> = ({x,y,s=1,color="#d7b477"}) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`} stroke="#142833" strokeWidth="9" strokeLinejoin="round">
+    <circle cy="-95" r="42" fill="#c58c68"/>
+    <path d="M-43 -105 Q-28 -164 22 -145 Q56 -125 40 -78 Q12 -103 -43 -105Z" fill="#40352e"/>
+    <path d="M-50 -48 Q0 -78 50 -48 L88 155 L-85 155Z" fill={color}/>
+    <path d="M-35 -35 L0 75 L36 -35" fill="none" stroke="#f1dfb8" strokeWidth="8"/>
+    <path d="M-70 155 L-85 225 M70 155 L85 225" stroke="#142833" strokeWidth="17"/>
+  </g>
+);
+const Waves: React.FC<{frame:number; y:number; color?:string}> = ({frame,y,color="#4c8b9a"}) => {
+  const shift = (frame*3)%180;
+  return <g transform={`translate(${-shift} 0)`} fill="none" stroke={color} strokeWidth="13" strokeLinecap="round">
+    {Array.from({length:8},(_,i)=><path key={i} d={`M${i*180} ${y+Math.sin((frame+i*9)/10)*18} q45 -35 90 0 t90 0`}/>)}
+    <path d={`M0 ${y+65} Q240 ${y+25} 480 ${y+65} T960 ${y+65} T1440 ${y+65}`} opacity=".45"/>
+  </g>;
+};
+const Raindrops: React.FC<{frame:number}> = ({frame}) => <g fill="#9ed1d5" opacity=".95">
+  {Array.from({length:34},(_,i)=>{
+    const x=(i*83+40)%1080, y=((i*137+frame*13)%760)+420;
+    return <path key={i} d={`M${x} ${y} q-20 32 0 48 q20 -16 0 -48`} />;
+  })}
+</g>;
+
+const SceneIllustration: React.FC<{kind:number;frame:number}> = ({kind,frame}) => {
+  const drift = Math.sin(frame/28)*24;
+  return <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{position:"absolute",inset:0}}>
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#142a3a"/><stop offset="1" stopColor="#456777"/></linearGradient>
+      <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#b58a58"/><stop offset="1" stopColor="#594a3c"/></linearGradient>
+    </defs>
+    <rect width={W} height={H} fill="url(#bg)"/>
+    <circle cx="830" cy="420" r="190" fill="#e7c98f" opacity=".2"/>
+    {kind===0 && <>
+      <Cloud x={260+drift} y={490} s={1.1}/><Cloud x={850-drift} y={620} s={.8}/>
+      <path d="M0 1220 Q260 1070 520 1200 T1080 1160 V1920 H0Z" fill="url(#ground)" stroke="#172b36" strokeWidth="10"/>
+      <path d="M0 1420 Q280 1290 560 1420 T1080 1370" fill="none" stroke="#d8b47b" strokeWidth="16"/>
+      <Person x={540} y={1190} s={1.25}/>
+      <g fill="#f0d49c" fontSize="90" fontWeight="bold"><text x="170" y="900">?</text><text x="850" y="1040">?</text></g>
+    </>}
+    {kind===1 && <>
+      <circle cx="540" cy="630" r="170" fill="#edce91" opacity=".85"/>
+      <path d="M0 1180 Q260 1030 540 1170 T1080 1120 V1920 H0Z" fill="#557b5c" stroke="#172b36" strokeWidth="10"/>
+      <path d="M0 1430 Q300 1290 600 1430 T1080 1390 V1920 H0Z" fill="#345a4a"/>
+      {Array.from({length:9},(_,i)=><g key={i} transform={`translate(${100+i*115} 0)`}><path d={`M0 1370 Q-25 1200 0 1100`} stroke="#243d32" strokeWidth="18" fill="none"/><circle cx="0" cy="1080" r={55+(i%3)*12} fill={i%2?"#73936a":"#8aa36d"} stroke="#203b32" strokeWidth="8"/></g>)}
+      {Array.from({length:12},(_,i)=><path key={i} d={`M${90+i*82} 1500 q-35 -85 0 -150 q35 65 0 150`} fill="none" stroke="#c5d7b3" strokeWidth="9" opacity=".75" transform={`translate(0 ${-((frame*2+i*30)%150)})`}/>)}
+      <Person x={550} y={1270} s={.8} color="#c9a36f"/>
+    </>}
+    {kind===2 && <>
+      <path d="M0 1180 Q260 1080 540 1180 T1080 1150 V1920 H0Z" fill="#b9976d" stroke="#172b36" strokeWidth="10"/>
+      <path d="M0 1350 Q250 1260 540 1350 T1080 1310 V1920 H0Z" fill="#4b8c9a" stroke="#172b36" strokeWidth="10"/>
+      <Waves frame={frame} y={1430}/>
+      <path d="M0 1150 Q260 1050 520 1150 T1080 1110" fill="none" stroke="#f1d8a7" strokeWidth="16"/>
+      <g fill="#e6c78f" stroke="#172b36" strokeWidth="8"><circle cx="250" cy="850" r="95"/><circle cx="820" cy="760" r="65"/></g>
+      <text x="540" y="610" fill="#f5e5c7" fontSize="44" fontWeight="bold" textAnchor="middle" letterSpacing="8">TIERRA Y MARES</text>
+    </>}
+    {kind===3 && <>
+      <Cloud x={540+drift} y={650} s={1.8}/>
+      <Raindrops frame={frame}/>
+      <path d="M0 1320 Q260 1240 540 1320 T1080 1280 V1920 H0Z" fill="#5b7b72" stroke="#172b36" strokeWidth="10"/>
+      <Person x={540} y={1270} s={.95}/>
+      <g fill="#9ed1d5" opacity=".65"><ellipse cx="540" cy={1550} rx="380" ry="45"/></g>
+    </>}
+    {kind===4 && <>
+      <Cloud x={230-drift} y={470} s={1.2}/><Cloud x={800+drift} y={570} s={1.5}/>
+      <Raindrops frame={frame}/>
+      <rect x="0" y="1170" width="1080" height="750" fill="#39758a" opacity=".9"/>
+      <Waves frame={frame} y={1330} color="#a5d5d8"/><Waves frame={frame+30} y={1580} color="#8fc2ce"/>
+      <g transform={`translate(540 ${1030+Math.sin(frame/12)*10})`} stroke="#172b36" strokeWidth="12" strokeLinejoin="round">
+        <path d="M-340 0 L340 0 L245 190 H-245Z" fill="#a9794e"/>
+        <path d="M-245 -5 L-180 -180 H180 L245 -5Z" fill="#d7b77e"/>
+        <path d="M-85 -180 V-320 H85 V-180" fill="#b98d5b"/>
+        <path d="M-340 0 H340" stroke="#f0d7a6" strokeWidth="15"/>
+      </g>
+    </>}
+    {kind===5 && <>
+      <circle cx="540" cy="930" r="360" fill="#4b8992" stroke="#172b36" strokeWidth="18"/>
+      <path d="M300 700 Q390 610 480 690 L500 820 L390 900 L280 840Z M600 650 Q760 640 800 780 L720 890 L620 850 L570 760Z M400 1020 L540 960 L650 1040 L610 1190 L450 1210Z" fill="#78956a" stroke="#172b36" strokeWidth="10"/>
+      <path d="M200 960 Q540 900 880 960" fill="none" stroke="#b9dfe0" strokeWidth="13" opacity=".8"/>
+      <g fill="#f0d49c" fontSize="80" fontWeight="bold"><text x="140" y="500">?</text><text x="850" y="1320">?</text></g>
+      <path d="M0 1510 Q270 1430 540 1510 T1080 1480 V1920 H0Z" fill="#203b49"/>
+    </>}
+  </svg>;
 };
 
-export const Matusalen:React.FC=()=> <AbsoluteFill style={{background:'#101820'}}>{scenes.map((v,i)=><Sequence key={i} from={v.start} durationInFrames={v.duration}><Scene v={v}/></Sequence>)}<Audio src={staticFile('audio/narracion-ajustada.mp3')}/></AbsoluteFill>;
+const Scene: React.FC<{v:SceneData}> = ({v}) => {
+  const frame=useCurrentFrame();
+  const enter=interpolate(frame,[0,22],[0,1],{extrapolateRight:"clamp"});
+  const lift=interpolate(frame,[0,26],[65,0],{extrapolateRight:"clamp"});
+  const titleSize=v.title.length>22?58:v.title.length>15?70:94;
+  return <AbsoluteFill style={{background:"#142a3a",color:"#fff0d2",overflow:"hidden"}}>
+    <SceneIllustration kind={v.order-1} frame={frame}/>
+    <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(9,20,29,.18) 0%,rgba(9,20,29,0) 42%,rgba(9,20,29,.82) 100%)"}}/>
+    <AbsoluteFill style={{alignItems:"center",justifyContent:"space-between",padding:"130px 64px 105px",textAlign:"center"}}>
+      <div style={{fontSize:22,fontWeight:800,letterSpacing:5,color:v.accent,opacity:enter}}>{v.eyebrow}</div>
+      <div style={{width:"100%",transform:`translateY(${lift}px)`,opacity:enter,marginTop:360}}>
+        <div style={{fontFamily:"Arial,sans-serif",fontSize:titleSize,fontWeight:900,lineHeight:1.08,letterSpacing:1,textShadow:"0 5px 25px #08131b"}}>{v.title}</div>
+        <div style={{fontSize:34,fontWeight:700,color:v.accent,marginTop:28,lineHeight:1.25,textShadow:"0 3px 15px #08131b"}}>{v.sub}</div>
+      </div>
+      <div style={{width:"100%"}}>
+        <div style={{height:5,background:"#ffffff35",width:"100%"}}><div style={{height:5,width:`${((v.start+frame)/1800)*100}%`,background:v.accent}}/></div>
+        <div style={{display:"flex",justifyContent:"space-between",marginTop:16,fontSize:18,letterSpacing:3,color:"#d9c9ab"}}><span>DOCUMENTAL BÍBLICO</span><span>60 SEC</span></div>
+      </div>
+    </AbsoluteFill>
+  </AbsoluteFill>;
+};
+
+export const Matusalen:React.FC=()=> <AbsoluteFill style={{background:"#142a3a"}}>
+  {scenes.map((v,i)=><Sequence key={i} from={v.start} durationInFrames={v.duration}><Scene v={v}/></Sequence>)}
+  <Audio src={staticFile("audio/narracion-ajustada.mp3")}/>
+</AbsoluteFill>;
