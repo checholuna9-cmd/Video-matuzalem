@@ -67,3 +67,5 @@ jobs:
             out/video-final.mp4
             output/guion-gemini.txt
           retention-days: 7
+
+# Activacion del flujo de generacion de Babel.
