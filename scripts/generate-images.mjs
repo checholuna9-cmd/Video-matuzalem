@@ -161,7 +161,7 @@ for(let index=0;index<shots.length;index++){
  // Agnes free tier rate limit guard.
  await sleep(3500);
 }
-await writeFile('output/provider-images.json',JSON.stringify({provider:ovhGenerated?'Agnes AI + OVHcloud SDXL':'Agnes AI',model,agnesGenerated,ovhGenerated,reused:18-missingCount,generated:generatedCount,missing:0,forced:forceRegenerate},null,2));
+await writeFile('output/provider-images.json',JSON.stringify({provider:ovhGenerated?'Agnes AI + OVHcloud SDXL':'Agnes AI',model,agnesGenerated,ovhGenerated,reused:shots.length-missingCount,generated:generatedCount,missing:0,forced:forceRegenerate},null,2));
 await recordProviderEvent('images',{provider:ovhGenerated?'Agnes AI + OVHcloud SDXL':'Agnes AI',status:'complete',reused:18-missingCount,generated:generatedCount,agnesGenerated,ovhGenerated});
-await writeFile('src/generated-shot-count.ts','export const generatedShotCount = 18;\n');
-console.log('Las 18 imágenes originales están listas.');
+await writeFile('src/generated-shot-count.ts','export const generatedShotCount = '+shots.length+';\n');
+console.log('Las '+shots.length+' imágenes originales están listas.');
