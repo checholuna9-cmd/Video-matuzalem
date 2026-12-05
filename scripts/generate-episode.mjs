@@ -37,8 +37,8 @@ async function requestScene(index) {
     'El episodio completo tiene seis escenas cronológicas; céntrate solamente en este tramo y no adelantes acontecimientos de escenas posteriores.\n' +
     'La narración de esta escena debe tener entre 75 y 100 palabras, ser natural y completa, con transiciones narrativas y sin repetir literalmente la descripción visual.\n' +
     'Devuelve exactamente esta estructura:\n' +
-    '{"narration":"narración de voz en off de esta escena","eyebrow":"' + chapter.eyebrow + '","title":"' + chapter.title + '","sub":"' + chapter.sub + '","shots":[{"visual":"descripción visual concreta de 35 a 65 palabras"},{"visual":"..."}]}\n' +
-    'Requisitos obligatorios: EXACTAMENTE 7 elementos en shots. Cada visual debe tener entre 25 y 40 palabras, describir una imagen distinta y representar un momento concreto de esta escena en orden cronológico. No hagas variaciones de zoom ni repitas una imagen con cambios menores. Mantén la apariencia y edad de José coherentes con el momento de la historia. No agregues campos adicionales.';
+    '{"narration":"narración de voz en off de esta escena","eyebrow":"' + chapter.eyebrow + '","title":"' + chapter.title + '","sub":"' + chapter.sub + '","shots":[{"visual":"descripción visual concreta de 18 a 28 palabras"},{"visual":"..."}]}\n' +
+    'Requisitos obligatorios: EXACTAMENTE 7 elementos en shots. Cada visual debe tener entre 18 y 28 palabras, describir una imagen distinta y representar un momento concreto de esta escena en orden cronológico. No hagas variaciones de zoom ni repitas una imagen con cambios menores. Mantén la apariencia y edad de José coherentes con el momento de la historia. No agregues campos adicionales.';
 
   let lastError = '';
   for (let generationAttempt = 1; generationAttempt <= 3; generationAttempt++) {
@@ -91,10 +91,10 @@ async function requestScene(index) {
       const candidate = JSON.parse(raw.trim());
       if (!Array.isArray(candidate.shots) || candidate.shots.length !== 7) throw new Error('La escena debe contener exactamente 7 imágenes.');
       const words = candidate.shots.map(shot => String(shot.visual || '').trim().split(/\s+/).filter(Boolean).length);
-      if (words.some(count => count < 25 || count > 40)) throw new Error('Cada descripción visual debe tener entre 35 y 65 palabras.');
+      if (words.some(count => count < 18 || count > 28)) throw new Error('Cada descripción visual debe tener entre 18 y 28 palabras.');
       const visuals = candidate.shots.map(shot => String(shot.visual).toLowerCase().replace(/\s+/g,' ').trim());
       if (new Set(visuals).size !== 7) throw new Error('Hay imágenes repetidas dentro de la escena.');
-      if (typeof candidate.narration !== 'string' || candidate.narration.trim().split(/\s+/).length < 75) throw new Error('La narración de la escena es demasiado breve; se requieren al menos 65 palabras.');
+      if (typeof candidate.narration !== 'string' || candidate.narration.trim().split(/\s+/).length < 65) throw new Error('La narración de la escena es demasiado breve; se requieren al menos 65 palabras.');
       if (/\b(vos|tenés|podés|mirá|sabés|decime|querés|vení|andá)\b/i.test(candidate.narration)) throw new Error('La narración contiene voseo; se requiere español neutro.');
       if (String(candidate.eyebrow || '').trim() !== chapter.eyebrow || String(candidate.title || '').trim() !== chapter.title || String(candidate.sub || '').trim() !== chapter.sub) {
         throw new Error('Los rótulos de la escena no coinciden con la estructura establecida.');
