@@ -25,7 +25,7 @@ jobs:
       - name: Generar narración con ElevenLabs
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVENLABS_VOICE_ID: re0TIEv8CfCZJ9nnGeLn
+          ELEVENLABS_VOICE_ID: ifgQptCyquMG1K4fdoT3
         run: |
           node --input-type=module <<'NODE'
           import {readFile, mkdir, writeFile} from 'node:fs/promises';
