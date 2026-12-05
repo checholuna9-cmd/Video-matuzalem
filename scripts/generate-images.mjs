@@ -17,7 +17,7 @@ await mkdir(outDir,{recursive:true});
 const endpoint='https://apihub.agnes-ai.com/v1/images/generations';
 const model='agnes-image-2.1-flash';
 const style='Ilustración 2D minimalista y cinematográfica para documental bíblico, composición vertical 2:3, un único sujeto o símbolo protagonista, siluetas limpias, pocos elementos cuidadosamente elegidos, amplio espacio negativo, formas legibles en pantalla móvil, tinta oscura expresiva, sombreado tipo cel animation, textura sutil de papel, paleta limitada azul noche, oro envejecido y tonos tierra, luz dramática controlada. Cada imagen debe tener composición y acción distintas. Una sola escena completa, sin collage ni paneles, sin texto ni letras, sin logotipos ni marcas de agua, no fotografía ni 3D.';
-const character='Cuando José aparezca, mantenerlo reconocible: joven hebreo de piel oliva, cabello oscuro ondulado hasta los hombros, barba corta, rostro ovalado; en su juventud viste túnica de colores tierra con detalles azul profundo y ocre; en Egipto usa vestimenta egipcia sobria acorde a su posición. No introducir vestuario moderno.';
+const character='Contexto bíblico anterior al diluvio: antiguo Cercano Oriente, vestimenta sencilla y arquitectura sobria de época. No incluir a José ni elementos egipcios faraónicos. Representar los Nefilim con prudencia y sin inventar rasgos físicos que el texto bíblico no describe.';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 let lastOvhRequestAt=0;
