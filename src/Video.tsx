@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {scenes as generatedScenes} from './generated-scenes';
 
 type SceneData = {
@@ -25,7 +25,7 @@ const Person: React.FC<{x:number;y:number;s?:number;color?:string}> = ({x,y,s=1,
   </g>
 );
 const Waves: React.FC<{frame:number; y:number; color?:string}> = ({frame,y,color="#4c8b9a"}) => {
-  const shift = (frame*3)%180;
+  const shift = (frame*6)%180;
   return <g transform={`translate(${-shift} 0)`} fill="none" stroke={color} strokeWidth="13" strokeLinecap="round">
     {Array.from({length:8},(_,i)=><path key={i} d={`M${i*180} ${y+Math.sin((frame+i*9)/10)*18} q45 -35 90 0 t90 0`}/>)}
     <path d={`M0 ${y+65} Q240 ${y+25} 480 ${y+65} T960 ${y+65} T1440 ${y+65}`} opacity=".45"/>
@@ -33,14 +33,14 @@ const Waves: React.FC<{frame:number; y:number; color?:string}> = ({frame,y,color
 };
 const Raindrops: React.FC<{frame:number}> = ({frame}) => <g fill="#9ed1d5" opacity=".95">
   {Array.from({length:34},(_,i)=>{
-    const x=(i*83+40)%1080, y=((i*137+frame*13)%760)+420;
+    const x=(i*83+40)%1080, y=((i*137+frame*21)%760)+420;
     return <path key={i} d={`M${x} ${y} q-20 32 0 48 q20 -16 0 -48`} />;
   })}
 </g>;
 
 const SceneIllustration: React.FC<{kind:number;frame:number}> = ({kind,frame}) => {
-  const drift = Math.sin(frame/28)*24;
-  return <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{position:"absolute",inset:0}}>
+  const drift = Math.sin(frame/22)*48;
+  return <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{position:"absolute",inset:0,transform:`scale(${1.045+Math.sin(frame/48)*0.035}) translate(${Math.sin(frame/27)*15}px,${Math.cos(frame/39)*12}px)`,transformOrigin:"center"}}>
     <defs>
       <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#142a3a"/><stop offset="1" stopColor="#456777"/></linearGradient>
       <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#b58a58"/><stop offset="1" stopColor="#594a3c"/></linearGradient>
@@ -51,7 +51,7 @@ const SceneIllustration: React.FC<{kind:number;frame:number}> = ({kind,frame}) =
       <Cloud x={260+drift} y={490} s={1.1}/><Cloud x={850-drift} y={620} s={.8}/>
       <path d="M0 1220 Q260 1070 520 1200 T1080 1160 V1920 H0Z" fill="url(#ground)" stroke="#172b36" strokeWidth="10"/>
       <path d="M0 1420 Q280 1290 560 1420 T1080 1370" fill="none" stroke="#d8b47b" strokeWidth="16"/>
-      <Person x={540} y={1190} s={1.25}/>
+      <Person x={540+Math.sin(frame/17)*22} y={1190+Math.sin(frame/11)*8} s={1.25}/>
       <g fill="#f0d49c" fontSize="90" fontWeight="bold"><text x="170" y="900">?</text><text x="850" y="1040">?</text></g>
     </>}
     {kind===1 && <>
@@ -60,7 +60,7 @@ const SceneIllustration: React.FC<{kind:number;frame:number}> = ({kind,frame}) =
       <path d="M0 1430 Q300 1290 600 1430 T1080 1390 V1920 H0Z" fill="#345a4a"/>
       {Array.from({length:9},(_,i)=><g key={i} transform={`translate(${100+i*115} 0)`}><path d={`M0 1370 Q-25 1200 0 1100`} stroke="#243d32" strokeWidth="18" fill="none"/><circle cx="0" cy="1080" r={55+(i%3)*12} fill={i%2?"#73936a":"#8aa36d"} stroke="#203b32" strokeWidth="8"/></g>)}
       {Array.from({length:12},(_,i)=><path key={i} d={`M${90+i*82} 1500 q-35 -85 0 -150 q35 65 0 150`} fill="none" stroke="#c5d7b3" strokeWidth="9" opacity=".75" transform={`translate(0 ${-((frame*2+i*30)%150)})`}/>)}
-      <Person x={550} y={1270} s={.8} color="#c9a36f"/>
+      <Person x={550+Math.sin(frame/19)*18} y={1270+Math.sin(frame/13)*7} s={.8} color="#c9a36f"/>
     </>}
     {kind===2 && <>
       <path d="M0 1180 Q260 1080 540 1180 T1080 1150 V1920 H0Z" fill="#b9976d" stroke="#172b36" strokeWidth="10"/>
@@ -74,7 +74,7 @@ const SceneIllustration: React.FC<{kind:number;frame:number}> = ({kind,frame}) =
       <Cloud x={540+drift} y={650} s={1.8}/>
       <Raindrops frame={frame}/>
       <path d="M0 1320 Q260 1240 540 1320 T1080 1280 V1920 H0Z" fill="#5b7b72" stroke="#172b36" strokeWidth="10"/>
-      <Person x={540} y={1270} s={.95}/>
+      <Person x={540+Math.sin(frame/16)*20} y={1270+Math.sin(frame/10)*9} s={.95}/>
       <g fill="#9ed1d5" opacity=".65"><ellipse cx="540" cy={1550} rx="380" ry="45"/></g>
     </>}
     {kind===4 && <>
@@ -82,7 +82,7 @@ const SceneIllustration: React.FC<{kind:number;frame:number}> = ({kind,frame}) =
       <Raindrops frame={frame}/>
       <rect x="0" y="1170" width="1080" height="750" fill="#39758a" opacity=".9"/>
       <Waves frame={frame} y={1330} color="#a5d5d8"/><Waves frame={frame+30} y={1580} color="#8fc2ce"/>
-      <g transform={`translate(540 ${1030+Math.sin(frame/12)*10})`} stroke="#172b36" strokeWidth="12" strokeLinejoin="round">
+      <g transform={`translate(540 ${1030+Math.sin(frame/9)*22}) rotate(${Math.sin(frame/18)*2})`} stroke="#172b36" strokeWidth="12" strokeLinejoin="round">
         <path d="M-340 0 L340 0 L245 190 H-245Z" fill="#a9794e"/>
         <path d="M-245 -5 L-180 -180 H180 L245 -5Z" fill="#d7b77e"/>
         <path d="M-85 -180 V-320 H85 V-180" fill="#b98d5b"/>
@@ -101,7 +101,8 @@ const SceneIllustration: React.FC<{kind:number;frame:number}> = ({kind,frame}) =
 
 const Scene: React.FC<{v:SceneData}> = ({v}) => {
   const frame=useCurrentFrame();
-  const enter=interpolate(frame,[0,22],[0,1],{extrapolateRight:"clamp"});
+  const enter=interpolate(frame,[0,14],[0,1],{extrapolateRight:"clamp"});
+  const pulse=1+Math.sin(frame/9)*0.018;
   const lift=interpolate(frame,[0,26],[65,0],{extrapolateRight:"clamp"});
   const titleSize=v.title.length>22?58:v.title.length>15?70:94;
   return <AbsoluteFill style={{background:"#142a3a",color:"#fff0d2",overflow:"hidden"}}>
@@ -109,19 +110,27 @@ const Scene: React.FC<{v:SceneData}> = ({v}) => {
     <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(9,20,29,.18) 0%,rgba(9,20,29,0) 42%,rgba(9,20,29,.82) 100%)"}}/>
     <AbsoluteFill style={{alignItems:"center",justifyContent:"space-between",padding:"130px 64px 105px",textAlign:"center"}}>
       <div style={{fontSize:22,fontWeight:800,letterSpacing:5,color:v.accent,opacity:enter}}>{v.eyebrow}</div>
-      <div style={{width:"100%",transform:`translateY(${lift}px)`,opacity:enter,marginTop:360}}>
+      <div style={{width:"100%",transform:`translateY(${lift+Math.sin(frame/12)*9}px) scale(${pulse})`,opacity:enter,marginTop:360}}>
         <div style={{fontFamily:"Arial,sans-serif",fontSize:titleSize,fontWeight:900,lineHeight:1.08,letterSpacing:1,textShadow:"0 5px 25px #08131b"}}>{v.title}</div>
         <div style={{fontSize:34,fontWeight:700,color:v.accent,marginTop:28,lineHeight:1.25,textShadow:"0 3px 15px #08131b"}}>{v.sub}</div>
       </div>
       <div style={{width:"100%"}}>
-        <div style={{height:5,background:"#ffffff35",width:"100%"}}><div style={{height:5,width:`${((v.start+frame)/1800)*100}%`,background:v.accent}}/></div>
-        <div style={{display:"flex",justifyContent:"space-between",marginTop:16,fontSize:18,letterSpacing:3,color:"#d9c9ab"}}><span>DOCUMENTAL BÍBLICO</span><span>60 SEC</span></div>
+        <div style={{height:5,background:"#ffffff35",width:"100%"}}><div style={{height:5,width:`${Math.min(100,(frame/Math.max(1,v.duration))*100)}%`,background:v.accent}}/></div>
+        <div style={{display:"flex",justifyContent:"space-between",marginTop:16,fontSize:18,letterSpacing:3,color:"#d9c9ab"}}><span>DOCUMENTAL BÍBLICO</span><span>EN MOVIMIENTO</span></div>
       </div>
     </AbsoluteFill>
   </AbsoluteFill>;
 };
 
-export const Matusalen:React.FC=()=> <AbsoluteFill style={{background:"#142a3a"}}>
-  {scenes.map((v,i)=><Sequence key={i} from={v.start} durationInFrames={v.duration}><Scene v={v}/></Sequence>)}
-  <Audio src={staticFile("audio/narracion-ajustada.mp3")}/>
-</AbsoluteFill>;
+export const Matusalen:React.FC=()=> {
+  const {durationInFrames}=useVideoConfig();
+  const sceneFrames=Math.floor(durationInFrames/scenes.length);
+  return <AbsoluteFill style={{background:"#142a3a"}}>
+    {scenes.map((v,i)=>{
+      const start=i*sceneFrames;
+      const duration=i===scenes.length-1?durationInFrames-start:sceneFrames;
+      return <Sequence key={i} from={start} durationInFrames={duration}><Scene v={{...v,start,duration}}/></Sequence>;
+    })}
+    <Audio src={staticFile("audio/narracion.mp3")}/>
+  </AbsoluteFill>;
+};
