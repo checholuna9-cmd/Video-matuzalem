@@ -110,7 +110,7 @@ async function generate(shot,index){
  if(apiKey){
   for(let attempt=1;attempt<=3;attempt++){
    try{
-    const requestBody={model,prompt,size:'1024x1536',seed:73100+index*997};
+    const requestBody={model,prompt,size:'1024x1536',seed:100+((index*47)%900)};
     const response=await fetch(endpoint,{
      method:'POST',
      headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},
