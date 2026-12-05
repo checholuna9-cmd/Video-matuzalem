@@ -2,7 +2,8 @@ import {mkdir, readFile, writeFile} from 'node:fs/promises';
 
 const apiKey = process.env.OPENROUTER_API_KEY;
 const topic = process.env.VIDEO_TOPIC || 'José de Egipto: de esclavo a gobernador, una historia de traición, fe y perdón';
-const model = 'nvidia/nemotron-3-ultra-550b-a55b:free';
+// Free-only automatic routing; no paid model is ever selected.
+const models = ['openrouter/free','nvidia/nemotron-3-ultra-550b-a55b:free','google/gemma-3-27b-it:free'];
 if (!apiKey) throw new Error('Falta el secreto OPENROUTER_API_KEY en GitHub Actions.');
 
 const fixed = [
@@ -54,7 +55,7 @@ async function requestScene(index) {
             'X-Title':'Documentales bíblicos'
           },
           body:JSON.stringify({
-            model:model,
+            model:models[(apiAttempt - 1) % models.length],
             messages:[{role:'user',content:prompt + (lastError ? '\nCorrige este error de validación y devuelve el objeto completo: ' + lastError : '')}],
             temperature:0.25,
             max_tokens:5000,
@@ -75,7 +76,7 @@ async function requestScene(index) {
       if (![408,425,429,500,502,503,504].includes(response.status) || apiAttempt === 3) {
         throw new Error('OpenRouter falló en escena ' + (index + 1) + ': ' + lastError);
       }
-      console.warn('OpenRouter HTTP ' + response.status + '; reintentando escena ' + (index + 1) + '.');
+      console.warn('OpenRouter HTTP ' + response.status + ' con modelo ' + models[(apiAttempt - 1) % models.length] + '; probando otro modelo gratuito.');
       await new Promise(resolve => setTimeout(resolve,Math.min(4000 * Math.pow(2,apiAttempt - 1),20000)));
     }
 
@@ -99,7 +100,7 @@ async function requestScene(index) {
       if (String(candidate.eyebrow || '').trim() !== chapter.eyebrow || String(candidate.title || '').trim() !== chapter.title || String(candidate.sub || '').trim() !== chapter.sub) {
         throw new Error('Los rótulos de la escena no coinciden con la estructura establecida.');
       }
-      console.log('Escena ' + (index + 1) + '/6 validada: 7 imágenes y narración de ' + candidate.narration.trim().split(/\s+/).length + ' palabras.');
+      console.log('Escena ' + (index + 1) + '/6 validada con modelo gratuito ' + models[(apiAttempt - 1) % models.length] + ': 7 imágenes y narración de ' + candidate.narration.trim().split(/\s+/).length + ' palabras.');
       return candidate;
     } catch (error) {
       lastError = error.message;
