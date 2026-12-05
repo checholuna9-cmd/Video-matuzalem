@@ -1,3 +1,4 @@
+import {recordProviderEvent} from './provider-manager.mjs';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 
 const apiKey=process.env.AGNES_API_KEY;
@@ -74,6 +75,7 @@ const missingCount=validExisting.filter(x=>!x).length;
 if(missingCount===0){
  console.log('Las 42 imágenes válidas ya existen; se reutilizan sin consumir créditos.');
  await writeFile('output/provider-images.json',JSON.stringify({provider:'cache',reused:42,generated:0,missing:0},null,2));
+ await recordProviderEvent('images',{provider:'cache',status:'complete',reused:42,generated:0});
  process.exit(0);
 }
 if(!apiKey) throw new Error(`Agnes no tiene credencial disponible y faltan ${missingCount} imágenes. Se detiene antes de gastar créditos de audio.`);
@@ -92,5 +94,6 @@ for(let index=1;index<shots.length;index++){
  await sleep(3500);
 }
 await writeFile('output/provider-images.json',JSON.stringify({provider:'Agnes AI',model,reused:42-missingCount,generated:generatedCount,missing:0},null,2));
+await recordProviderEvent('images',{provider:'Agnes AI',status:'complete',reused:42-missingCount,generated:generatedCount});
 await writeFile('src/generated-shot-count.ts','export const generatedShotCount = 42;\n');
 console.log('Las 42 imágenes originales están listas.');
