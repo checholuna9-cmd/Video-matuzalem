@@ -1,5 +1,8 @@
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {Blob} from 'node:buffer';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+const exec=promisify(execFile);
 
 const accountId=process.env.CLOUDFLARE_ACCOUNT_ID;
 const token=process.env.CLOUDFLARE_API_TOKEN;
@@ -59,8 +62,9 @@ async function generate(shot,index,referenceBytes=null){
 
 console.log('Generando 42 ilustraciones originales verticales con FLUX.2 Klein 9B.');
 // La primera imagen fija el diseño visual y el personaje que se reutiliza como referencia.
-const reference=await generate(shots[0],0);
-await writeFile('public/images/jose-character-reference.png',reference);
+await generate(shots[0],0);
+await exec('ffmpeg',['-i','public/images/shot-01.png','-vf','scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2','-y','public/images/jose-character-reference.png']);
+const reference=await readFile('public/images/jose-character-reference.png');
 let next=1;
 const concurrency=2;
 async function worker(){
