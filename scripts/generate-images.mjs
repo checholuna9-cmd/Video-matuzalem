@@ -27,12 +27,12 @@ async function generate(shot,index,referenceUrl=null){
  const prompt=`${style} ${character} Imagen ${index+1} de 42. Ilustra este momento exacto de la narración: ${shot.visual}. La imagen debe tener una acción y composición propias, visualmente distinta de las demás. Prioriza el elemento narrativo mencionado y deja un punto focal fuerte. Sin texto dentro de la imagen.`;
  for(let attempt=1;attempt<=5;attempt++){
   try{
-   const extraBody={response_format:'url'};
-   if(referenceUrl) extraBody.image=[referenceUrl];
+   const requestBody={model,prompt,size:'1024x1536'};
+   if(referenceUrl) requestBody.extra_body={image:[referenceUrl],response_format:'url'};
    const response=await fetch(endpoint,{
     method:'POST',
     headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},
-    body:JSON.stringify({model,prompt,size:'1024x1536',extra_body:extraBody}),
+    body:JSON.stringify(requestBody),
     signal:AbortSignal.timeout(180000)
    });
    if(!response.ok){
