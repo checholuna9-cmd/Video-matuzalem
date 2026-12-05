@@ -12,13 +12,13 @@ const Shot:React.FC<{scene:SceneData;shot:ShotData;globalIndex:number;showTitle:
  const frame=useCurrentFrame();
  const {durationInFrames}=useVideoConfig();
  const direction=globalIndex%4;
- const startScale=direction===0?1.10:direction===1?1.17:direction===2?1.08:1.14;
- const endScale=direction===0?1.19:direction===1?1.06:direction===2?1.18:1.04;
+ const startScale=direction===0?1.04:direction===1?1.25:direction===2?1.08:1.22;
+ const endScale=direction===0?1.25:direction===1?1.04:direction===2?1.22:1.05;
  const scale=interpolate(frame,[0,durationInFrames],[startScale,endScale],{extrapolateRight:'clamp'});
- const panX=interpolate(frame,[0,durationInFrames],direction%2===0?[-1.8,1.8]:[1.8,-1.8],{extrapolateRight:'clamp'});
- const panY=interpolate(frame,[0,durationInFrames],direction<2?[1.1,-1.1]:[-1.1,1.1],{extrapolateRight:'clamp'});
+ const panX=interpolate(frame,[0,durationInFrames],direction%2===0?[-3.2,3.2]:[3.2,-3.2],{extrapolateRight:'clamp'});
+ const panY=interpolate(frame,[0,durationInFrames],direction<2?[2.2,-2.2]:[-2.2,2.2],{extrapolateRight:'clamp'});
  const titleOpacity=showTitle?interpolate(frame,[0,10,92,110],[0,1,1,0],{extrapolateRight:'clamp'}):0;
- const focusBlur=interpolate(frame,[0,8,18],[7,2,0],{extrapolateRight:'clamp'});
+ const focusBlur=interpolate(frame,[0,6,16],[9,2,0],{extrapolateRight:'clamp'});
  const titleSize=scene.title.length>22?54:scene.title.length>15?64:76;
  return <AbsoluteFill style={{background:'#101d29',overflow:'hidden'}}>
   <AbsoluteFill>
@@ -41,11 +41,11 @@ const Shot:React.FC<{scene:SceneData;shot:ShotData;globalIndex:number;showTitle:
 
 export const Matusalen:React.FC=()=>{
  const {durationInFrames}=useVideoConfig();
- if(scenes.length!==6||scenes.some(s=>s.shots?.length!==7)) throw new Error('El episodio necesita 42 imágenes originales.');
+ if(scenes.length!==6||scenes.some(s=>s.shots?.length!==3)) throw new Error('El episodio necesita 18 imágenes originales (3 por escena).');
  const weights=scenes.map(s=>Math.max(1,s.duration));
  const totalWeight=weights.reduce((a,b)=>a+b,0);
- const totalSequenceFrames=durationInFrames+41*transitionFrames;
- const shots=scenes.flatMap((scene)=>scene.shots.map(shot=>({scene,shot,weight:Math.max(1,scene.duration)/7})));
+ const totalSequenceFrames=durationInFrames+17*transitionFrames;
+ const shots=scenes.flatMap((scene)=>scene.shots.map(shot=>({scene,shot,weight:Math.max(1,scene.duration)/3})));
  let assigned=0;
  const durations=shots.map((entry,index)=>{
   if(index===shots.length-1)return totalSequenceFrames-assigned;
