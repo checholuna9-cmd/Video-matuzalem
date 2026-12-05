@@ -30,10 +30,9 @@ jobs:
         run: node scripts/generate-episode.mjs
       - name: Instalar FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Generar 42 ilustraciones originales con FLUX.2
+      - name: Generar 42 ilustraciones originales con Agnes AI
         env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
         run: node scripts/generate-images.mjs
       - name: Crear efectos sonoros cinematográficos de transición
         run: node scripts/generate-transition-sfx.mjs
