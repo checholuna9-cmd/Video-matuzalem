@@ -57,7 +57,6 @@ jobs:
           FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
         run: |
           test -n "$OPENROUTER_API_KEY" || { echo 'Falta OPENROUTER_API_KEY'; exit 1; }
-          test -n "$AGNES_API_KEY" || { echo 'Falta AGNES_API_KEY'; exit 1; }
           test -n "$FISH_API_KEY" || { echo 'Falta FISH_API_KEY; no se usará una voz alternativa.'; exit 1; }
           test -n "$FISH_REFERENCE_ID" || { echo 'Falta FISH_REFERENCE_ID para conservar Esqueleto voz.'; exit 1; }
       - name: Crear guion y escenas animadas 2D con OpenRouter
@@ -67,6 +66,8 @@ jobs:
         run: node scripts/generate-episode.mjs
       - name: Instalar FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Crear efectos sonoros cinematográficos de transición
+        run: node scripts/generate-transition-sfx.mjs
       - name: Generar narración completa con Fish Audio (fragmentos automáticos de hasta 500 caracteres)
         env:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
