@@ -85,7 +85,9 @@ async function requestScene(index) {
   let lastError = '';
   for (let generationAttempt = 1; generationAttempt <= 2; generationAttempt++) {
     let response;
+    let selectedModel = freeTextModel(generationAttempt);
     for (let apiAttempt = 1; apiAttempt <= 3; apiAttempt++) {
+      selectedModel = freeTextModel(generationAttempt + apiAttempt - 1);
       try {
         response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method:'POST',
@@ -96,7 +98,7 @@ async function requestScene(index) {
             'X-Title':'Documentales bíblicos'
           },
           body:JSON.stringify({
-            model:freeTextModel(generationAttempt + apiAttempt - 1),
+            model:selectedModel,
             messages:[{role:'user',content:prompt + (lastError ? '\nCorrige este error de validación y devuelve el objeto completo: ' + lastError : '')}],
             temperature:0.25,
             max_tokens:5000,
@@ -105,7 +107,7 @@ async function requestScene(index) {
         });
       } catch (error) {
         lastError = error.message;
-        if (apiAttempt === 3) throw new Error('No se pudo conectar con OpenRouter en la escena ' + (index + 1) + ': ' + lastError);
+        if (apiAttempt === 3) { response = null; break; }
         console.warn('Conexión OpenRouter: reintento ' + apiAttempt + '/3 para escena ' + (index + 1) + '.');
         await new Promise(resolve => setTimeout(resolve,3000 * Math.pow(2,apiAttempt - 1)));
         continue;
@@ -116,11 +118,15 @@ async function requestScene(index) {
       if (![408,425,429,500,502,503,504].includes(response.status) || apiAttempt === 3) {
         throw new Error('OpenRouter falló en escena ' + (index + 1) + ': ' + lastError);
       }
-      console.warn('OpenRouter HTTP ' + response.status + ' con modelo ' + freeTextModel(generationAttempt + apiAttempt - 1) + '; probando otro modelo gratuito.');
+      console.warn('OpenRouter HTTP ' + response.status + ' con modelo ' + selectedModel + '; probando otro modelo gratuito.');
       const retryDelay=response.status===429?30000*apiAttempt:Math.min(4000*Math.pow(2,apiAttempt-1),20000);
       await new Promise(resolve=>setTimeout(resolve,retryDelay));
     }
 
+    if (!response || !response.ok) {
+      if (generationAttempt === 2) throw new Error('No se pudo conectar con OpenRouter en la escena ' + (index + 1) + ': ' + lastError);
+      continue;
+    }
     try {
       const payload = await response.json();
       if (payload.error) throw new Error(payload.error.message || JSON.stringify(payload.error));
@@ -141,13 +147,13 @@ async function requestScene(index) {
       if (String(candidate.eyebrow || '').trim() !== chapter.eyebrow || String(candidate.title || '').trim() !== chapter.title || String(candidate.sub || '').trim() !== chapter.sub) {
         throw new Error('Los rótulos de la escena no coinciden con la estructura establecida.');
       }
-      await recordProviderEvent('script',{provider:freeTextModel(apiAttempt),status:'healthy',scene:index+1});
-      console.log('Escena ' + (index + 1) + '/6 validada con modelo gratuito ' + freeTextModel(apiAttempt) + ': 3 imágenes y narración de ' + candidate.narration.trim().split(/\s+/).length + ' palabras.');
+      await recordProviderEvent('script',{provider:selectedModel,status:'healthy',scene:index+1});
+      console.log('Escena ' + (index + 1) + '/6 validada con modelo gratuito ' + selectedModel + ': 3 imágenes y narración de ' + candidate.narration.trim().split(/\s+/).length + ' palabras.');
       return candidate;
     } catch (error) {
       lastError = error.message;
       console.warn('Escena ' + (index + 1) + ', generación ' + generationAttempt + '/5 inválida: ' + lastError);
-      if (generationAttempt === 5) throw new Error('No se pudo generar una escena válida (' + (index + 1) + '/6): ' + lastError);
+      if (generationAttempt === 2) throw new Error('No se pudo generar una escena válida (' + (index + 1) + '/6): ' + lastError);
     }
   }
   throw new Error('No se pudo completar la escena ' + (index + 1) + '.');
