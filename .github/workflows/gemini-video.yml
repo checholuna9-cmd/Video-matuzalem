@@ -45,8 +45,9 @@ jobs:
           key: ${{ runner.os }}-episode-${{ steps.episode.outputs.key }}-${{ github.run_id }}
           restore-keys: |
             ${{ runner.os }}-episode-${{ steps.episode.outputs.key }}-
-      - name: Validar sintaxis de los scripts
+      - name: Validar TypeScript y sintaxis antes de consumir proveedores
         run: |
+          npx tsc --noEmit
           node --check scripts/provider-manager.mjs
           node --check scripts/generate-episode.mjs
           node --check scripts/generate-images.mjs
