@@ -14,7 +14,7 @@ for(const scene of scenes){
  const response=await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`,{
   method:'POST',
   headers:{'Authorization':`Bearer ${apiToken}`,'Content-Type':'application/json'},
-  body:JSON.stringify({prompt,width:768,height:1344})
+  body:JSON.stringify({prompt})
  });
  if(!response.ok) throw new Error(`Cloudflare FLUX falló en escena ${scene.order}: HTTP ${response.status} ${(await response.text()).slice(0,1200)}`);
  const contentType=response.headers.get('content-type')||'';
