@@ -105,13 +105,13 @@ const Scene: React.FC<{v:SceneData}> = ({v}) => {
   const enter=interpolate(frame,[0,14],[0,1],{extrapolateRight:"clamp"});
   const pulse=1+Math.sin(frame/9)*0.018;
   const lift=interpolate(frame,[0,26],[65,0],{extrapolateRight:"clamp"});
-  const titleSize=v.title.length>22?58:v.title.length>15?70:94;
+  const titleSize=v.title.length>22?48:v.title.length>15?58:72;
   return <AbsoluteFill style={{background:"#142a3a",color:"#fff0d2",overflow:"hidden"}}>
     <BabelIllustration kind={v.order-1} frame={frame}/>
     <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(9,20,29,.18) 0%,rgba(9,20,29,0) 42%,rgba(9,20,29,.82) 100%)"}}/>
     <AbsoluteFill style={{alignItems:"center",justifyContent:"space-between",padding:"130px 64px 105px",textAlign:"center"}}>
       <div style={{fontSize:22,fontWeight:800,letterSpacing:5,color:v.accent,opacity:enter}}>{v.eyebrow}</div>
-      <div style={{width:"100%",transform:`translateY(${lift+Math.sin(frame/12)*9}px) scale(${pulse})`,opacity:enter,marginTop:360}}>
+      <div style={{width:"100%",transform:`translateY(${lift+Math.sin(frame/12)*9}px) scale(${pulse})`,opacity:enter,marginTop:80}}>
         <div style={{fontFamily:"Arial,sans-serif",fontSize:titleSize,fontWeight:900,lineHeight:1.08,letterSpacing:1,textShadow:"0 5px 25px #08131b"}}>{v.title}</div>
         <div style={{fontSize:34,fontWeight:700,color:v.accent,marginTop:28,lineHeight:1.25,textShadow:"0 3px 15px #08131b"}}>{v.sub}</div>
       </div>
