@@ -7,7 +7,7 @@ name: Gemini - guion y video
       tema:
         description: 'Tema del próximo video'
         required: true
-        default: 'La Torre de Babel: ¿por qué Dios confundió las lenguas de la humanidad?'
+        default: 'José de Egipto: de esclavo a gobernador, una historia de traición, fe y perdón'
         type: string
 jobs:
   generate-and-render:
