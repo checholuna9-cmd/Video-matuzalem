@@ -1,4 +1,4 @@
-name: Gemini - guion y video
+name: OpenRouter - guion y video
 
 concurrency:
   group: joseph-documentary-render
@@ -23,9 +23,9 @@ jobs:
           node-version: 20
       - name: Instalar dependencias
         run: npm install
-      - name: Crear guion y escenas animadas 2D con Gemini
+      - name: Crear guion y escenas animadas 2D con OpenRouter
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           VIDEO_TOPIC: "${{ inputs.tema || 'José de Egipto: de esclavo a gobernador, una historia de traición, fe y perdón' }}"
         run: node scripts/generate-episode.mjs
       - name: Instalar FFmpeg
