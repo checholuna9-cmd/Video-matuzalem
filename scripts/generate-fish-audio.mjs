@@ -1,7 +1,9 @@
 import {readFile, mkdir, writeFile} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 
-const apiKey = process.env.FISH_API_KEY;
+// GitHub secrets can accidentally contain copied line breaks or spaces.
+// API keys are single tokens, so normalize whitespace before building headers.
+const apiKey = (process.env.FISH_API_KEY || '').replace(/\s+/g, '');
 const voiceId = process.env.FISH_REFERENCE_ID || '';
 if (!apiKey) throw new Error('Falta el secreto FISH_API_KEY en GitHub.');
 const fullText = (await readFile('output/narracion.txt', 'utf8')).trim();
