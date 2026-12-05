@@ -5,7 +5,9 @@ const accountId=process.env.CLOUDFLARE_ACCOUNT_ID;
 const token=process.env.CLOUDFLARE_API_TOKEN;
 if(!accountId || !token) throw new Error('Faltan CLOUDFLARE_ACCOUNT_ID o CLOUDFLARE_API_TOKEN.');
 
-const {scenes}=await import('../src/generated-scenes.ts').catch(()=>({scenes:null}));
+const source=await readFile('src/generated-scenes.ts','utf8');
+const match=source.match(/export const scenes = ([\\s\\S]*?) as const;/);
+const scenes=match?JSON.parse(match[1]):null;
 if(!scenes || scenes.length!==6 || scenes.some(s=>!Array.isArray(s.shots)||s.shots.length!==7)) {
   throw new Error('Se requieren 6 escenas con 7 imágenes únicas cada una (42 en total).');
 }
@@ -31,7 +33,7 @@ async function generate(shot,index,referenceBytes=null){
    form.set('height','1536');
    form.set('guidance','4');
    form.set('seed',String(73000+index));
-   if(referenceBytes) form.set('input_image_0',new Blob([referenceBytes],{type:'image/jpeg'}),'jose-character-reference.jpg');
+   if(referenceBytes) form.set('input_image_0',new Blob([referenceBytes],{type:'image/png'}),'jose-character-reference.jpg');
    const response=await fetch(endpoint,{method:'POST',headers:{Authorization:`Bearer ${token}`},body:form});
    if(!response.ok){
     const detail=await response.text();
@@ -58,7 +60,7 @@ async function generate(shot,index,referenceBytes=null){
 console.log('Generando 42 ilustraciones originales verticales con FLUX.2 Klein 9B.');
 // La primera imagen fija el diseño visual y el personaje que se reutiliza como referencia.
 const reference=await generate(shots[0],0);
-await writeFile('public/images/jose-character-reference.jpg',reference);
+await writeFile('public/images/jose-character-reference.png',reference);
 let next=1;
 const concurrency=2;
 async function worker(){
