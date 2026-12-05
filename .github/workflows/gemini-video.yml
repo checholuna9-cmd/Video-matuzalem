@@ -54,7 +54,7 @@ jobs:
           DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$INPUT")
           FRAMES=$(node -e "console.log(Math.ceil(Number(process.argv[1]) * 30))" "$DURATION")
           if [ "$FRAMES" -lt 30 ]; then echo "La narración es demasiado corta."; exit 1; fi
-          printf 'export const audioDurationFrames = %s;\\n' "$FRAMES" > src/audio-duration.ts
+          printf 'export const audioDurationFrames = %s;\n' "$FRAMES" > src/audio-duration.ts
           echo "Duración real: ${DURATION}s (${FRAMES} fotogramas). La voz no se acelera ni se ralentiza."
       - name: Renderizar animación 2D
         run: mkdir -p out && npx remotion render src/index.ts Matusalen out/video-final.mp4 --codec h264
