@@ -37,11 +37,11 @@ async function requestScene(index) {
     'El episodio completo tiene seis escenas cronológicas; céntrate solamente en este tramo y no adelantes acontecimientos de escenas posteriores.\n' +
     'La narración de esta escena debe tener entre 75 y 100 palabras, ser natural y completa, con transiciones narrativas y sin repetir literalmente la descripción visual.\n' +
     'Devuelve exactamente esta estructura:\n' +
-    '{"narration":"narración de voz en off de esta escena","eyebrow":"' + chapter.eyebrow + '","title":"' + chapter.title + '","sub":"' + chapter.sub + '","shots":[{"visual":"descripción visual concreta de 18 a 28 palabras"},{"visual":"..."}]}\n' +
-    'Requisitos obligatorios: EXACTAMENTE 7 elementos en shots. Cada visual debe tener entre 18 y 28 palabras, describir una imagen distinta y representar un momento concreto de esta escena en orden cronológico. No hagas variaciones de zoom ni repitas una imagen con cambios menores. Mantén la apariencia y edad de José coherentes con el momento de la historia. No agregues campos adicionales.';
+    '{"narration":"narración de voz en off de esta escena","eyebrow":"' + chapter.eyebrow + '","title":"' + chapter.title + '","sub":"' + chapter.sub + '","shots":[{"visual":"descripción visual concreta, breve y de una sola oración"},{"visual":"..."}]}\n' +
+    'Requisitos obligatorios: EXACTAMENTE 7 elementos en shots. Cada visual debe ser una sola oración clara y concreta, describir una imagen distinta y representar un momento de esta escena en orden cronológico. No cuentes palabras ni agregues explicaciones fuera del JSON. No hagas variaciones de zoom ni repitas una imagen con cambios menores. Mantén la apariencia y edad de José coherentes con el momento de la historia. No agregues campos adicionales.';
 
   let lastError = '';
-  for (let generationAttempt = 1; generationAttempt <= 3; generationAttempt++) {
+  for (let generationAttempt = 1; generationAttempt <= 5; generationAttempt++) {
     let response;
     for (let apiAttempt = 1; apiAttempt <= 3; apiAttempt++) {
       try {
@@ -57,7 +57,7 @@ async function requestScene(index) {
             model:model,
             messages:[{role:'user',content:prompt + (lastError ? '\nCorrige este error de validación y devuelve el objeto completo: ' + lastError : '')}],
             temperature:0.25,
-            max_tokens:3500,
+            max_tokens:5000,
             response_format:{type:'json_object'}
           }),
           signal:AbortSignal.timeout(480000)
@@ -91,7 +91,7 @@ async function requestScene(index) {
       const candidate = JSON.parse(raw.trim());
       if (!Array.isArray(candidate.shots) || candidate.shots.length !== 7) throw new Error('La escena debe contener exactamente 7 imágenes.');
       const words = candidate.shots.map(shot => String(shot.visual || '').trim().split(/\s+/).filter(Boolean).length);
-      if (words.some(count => count < 18 || count > 28)) throw new Error('Cada descripción visual debe tener entre 18 y 28 palabras.');
+      if (words.some(count => count < 8 || count > 55)) throw new Error('Cada descripción visual debe ser concreta y tener entre 8 y 55 palabras.');
       const visuals = candidate.shots.map(shot => String(shot.visual).toLowerCase().replace(/\s+/g,' ').trim());
       if (new Set(visuals).size !== 7) throw new Error('Hay imágenes repetidas dentro de la escena.');
       if (typeof candidate.narration !== 'string' || candidate.narration.trim().split(/\s+/).length < 65) throw new Error('La narración de la escena es demasiado breve; se requieren al menos 65 palabras.');
@@ -103,8 +103,8 @@ async function requestScene(index) {
       return candidate;
     } catch (error) {
       lastError = error.message;
-      console.warn('Escena ' + (index + 1) + ', generación ' + generationAttempt + '/3 inválida: ' + lastError);
-      if (generationAttempt === 3) throw new Error('No se pudo generar una escena válida (' + (index + 1) + '/6): ' + lastError);
+      console.warn('Escena ' + (index + 1) + ', generación ' + generationAttempt + '/5 inválida: ' + lastError);
+      if (generationAttempt === 5) throw new Error('No se pudo generar una escena válida (' + (index + 1) + '/6): ' + lastError);
     }
   }
   throw new Error('No se pudo completar la escena ' + (index + 1) + '.');
