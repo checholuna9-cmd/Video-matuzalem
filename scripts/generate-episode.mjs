@@ -42,9 +42,9 @@ async function requestScene(index) {
     'Requisitos obligatorios: EXACTAMENTE 3 elementos en shots. Cada visual debe ser una sola oración clara y concreta, describir una imagen distinta y representar un momento de esta escena en orden cronológico. No cuentes palabras ni agregues explicaciones fuera del JSON. No hagas variaciones de zoom ni repitas una imagen con cambios menores. Mantén la apariencia y edad de José coherentes con el momento de la historia. No agregues campos adicionales.';
 
   let lastError = '';
-  for (let generationAttempt = 1; generationAttempt <= 5; generationAttempt++) {
+  for (let generationAttempt = 1; generationAttempt <= 2; generationAttempt++) {
     let response;
-    for (let apiAttempt = 1; apiAttempt <= 3; apiAttempt++) {
+    for (let apiAttempt = 1; apiAttempt <= 2; apiAttempt++) {
       try {
         response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method:'POST',
@@ -55,16 +55,16 @@ async function requestScene(index) {
             'X-Title':'Documentales bíblicos'
           },
           body:JSON.stringify({
-            model:freeTextModel(apiAttempt),
+            model:freeTextModel(generationAttempt + apiAttempt - 1),
             messages:[{role:'user',content:prompt + (lastError ? '\nCorrige este error de validación y devuelve el objeto completo: ' + lastError : '')}],
             temperature:0.25,
             max_tokens:5000,
           }),
-          signal:AbortSignal.timeout(480000)
+          signal:AbortSignal.timeout(60000)
         });
       } catch (error) {
         lastError = error.message;
-        if (apiAttempt === 3) throw new Error('No se pudo conectar con OpenRouter en la escena ' + (index + 1) + ': ' + lastError);
+        if (apiAttempt === 2) throw new Error('No se pudo conectar con OpenRouter en la escena ' + (index + 1) + ': ' + lastError);
         console.warn('Conexión OpenRouter: reintento ' + apiAttempt + '/3 para escena ' + (index + 1) + '.');
         await new Promise(resolve => setTimeout(resolve,3000 * Math.pow(2,apiAttempt - 1)));
         continue;
