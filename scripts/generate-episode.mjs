@@ -1,4 +1,4 @@
-import {mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
 
 const apiKey = process.env.OPENROUTER_API_KEY;
 const topic = process.env.VIDEO_TOPIC || 'José de Egipto: de esclavo a gobernador, una historia de traición, fe y perdón';
@@ -112,10 +112,21 @@ async function requestScene(index) {
 
 await mkdir('output',{recursive:true});
 await mkdir('src',{recursive:true});
-const completedScenes = [];
 const progressPath = 'output/progreso-generacion.json';
+let completedScenes = [];
+try {
+  const saved = JSON.parse(await readFile(progressPath, 'utf8'));
+  if (saved.topic === topic && Array.isArray(saved.scenes)) {
+    completedScenes = saved.scenes.slice(0, chapters.length).filter(scene => Array.isArray(scene.shots) && scene.shots.length === 7 && typeof scene.narration === 'string');
+    console.log('Checkpoint recuperado: ' + completedScenes.length + ' de 6 escenas completas.');
+  } else {
+    console.log('El checkpoint pertenece a otro tema; se inicia un episodio nuevo.');
+  }
+} catch {
+  console.log('No hay checkpoint previo; se inicia la generación.');
+}
 
-for (let i = 0; i < chapters.length; i++) {
+for (let i = completedScenes.length; i < chapters.length; i++) {
   console.log('Generando escena ' + (i + 1) + ' de 6: ' + chapters[i].title);
   const generated = await requestScene(i);
   completedScenes.push(generated);
