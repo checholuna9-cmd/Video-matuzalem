@@ -23,7 +23,7 @@ const character='Cuando José aparezca, mantenerlo reconocible: joven hebreo de 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 async function generate(shot,index,referenceBytes=null){
- const file=`${outDir}/shot-${String(index+1).padStart(2,'0')}.jpg`;
+ const file=`${outDir}/shot-${String(index+1).padStart(2,'0')}.png`;
  const prompt=`${style} ${character} Imagen ${index+1} de 42. Ilustra este momento exacto de la narración: ${shot.visual}. La imagen debe tener una acción y composición propias, visualmente distinta de las demás. Prioriza el elemento narrativo mencionado y deja un punto focal fuerte. Sin texto dentro de la imagen.`;
  for(let attempt=1;attempt<=5;attempt++){
   try{
@@ -33,7 +33,7 @@ async function generate(shot,index,referenceBytes=null){
    form.set('height','1536');
    form.set('guidance','4');
    form.set('seed',String(73000+index));
-   if(referenceBytes) form.set('input_image_0',new Blob([referenceBytes],{type:'image/png'}),'jose-character-reference.jpg');
+   if(referenceBytes) form.set('input_image_0',new Blob([referenceBytes],{type:'image/png'}),'jose-character-reference.png');
    const response=await fetch(endpoint,{method:'POST',headers:{Authorization:`Bearer ${token}`},body:form});
    if(!response.ok){
     const detail=await response.text();
