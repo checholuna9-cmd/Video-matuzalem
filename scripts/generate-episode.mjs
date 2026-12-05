@@ -76,7 +76,7 @@ async function requestScene(index) {
         throw new Error('OpenRouter falló en escena ' + (index + 1) + ': ' + lastError);
       }
       console.warn('OpenRouter HTTP ' + response.status + ' con modelo ' + freeTextModel(apiAttempt) + '; probando otro modelo gratuito.');
-      await new Promise(resolve => setTimeout(resolve,Math.min(4000 * Math.pow(2,apiAttempt - 1),20000)));
+      const retryDelay=response.status===429?30000*apiAttempt:Math.min(4000*Math.pow(2,apiAttempt-1),20000);\n      await new Promise(resolve=>setTimeout(resolve,retryDelay));
     }
 
     try {
