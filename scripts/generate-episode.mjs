@@ -35,10 +35,10 @@ async function requestScene(index) {
   const prompt = baseRules + '\n\nGenera ÚNICAMENTE un objeto JSON válido para la escena ' + (index + 1) + ' de 6.\n' +
     'Contenido bíblico de esta escena: ' + chapter.story + '\n' +
     'El episodio completo tiene seis escenas cronológicas; céntrate solamente en este tramo y no adelantes acontecimientos de escenas posteriores.\n' +
-    'La narración de esta escena debe tener entre 90 y 135 palabras, ser natural y completa, con transiciones narrativas y sin repetir literalmente la descripción visual.\n' +
+    'La narración de esta escena debe tener entre 75 y 100 palabras, ser natural y completa, con transiciones narrativas y sin repetir literalmente la descripción visual.\n' +
     'Devuelve exactamente esta estructura:\n' +
     '{"narration":"narración de voz en off de esta escena","eyebrow":"' + chapter.eyebrow + '","title":"' + chapter.title + '","sub":"' + chapter.sub + '","shots":[{"visual":"descripción visual concreta de 35 a 65 palabras"},{"visual":"..."}]}\n' +
-    'Requisitos obligatorios: EXACTAMENTE 7 elementos en shots. Cada visual debe tener entre 35 y 65 palabras, describir una imagen distinta y representar un momento concreto de esta escena en orden cronológico. No hagas variaciones de zoom ni repitas una imagen con cambios menores. Mantén la apariencia y edad de José coherentes con el momento de la historia. No agregues campos adicionales.';
+    'Requisitos obligatorios: EXACTAMENTE 7 elementos en shots. Cada visual debe tener entre 25 y 40 palabras, describir una imagen distinta y representar un momento concreto de esta escena en orden cronológico. No hagas variaciones de zoom ni repitas una imagen con cambios menores. Mantén la apariencia y edad de José coherentes con el momento de la historia. No agregues campos adicionales.';
 
   let lastError = '';
   for (let generationAttempt = 1; generationAttempt <= 3; generationAttempt++) {
@@ -57,7 +57,7 @@ async function requestScene(index) {
             model:model,
             messages:[{role:'user',content:prompt + (lastError ? '\nCorrige este error de validación y devuelve el objeto completo: ' + lastError : '')}],
             temperature:0.25,
-            max_tokens:4500,
+            max_tokens:3500,
             response_format:{type:'json_object'}
           }),
           signal:AbortSignal.timeout(480000)
@@ -91,10 +91,10 @@ async function requestScene(index) {
       const candidate = JSON.parse(raw.trim());
       if (!Array.isArray(candidate.shots) || candidate.shots.length !== 7) throw new Error('La escena debe contener exactamente 7 imágenes.');
       const words = candidate.shots.map(shot => String(shot.visual || '').trim().split(/\s+/).filter(Boolean).length);
-      if (words.some(count => count < 35 || count > 65)) throw new Error('Cada descripción visual debe tener entre 35 y 65 palabras.');
+      if (words.some(count => count < 25 || count > 40)) throw new Error('Cada descripción visual debe tener entre 35 y 65 palabras.');
       const visuals = candidate.shots.map(shot => String(shot.visual).toLowerCase().replace(/\s+/g,' ').trim());
       if (new Set(visuals).size !== 7) throw new Error('Hay imágenes repetidas dentro de la escena.');
-      if (typeof candidate.narration !== 'string' || candidate.narration.trim().split(/\s+/).length < 75) throw new Error('La narración de la escena es demasiado breve; se requieren al menos 75 palabras.');
+      if (typeof candidate.narration !== 'string' || candidate.narration.trim().split(/\s+/).length < 75) throw new Error('La narración de la escena es demasiado breve; se requieren al menos 65 palabras.');
       if (/\b(vos|tenés|podés|mirá|sabés|decime|querés|vení|andá)\b/i.test(candidate.narration)) throw new Error('La narración contiene voseo; se requiere español neutro.');
       if (String(candidate.eyebrow || '').trim() !== chapter.eyebrow || String(candidate.title || '').trim() !== chapter.title || String(candidate.sub || '').trim() !== chapter.sub) {
         throw new Error('Los rótulos de la escena no coinciden con la estructura establecida.');
@@ -127,7 +127,7 @@ const normalizedVisuals = allVisuals.map(visual => visual.toLowerCase().replace(
 if (allVisuals.length !== 42) throw new Error('La generación terminó sin producir exactamente 42 imágenes.');
 if (new Set(normalizedVisuals).size !== 42) throw new Error('Se detectaron imágenes repetidas entre escenas; se detiene el flujo antes de generar imágenes.');
 const narration = completedScenes.map(scene => scene.narration.trim()).join('\n\n');
-if (narration.split(/\s+/).length < 450) throw new Error('La narración completa quedó demasiado breve.');
+if (narration.split(/\s+/).length < 390) throw new Error('La narración completa quedó demasiado breve (mínimo 390 palabras).');
 if (/\b(vos|tenés|podés|mirá|sabés|decime|querés|vení|andá)\b/i.test(narration)) throw new Error('La narración completa contiene voseo.');
 
 const scenes = completedScenes.map((scene,i)=>({
