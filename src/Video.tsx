@@ -59,4 +59,4 @@ const Scene:React.FC<{v:SceneData}> = ({v})=>{
  </AbsoluteFill>;
 };
 
-export const Matusalen:React.FC=()=> <AbsoluteFill style={{background:'#101820'}}>{scenes.map((v,i)=><Sequence key={i} from={v.start} durationInFrames={v.duration}><Scene v={v}/></Sequence>)}<Audio src={staticFile('audio/New tts node.mp3')}/></AbsoluteFill>;
+export const Matusalen:React.FC=()=> <AbsoluteFill style={{background:'#101820'}}>{scenes.map((v,i)=><Sequence key={i} from={v.start} durationInFrames={v.duration}><Scene v={v}/></Sequence>)}<Audio src={staticFile('audio/narracion-ajustada.mp3')}/></AbsoluteFill>;
