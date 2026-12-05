@@ -54,12 +54,13 @@ export const Matusalen:React.FC=()=>{
  });
  return <AbsoluteFill style={{background:'#101d29'}}>
   <TransitionSeries>
-   {shots.map((entry,index)=><React.Fragment key={entry.shot.order}>
-    <TransitionSeries.Sequence durationInFrames={durations[index]}>
+   {shots.flatMap((entry,index)=>{
+    const sequence=<TransitionSeries.Sequence key={`shot-${entry.shot.order}`} durationInFrames={durations[index]}>
      <Shot scene={entry.scene} shot={entry.shot} globalIndex={index} showTitle={entry.shot.order%7===1}/>
-    </TransitionSeries.Sequence>
-    {index<shots.length-1&&<TransitionSeries.Transition presentation={fade()} timing={linearTiming({durationInFrames:transitionFrames})}/>}
-   </React.Fragment>)}
+    </TransitionSeries.Sequence>;
+    const transition=index<shots.length-1?<TransitionSeries.Transition key={`transition-${index}`} presentation={fade()} timing={linearTiming({durationInFrames:transitionFrames})}/>:null;
+    return transition?[sequence,transition]:[sequence];
+   })}
   </TransitionSeries>
   <Audio src={staticFile('audio/narracion.mp3')}/>
  </AbsoluteFill>;
