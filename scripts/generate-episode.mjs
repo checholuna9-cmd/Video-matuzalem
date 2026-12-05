@@ -1,7 +1,7 @@
 import {mkdir, writeFile} from 'node:fs/promises';
 
 const apiKey = process.env.GEMINI_API_KEY;
-const topic = process.env.VIDEO_TOPIC || 'José de Egipto: de esclavo a gobernador, una historia de traición, fe y perdón';
+const topic = process.env.VIDEO_TOPIC || 'Matusalén: 969 años, la longevidad antes del diluvio y el mundo de las primeras generaciones';
 if (!apiKey) throw new Error('Falta el secreto GEMINI_API_KEY en GitHub Actions.');
 
 const fixed = [
@@ -13,27 +13,18 @@ const fixed = [
   {start:1470,duration:330,accent:'#edc77d'}
 ];
 
-const prompt = `Eres guionista de microdocumentales bíblicos en español neutro internacional. Prepara un episodio vertical sobre: "${topic}". La duración es libre: cuenta la historia completa que necesite la narración, sin intentar llegar a 60 segundos ni a una duración fija. Ritmo cinematográfico, emoción y precisión bíblica.
-REGLA DE IDIOMA OBLIGATORIA: español neutro internacional, sin voseo ni modismos rioplatenses. No uses "vos", "tenés", "podés", "mirá", "sabés", "decime", "querés", "vení" ni conjugaciones voseantes. Tono documental, claro, sobrio y cinematográfico.
-Devuelve ÚNICAMENTE JSON válido:
-{
-  "narration": "guion completo de voz en off",
-  "scenes": [
-    {"eyebrow":"rótulo breve en mayúsculas","title":"título de 2 a 5 palabras","sub":"subtítulo breve",
-     "shots":[
-       {"visual":"descripción visual específica y autónoma para una imagen vertical"},
-       {"visual":"... exactamente 7 imágenes diferentes por escena"}
-     ]}
-  ]
-}
-Debe haber exactamente 6 escenas, en este orden:
-1) LOS SUEÑOS Y LA TÚNICA: presenta a José, hijo de Jacob, la túnica especial que recibe, los celos de sus hermanos y sus sueños de gavillas que se inclinan y cuerpos celestes. Gancho: ¿cómo terminó un joven traicionado por su propia familia gobernando Egipto?
-2) LA TRAICIÓN: narra cómo sus hermanos lo arrojan a una cisterna y lo venden; llega a Egipto como esclavo. No glorifiques ni inventes detalles; explica la ruptura familiar y el viaje.
-3) EGIPTO Y LA PRISIÓN: cuenta su servicio en casa de Potifar, la falsa acusación y el encarcelamiento; destaca que interpreta sueños en prisión y que el relato bíblico atribuye a Dios la capacidad de interpretarlos.
-4) FRENTE AL FARAÓN: representa los sueños del faraón: siete vacas robustas y siete vacas flacas, siete espigas llenas y siete espigas marchitas. José explica los siete años de abundancia y los siete de hambre y aconseja almacenar grano.
-5) EL HAMBRE Y EL PODER: muestra la cosecha abundante, el almacenamiento de grano, los años de hambre y cómo José administra las reservas y llega a ser autoridad en Egipto. Evita inventar cifras o escenas que contradigan Génesis.
-6) EL REENCUENTRO Y EL PERDÓN: los hermanos llegan a buscar alimento; José se da a conocer, los perdona y reúne a su familia. Cierra con la idea central: lo que otros quisieron usar para mal, Dios pudo encaminarlo para bien, citando correctamente Génesis 50:20 si lo incluyes.
-REGLA VISUAL CRÍTICA: cada escena debe tener EXACTAMENTE 7 "shots", cada uno con un "visual" de 35 a 65 palabras, para un total de 42 imágenes únicas. NO describas encuadres de la misma imagen ni variaciones de zoom: cada shot debe ser una ilustración NUEVA con sujeto, acción, escenario o momento diferente. Debe visualizar un fragmento concreto de la narración en orden cronológico. Alterna primeros planos de objetos, planos generales de arquitectura/paisajes, acciones humanas, documentos y símbolos narrativos. Incluye indicaciones de composición vertical 9:16 y un punto focal claro. Mantén continuidad del mismo José en todas las imágenes: joven hebreo de piel oliva, cabello oscuro ondulado hasta los hombros, barba corta, túnica de colores tierra con detalles azul profundo y ocre; más adelante vestimenta egipcia sobria. Estética unificada: ilustración 2D cinematográfica dibujada a mano, tinta oscura expresiva, sombreado tipo cel animation, textura sutil de papel, paleta azul noche, oro envejecido y tierras, anatomía coherente, sin aspecto 3D ni fotorrealista. No incluyas texto, letras, subtítulos ni marcas de agua dentro de las imágenes. Cada uno de los 42 visuales debe describir una imagen distinta y completa, no un collage ni una secuencia de paneles. No presentes especulaciones como hechos. Distingue lo que narra Génesis de las interpretaciones. No inventes citas, versículos ni detalles históricos. Narración completa, coherente y emocional, no telegráfica.`;
+const prompt = `Eres guionista de microdocumentales bíblicos en español neutro internacional. Crea un episodio vertical sobre: "${topic}". Duración libre, narración completa, ritmo cinematográfico y precisión bíblica. El tema concreto de este episodio es MATUSALÉN y las generaciones anteriores al diluvio; no escribas sobre José ni Egipto.
+IDIOMA: español neutro internacional, sin voseo ni modismos rioplatenses. Tono documental, claro y sobrio.
+Devuelve únicamente JSON válido con "narration" y "scenes". Debe haber exactamente 6 escenas y cada escena exactamente 7 shots, cada uno con "visual" de 35 a 65 palabras. Total: 42 ilustraciones realmente diferentes.
+Estructura narrativa obligatoria:
+1) EL HOMBRE DE 969 AÑOS: gancho impactante con Matusalén, hijo de Enoc y padre de Lamec. Presenta Génesis 5:21-27 y el dato de que vivió 969 años. No inventes apariencia, personalidad ni hazañas.
+2) UN MUNDO DE LARGAS VIDAS: explicar la genealogía de Génesis 5, mostrando a Adán, Set, Enós, Cainán, Mahalaleel, Jared, Enoc, Matusalén y Lamec como generaciones distintas, sin afirmar que todos vivieron juntos si no está indicado.
+3) ENOC Y MATUSALÉN: mostrar el vínculo familiar de Enoc y Matusalén. Enoc caminó con Dios y fue llevado por Dios, según Génesis 5:24; Matusalén fue su hijo. No atribuyas a Matusalén las acciones de Enoc.
+4) ¿POR QUÉ TANTOS AÑOS?: presentar con cuidado posibles explicaciones e interpretaciones sobre la longevidad. Distingue claramente el texto bíblico de hipótesis modernas y tradiciones; no afirmes como hechos que eran inmunes a enfermedades, superhumanos o genéticamente perfectos.
+5) EL MUNDO ANTES DEL DILUVIO: representar el contexto de Génesis 6: corrupción y violencia creciente, sin inventar ciudades, tecnología o escenas como hechos históricos. Contrastar la longevidad genealógica con la condición moral descrita en el relato.
+6) EL FIN DE UNA ERA: Matusalén, Lamec, Noé y la transición al relato del diluvio. Explica que Génesis registra la muerte de Matusalén a los 969 años y presenta el diluvio en la generación de Noé; evita asegurar una cronología exacta que el texto no explicita. Cierra con una pregunta que invite a reflexionar.
+REGLA VISUAL: 42 imágenes independientes, no crops ni variaciones de zoom. Cada visual debe describir una escena completa y distinta, con acción, objeto, paisaje, arquitectura antigua o símbolo narrativo concreto, en orden cronológico. Alterna retratos de personajes bíblicos representados con respeto, genealogías en pergamino, árboles que simbolicen generaciones, paisajes antiguos, hogares, herramientas, cielos, y escenas del mundo descrito en Génesis. No uses imágenes de José, Egipto, faraones, túnicas de colores ni escenas de su historia. No inventes retratos identificables de Matusalén: representación sobria y coherente de un anciano patriarca, sin presentar rasgos físicos como datos bíblicos. Composición vertical 9:16, un punto focal claro por imagen, estética unificada de ilustración 2D cinematográfica dibujada a mano, tinta oscura expresiva, sombreado tipo cel animation, textura sutil de papel, paleta azul noche, oro envejecido y tonos tierra, anatomía y arquitectura plausibles, sin 3D ni fotorrealismo. Sin texto, letras, subtítulos ni marcas de agua dentro de las imágenes.
+No presentes especulaciones como hechos. Cita correctamente Génesis 5 y 6 cuando corresponda. Narración completa, emocional y neutral, sin voseo. No repitas escenas visuales.`;
 
 const requestBody = JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.55,responseMimeType:'application/json'}});
 let response;
