@@ -54,5 +54,6 @@ if (scenes.some(s=>!s.eyebrow || !s.title || !s.sub)) throw new Error('Una escen
 
 await mkdir('output',{recursive:true});
 await writeFile('src/generated-scenes.ts', `export const scenes = ${JSON.stringify(scenes,null,2)} as const;\n`);
-await writeFile('output/guion-gemini.txt', `TEMA: ${topic}\n\n${data.narration.trim()}\n`);\nawait writeFile('output/narracion.txt', data.narration.trim() + '\\n');
+await writeFile('output/guion-gemini.txt', `TEMA: ${topic}\n\n${data.narration.trim()}\n`);
+await writeFile('output/narracion.txt', data.narration.trim() + '\n');
 console.log('Guion y seis escenas creados por Gemini.');
