@@ -15,7 +15,7 @@ if(shots.length!==42) throw new Error('El episodio no contiene exactamente 42 im
 const outDir='public/images';
 await mkdir(outDir,{recursive:true});
 const endpoint='https://apihub.agnes-ai.com/v1/images/generations';
-const model='agnes-image-2.5-flash';
+const model='agnes-image-2.1-flash';
 const style='Ilustración 2D cinematográfica dibujada a mano para documental bíblico, estética de animación tradicional, contornos de tinta oscura con variación natural, sombreado tipo cel animation, textura fina de papel, paleta coherente azul noche, oro envejecido y tonos tierra, iluminación dramática legible, composición vertical 2:3 pensada para recorte 9:16, detalle cuidado, anatomía y arquitectura históricamente plausibles para el mundo antiguo. Una sola escena completa, no collage, no viñetas, no díptico, no texto, no letras, no subtítulos, no logotipos, no marcas de agua, no fotografía, no 3D.';
 const character='Cuando José aparezca, mantenerlo reconocible: joven hebreo de piel oliva, cabello oscuro ondulado hasta los hombros, barba corta, rostro ovalado; en su juventud viste túnica de colores tierra con detalles azul profundo y ocre; en Egipto usa vestimenta egipcia sobria acorde a su posición. No introducir vestuario moderno.';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -74,8 +74,8 @@ const referenceUrl=firstImage.referenceUrl;
 if(!referenceUrl) console.warn('Agnes no devolvió URL de referencia; se mantiene la continuidad mediante la descripción textual del personaje.');
 for(let index=1;index<shots.length;index++){
  await generate(shots[index],index,referenceUrl);
- // Mantener una pausa prudente para respetar los límites de la cuenta gratuita.
- await sleep(2500);
+ // Mantener una pausa de 3,5 segundos para respetar el límite de 20 solicitudes por minuto del nivel gratuito en 1K.
+ await sleep(3500);
 }
 await writeFile('src/generated-shot-count.ts','export const generatedShotCount = 42;\n');
 console.log('Las 42 imágenes originales están listas.');
