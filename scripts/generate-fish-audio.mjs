@@ -43,7 +43,7 @@ let previousHash='';
 try{previousHash=JSON.parse(await readFile(manifestPath,'utf8')).textHash||'';}catch{}
 if(previousHash!==textHash){
  const stale=await readdir(dir);
- for(const name of stale){if(/^part-\\d{3}\\.(mp3|wav)$/.test(name)){await unlink(dir+'/'+name);}}
+ for(const name of stale){if(/^part-\d{3}\.(mp3|wav)$/.test(name)){await unlink(dir+'/'+name);}}
  console.log('La narración cambió; se descartan únicamente los fragmentos de audio antiguos para mantener sincronía con el nuevo texto.');
  await writeFile(manifestPath,JSON.stringify({textHash,updatedAt:new Date().toISOString()},null,2)+'\\n');
 }
