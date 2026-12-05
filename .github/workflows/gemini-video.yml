@@ -7,6 +7,9 @@ on:
         required: true
         default: '¿Llovía antes del diluvio? ¿Existían mares y océanos?'
         type: string
+  push:
+    branches:
+      - main
 jobs:
   generate-and-render:
     runs-on: ubuntu-latest
@@ -20,12 +23,12 @@ jobs:
       - name: Crear guion y escenas con Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          VIDEO_TOPIC: ${{ inputs.tema }}
+          VIDEO_TOPIC: ${{ inputs.tema || '¿Llovía antes del diluvio? ¿Existían mares y océanos?' }}
         run: node scripts/generate-episode.mjs
       - name: Generar narración con ElevenLabs
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVENLABS_VOICE_ID: W1hAcdh0RNsPYUA7fkJh
+          ELEVENLABS_VOICE_ID: H0SObT4qw3soiJd5dOiM
         run: |
           node --input-type=module <<'NODE'
           import {readFile, mkdir, writeFile} from 'node:fs/promises';
@@ -41,7 +44,7 @@ jobs:
           if (!response.ok) throw new Error(`ElevenLabs respondió HTTP ${response.status}: ${await response.text()}`);
           await mkdir('public/audio', {recursive: true});
           await writeFile('public/audio/New tts node.mp3', Buffer.from(await response.arrayBuffer()));
-          console.log('Narración generada con la voz El Faraón.');
+          console.log('Narración generada con la voz personalizada Checho.');
           NODE
       - name: Instalar FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
