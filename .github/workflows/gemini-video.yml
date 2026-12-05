@@ -39,6 +39,7 @@ jobs:
             output/provider-state.json
             output/provider-images.json
             output/narracion.txt
+            output/fish-audio-manifest.json
             src/generated-scenes.ts
             public/images
             public/audio/fish-parts
