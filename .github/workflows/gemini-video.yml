@@ -23,6 +23,12 @@ jobs:
           node-version: 20
       - name: Instalar dependencias
         run: npm install
+      - name: Validar sintaxis de los scripts
+        run: |
+          node --check scripts/generate-episode.mjs
+          node --check scripts/generate-images.mjs
+          node --check scripts/generate-transition-sfx.mjs
+          node --check scripts/generate-fish-audio.mjs
       - name: Crear guion y escenas animadas 2D con OpenRouter
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
