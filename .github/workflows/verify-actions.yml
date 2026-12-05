@@ -1,0 +1,10 @@
+name: Verificar GitHub Actions
+'on':
+  push:
+    branches: [main]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirmar que el ejecutor funciona
+        run: echo "GitHub Actions funciona correctamente"
