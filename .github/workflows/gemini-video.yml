@@ -4,6 +4,8 @@ concurrency:
   group: joseph-documentary-render
   cancel-in-progress: false
 'on':
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       tema:
@@ -13,6 +15,7 @@ concurrency:
         type: string
 jobs:
   generate-and-render:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[render-video]'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
