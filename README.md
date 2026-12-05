@@ -1,20 +1,28 @@
-# Video Matusalén — Remotion + Gemini
+# Documentales bíblicos — Remotion + GitHub Actions
 
-Vídeo vertical 1080×1920, 30 fps, 60 segundos (1800 fotogramas).
+Pipeline para producir documentales bíblicos verticales con narración, ilustraciones originales, movimiento de cámara, transiciones y efectos sonoros.
 
-## Gemini: guion y escenas
+## Estándar audiovisual
+- Video vertical 1080 × 1920, 30 fps.
+- Piloto actual: aproximadamente 90 segundos.
+- Seis segmentos narrativos y 18 imágenes originales minimalistas.
+- Cámara con zoom de acercamiento y alejamiento, paneos diagonales y transiciones alternadas.
+- Efectos de sonido de transición, impactos y acentos sincronizados.
+- Narración en español neutro internacional, sin voseo.
 
-El workflow **Gemini - guion y video** crea un guion de voz en off y seis bloques de texto para las escenas. Remotion conserva la estructura visual y las animaciones existentes.
+## Proveedores
+- Guion: OpenRouter con modelos gratuitos.
+- Imágenes: Agnes AI; respaldo anónimo gratuito OVHcloud SDXL cuando Agnes falla.
+- Voz: exclusivamente Fish Audio, referencia Esqueleto voz. No se sustituye por otra voz. Si Fish falla, el flujo se detiene y conserva los fragmentos terminados.
+- Sonido: FFmpeg local.
+- Render: Remotion.
 
-1. En GitHub, abre **Settings → Secrets and variables → Actions**.
-2. Crea un **New repository secret** llamado `GEMINI_API_KEY`.
-3. Pega allí tu clave de Google AI Studio. No la publiques en archivos ni en el chat.
-4. Abre **Actions → Gemini - guion y video → Run workflow** y escribe el tema.
+No se seleccionan proveedores de pago ni se activa facturación por API. OVHcloud anónimo aplica un límite de dos solicitudes por minuto por modelo e IP, por lo que su respaldo puede tardar más.
 
-## Audio de ElevenLabs
+## Ejecución y entrega
+El workflow **OpenRouter - guion y video** puede ejecutarse desde GitHub Actions. El tema predeterminado es: **Los gigantes antes del diluvio: qué dice realmente Génesis 6**.
 
-El workflow espera el archivo `public/audio/New tts node.mp3`. Para cada nuevo episodio, reemplázalo por la narración MP3 correspondiente, generada con el guion que Gemini entrega como artefacto. El workflow ajusta la velocidad para sincronizar el audio con los 60 segundos.
+Al terminar correctamente, descarga el artefacto **video-y-guion-gemini**. El MP4 solo se considera terminado después de verificar que el render existe y que el workflow finalizó con éxito.
 
-## Render
-
-Al terminar, descarga el artefacto **video-y-guion-gemini**, que incluye el MP4 y el guion de voz en off.
+## Recuperación
+Los guiones, imágenes y fragmentos de Fish Audio se guardan como checkpoints. Si Fish falla, no se usa otra voz y se conservan los fragmentos válidos para continuar después de recuperar el acceso.
