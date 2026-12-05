@@ -22,7 +22,7 @@ await mkdir(outDir,{recursive:true});
 const model='@cf/black-forest-labs/flux-2-klein-9b';
 const endpoint=`https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
 const style='Ilustración 2D cinematográfica dibujada a mano para documental bíblico, estética de animación tradicional, contornos de tinta oscura con variación natural, sombreado tipo cel animation, textura fina de papel, paleta coherente azul noche, oro envejecido y tonos tierra, iluminación dramática legible, composición vertical 2:3 pensada para recorte 9:16, detalle cuidado, anatomía y arquitectura históricamente plausibles para el mundo antiguo. Una sola escena completa, no collage, no viñetas, no díptico, no texto, no letras, no subtítulos, no logotipos, no marcas de agua, no fotografía, no 3D.';
-const character='Representar a los patriarcas de las primeras generaciones con continuidad visual sobria. Matusalén debe aparecer como un anciano patriarca de aspecto natural y digno; no afirmar que su apariencia concreta sea un dato bíblico. No incluir a José, Egipto ni faraones.';
+const character='Cuando José aparezca, mantenerlo reconocible: joven hebreo de piel oliva, cabello oscuro ondulado hasta los hombros, barba corta, rostro ovalado; en su juventud viste túnica de colores tierra con detalles azul profundo y ocre; en Egipto usa vestimenta egipcia sobria acorde a su posición. No introducir vestuario moderno.';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 async function generate(shot,index,referenceBytes=null){
@@ -61,9 +61,9 @@ async function generate(shot,index,referenceBytes=null){
 }
 
 console.log('Generando 42 ilustraciones originales verticales con FLUX.2 Klein 9B.');
-// La primera imagen fija la paleta y el estilo visual general que se reutiliza como referencia.
+// La primera imagen fija el diseño visual y el personaje que se reutiliza como referencia.
 await generate(shots[0],0);
-await exec('ffmpeg',['-i','public/images/shot-01.png','-vf','scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2','-y','public/images/methuselah-character-reference.png']);
+await exec('ffmpeg',['-i','public/images/shot-01.png','-vf','scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2','-y','public/images/jose-character-reference.png']);
 const reference=await readFile('public/images/jose-character-reference.png');
 let next=1;
 const concurrency=2;
