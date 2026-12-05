@@ -1,0 +1,47 @@
+name: Gemini - guion y video
+on:
+  workflow_dispatch:
+    inputs:
+      tema:
+        description: 'Tema del próximo video'
+        required: true
+        default: 'Matusalén y la longevidad antes del diluvio'
+        type: string
+jobs:
+  generate-and-render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar dependencias
+        run: npm install
+      - name: Crear guion y escenas con Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          VIDEO_TOPIC: ${{ inputs.tema }}
+        run: node scripts/generate-episode.mjs
+      - name: Verificar narración ElevenLabs existente
+        run: test -f 'public/audio/New tts node.mp3'
+      - name: Instalar FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Ajustar narración a 60 segundos
+        shell: bash
+        run: |
+          set -euo pipefail
+          INPUT='public/audio/New tts node.mp3'
+          OUTPUT='public/audio/narracion-ajustada.mp3'
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$INPUT")
+          TEMPO=$(awk -v d="$DURATION" 'BEGIN { if (d <= 0) exit 1; printf "%.6f", d / 60 }')
+          awk -v t="$TEMPO" 'BEGIN { if (t < 0.5 || t > 2.0) { print "El audio debe durar entre 30 y 120 segundos."; exit 1 } }'
+          ffmpeg -y -i "$INPUT" -filter:a "atempo=$TEMPO" -t 60 -vn -b:a 192k "$OUTPUT"
+      - name: Renderizar MP4
+        run: mkdir -p out && npx remotion render src/index.ts Matusalen out/video-final.mp4 --codec h264
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-y-guion-gemini
+          path: |
+            out/video-final.mp4
+            output/guion-gemini.txt
+          retention-days: 7

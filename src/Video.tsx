@@ -1,15 +1,9 @@
 import React from 'react';
+import {scenes as generatedScenes} from './generated-scenes';
 import {AbsoluteFill,Audio,interpolate,Sequence,staticFile,useCurrentFrame} from 'remotion';
 
 type SceneData={start:number;duration:number;eyebrow:string;title:string;sub:string;kind:number;accent:string};
-const scenes:SceneData[]=[
-{start:0,duration:210,eyebrow:'GÉNESIS 5:27 · EL HOMBRE QUE DESAFIÓ EL TIEMPO',title:'969 AÑOS',sub:'MATUSALÉN',kind:0,accent:'#e9bd72'},
-{start:210,duration:240,eyebrow:'UN MUNDO ANTES DEL DILUVIO',title:'OTRA ERA',sub:'Generaciones que vivían cientos de años',kind:1,accent:'#e8c78d'},
-{start:450,duration:270,eyebrow:'LAS PRIMERAS GENERACIONES',title:'930 · 800 · 700',sub:'Adán y otros patriarcas, según Génesis',kind:2,accent:'#e9bd72'},
-{start:720,duration:390,eyebrow:'EL GRAN INTERROGANTE',title:'¿POR QUÉ VIVÍAN TANTO?',sub:'Ambiente, genética e interpretación teológica: hipótesis, no certezas científicas',kind:3,accent:'#9bc8d2'},
-{start:1110,duration:360,eyebrow:'EL RELATO DEL GÉNESIS',title:'LLEGÓ EL DILUVIO',sub:'Después, la longevidad comienza a disminuir',kind:4,accent:'#9bc8d2'},
-{start:1470,duration:330,eyebrow:'GÉNESIS 5:27',title:'969 AÑOS',sub:'¿Cómo era realmente el mundo antes del diluvio?',kind:5,accent:'#edc77d'}
-];
+const scenes:SceneData[] = generatedScenes as unknown as SceneData[];
 
 const hills=(y:number,color:string,shift:number=0)=><path d={`M ${-120+shift} ${y+170} Q 150 ${y-80} 390 ${y+90} T 850 ${y+40} T 1250 ${y+150} V 1950 H -120Z`} fill={color}/>;
 const Figure=({x=540,y=1100,scale=1,cloak='#4a4140'}:{x?:number;y?:number;scale?:number;cloak?:string})=><g transform={`translate(${x} ${y}) scale(${scale})`}><ellipse cx="0" cy="340" rx="125" ry="25" fill="#090f17" opacity=".5"/><path d="M-52 35 Q-100 105 -125 330 L-80 350 L0 270 L80 350 L125 330 Q100 105 52 35Z" fill={cloak} stroke="#b18a5a" strokeWidth="5"/><path d="M-48 45 Q0 95 48 45 L30 175 L0 230 L-30 175Z" fill="#d1b58a" opacity=".65"/><circle cy="-8" r="54" fill="#b98765"/><path d="M-58 -25 Q-45 -95 20 -75 Q75 -60 57 10 Q35 -28 0 -30 Q-30 -10 -58 -25" fill="#d0c1a2"/><path d="M-52 2 Q-30 42 0 48 Q32 40 52 2 L40 70 Q0 110 -40 70Z" fill="#d0c1a2"/><path d="M-38 -12 Q-20 -25 -5 -13 M12 -13 Q28 -25 42 -10" stroke="#392b27" strokeWidth="5" fill="none"/></g>;
