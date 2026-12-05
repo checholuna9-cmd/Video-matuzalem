@@ -27,32 +27,32 @@ const pilotTopic='Los gigantes antes del diluvio: qué dice realmente Génesis 6
 const isPilotPreset=topic===pilotTopic;
 if (!apiKey && !isPilotPreset) throw new Error('Falta el secreto OPENROUTER_API_KEY en GitHub Actions.');
 const pilotPreset=[
- {narration:'Antes del diluvio, Génesis describe una humanidad que se multiplica y un mundo marcado por la violencia. En ese contexto aparece una referencia breve y misteriosa: los Nefilim.',eyebrow:chapters[0].eyebrow,title:chapters[0].title,sub:chapters[0].sub,shots:[
+ {narration:'Antes del diluvio, Génesis describe una humanidad que crece y se extiende por la tierra, pero también un mundo marcado por la violencia. En medio de ese relato aparece una referencia enigmática: los Nefilim.',eyebrow:chapters[0].eyebrow,title:chapters[0].title,sub:chapters[0].sub,shots:[
   {visual:'Un paisaje antiguo al amanecer, pequeñas figuras humanas dispersas bajo un cielo inmenso; una sombra de tormenta cubre lentamente el horizonte.'},
   {visual:'Manos humanas tallan una piedra con herramientas sencillas sobre tierra agrietada, composición minimalista y luz lateral dramática.'},
   {visual:'Una ciudad antigua vista desde lejos, humo tenue y siluetas pequeñas bajo nubes densas, sin edificios monumentales.'}
  ]},
- {narration:'El capítulo seis menciona a los hijos de Dios y a las hijas de los hombres. El texto relata sus uniones, pero no explica todos los detalles ni identifica sin discusión a sus protagonistas.',eyebrow:chapters[1].eyebrow,title:chapters[1].title,sub:chapters[1].sub,shots:[
+ {narration:'El capítulo seis menciona a los hijos de Dios y a las hijas de los hombres, y relata que tomaron mujeres. Sin embargo, el pasaje es breve: no explica todos los detalles ni identifica sin discusión a sus protagonistas. Por eso conviene distinguir el relato de las interpretaciones posteriores.',eyebrow:chapters[1].eyebrow,title:chapters[1].title,sub:chapters[1].sub,shots:[
   {visual:'Dos grupos humanos separados por un valle, siluetas en contraluz y composición simétrica que sugiere el encuentro descrito.'},
   {visual:'Un rollo de pergamino abierto sobre una mesa de piedra, una mano señala el pasaje de Génesis seis, sin letras legibles.'},
   {visual:'Dos siluetas humanas cruzan un umbral de luz, representación simbólica y sobria, sin alas ni rasgos sobrenaturales explícitos.'}
  ]},
- {narration:'Génesis los llama Nefilim y los relaciona con los héroes de la antigüedad, hombres de renombre. Algunas traducciones dicen gigantes, aunque el pasaje no describe su aspecto.',eyebrow:chapters[2].eyebrow,title:chapters[2].title,sub:chapters[2].sub,shots:[
+ {narration:'Génesis los llama Nefilim y los relaciona con los héroes de la antigüedad, hombres de renombre. Algunas traducciones emplean la palabra gigantes, pero el pasaje no describe su aspecto, su estatura ni características extraordinarias. Lo importante es no completar con imaginación lo que el texto deja sin explicar.',eyebrow:chapters[2].eyebrow,title:chapters[2].title,sub:chapters[2].sub,shots:[
   {visual:'Una silueta humana de escala imponente aparece al fondo de un valle junto a personas pequeñas, como interpretación visual prudente.'},
   {visual:'Guerreros antiguos a contraluz con armas sencillas y proporciones humanas, sin fantasía, monstruos ni armaduras exageradas.'},
   {visual:'Una sombra alargada cruza una piedra antigua junto a un pergamino sin letras legibles, símbolo visual del término Nefilim.'}
  ]},
- {narration:'A lo largo de la historia surgieron varias interpretaciones: seres celestiales, descendientes de Set o jefes poderosos. Son lecturas distintas de un texto difícil; ninguna debe presentarse como certeza indiscutible.',eyebrow:chapters[3].eyebrow,title:chapters[3].title,sub:chapters[3].sub,shots:[
+ {narration:'A lo largo de la historia surgieron varias interpretaciones: seres celestiales, descendientes de Set o gobernantes y guerreros poderosos. Cada lectura intenta explicar una expresión difícil y su contexto. Existen argumentos diferentes, pero ninguna debe presentarse como una certeza bíblica indiscutible. La pregunta sigue abierta.',eyebrow:chapters[3].eyebrow,title:chapters[3].title,sub:chapters[3].sub,shots:[
   {visual:'Tres caminos se separan en un desierto; cada uno conduce a una silueta simbólica distinta, bajo una luz tenue.'},
   {visual:'Un árbol genealógico sencillo dibujado con tinta sobre pergamino, ramas divergentes y ningún nombre ni letra visible.'},
   {visual:'Un gobernante antiguo observa a su comunidad desde una plataforma de piedra, encuadre bajo, solemne y minimalista.'}
  ]},
- {narration:'Mucho después, Números cuenta que los espías mencionaron a los Nefilim al describir Canaán. Era parte de su informe, expresado desde el temor y la impresión que les causó aquella tierra.',eyebrow:chapters[4].eyebrow,title:chapters[4].title,sub:chapters[4].sub,shots:[
+ {narration:'Mucho después, en Números, los espías mencionan a los Nefilim al describir Canaán. Sus palabras forman parte del informe que presentan tras explorar aquella tierra, y reflejan el temor y la impresión que les causó. Por eso deben leerse dentro de ese relato, no como una prueba aislada que resuelva el misterio.',eyebrow:chapters[4].eyebrow,title:chapters[4].title,sub:chapters[4].sub,shots:[
   {visual:'Exploradores antiguos contemplan una tierra fértil desde una colina, pequeñas siluetas frente a un paisaje amplio.'},
   {visual:'Un racimo abundante de uvas cuelga de una rama entre las manos de viajeros, con colinas de Canaán al fondo.'},
   {visual:'Una sombra gigantesca se proyecta sobre una pared rocosa mientras los exploradores se miran inquietos, representación de su informe.'}
  ]},
- {narration:'El énfasis de Génesis no está en alimentar leyendas, sino en denunciar la maldad humana y anunciar el juicio del diluvio. El misterio permanece, pero el mensaje moral es claro.',eyebrow:chapters[5].eyebrow,title:chapters[5].title,sub:chapters[5].sub,shots:[
+ {narration:'El énfasis de Génesis no está en alimentar leyendas, sino en denunciar la maldad y la corrupción de la humanidad antes del diluvio. El relato dirige la atención hacia la conducta humana y sus consecuencias. El misterio de los Nefilim permanece, pero el mensaje central del capítulo es mucho más claro.',eyebrow:chapters[5].eyebrow,title:chapters[5].title,sub:chapters[5].sub,shots:[
   {visual:'Lluvia intensa cae sobre un valle antiguo; pequeñas figuras buscan refugio bajo un cielo oscuro, sin destrucción explícita.'},
   {visual:'Un rollo bíblico se cierra sobre una mesa de piedra, iluminado por una luz cálida y un fondo azul profundo.'},
   {visual:'Una franja de luz atraviesa nubes oscuras sobre una tierra silenciosa después de la tormenta, plano amplio y sobrio.'}
@@ -167,6 +167,10 @@ try {
   const saved = JSON.parse(await readFile(progressPath, 'utf8'));
   if (saved.topic === topic && Array.isArray(saved.scenes)) {
     completedScenes = saved.scenes.slice(0, chapters.length).filter(scene => Array.isArray(scene.shots) && scene.shots.length === 3 && typeof scene.narration === 'string');
+    if (isPilotPreset && completedScenes.map(scene => scene.narration).join(' ').trim().split(/\\s+/).filter(Boolean).length < 185) {
+      console.log('El checkpoint del piloto tiene una narración demasiado breve; se regenerará el guion ampliado y se conservarán las ilustraciones ya creadas.');
+      completedScenes = [];
+    }
     console.log('Checkpoint recuperado: ' + completedScenes.length + ' de 6 escenas completas.');
   } else {
     console.log('El checkpoint pertenece a otro tema; se inicia un episodio nuevo.');
