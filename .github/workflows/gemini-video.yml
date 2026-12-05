@@ -1,4 +1,8 @@
 name: Gemini - guion y video
+
+concurrency:
+  group: joseph-documentary-render
+  cancel-in-progress: true
 'on':
   push:
     branches: [main]
