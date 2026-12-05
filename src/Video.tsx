@@ -100,35 +100,57 @@ const SceneIllustration: React.FC<{kind:number;frame:number}> = ({kind,frame}) =
   </svg>;
 };
 
-const Scene: React.FC<{v:SceneData}> = ({v}) => {
-  const frame=useCurrentFrame();
-  const enter=interpolate(frame,[0,14],[0,1],{extrapolateRight:"clamp"});
-  const pulse=1+Math.sin(frame/9)*0.018;
-  const lift=interpolate(frame,[0,26],[65,0],{extrapolateRight:"clamp"});
-  const titleSize=v.title.length>22?48:v.title.length>15?58:72;
-  return <AbsoluteFill style={{background:"#142a3a",color:"#fff0d2",overflow:"hidden"}}>
+const cameraPlans: [number,number,number][][] = [
+ [[540,960,1.04],[540,650,1.34],[540,1110,1.28],[540,350,1.32],[540,1390,1.28],[540,650,1.48],[540,960,1.08]],
+ [[540,960,1.04],[540,1120,1.36],[210,1320,1.3],[850,1320,1.3],[820,1080,1.38],[540,1120,1.5],[540,960,1.08]],
+ [[540,960,1.04],[540,1040,1.38],[540,720,1.35],[900,620,1.4],[540,1450,1.3],[540,1040,1.5],[540,960,1.08]],
+ [[540,960,1.04],[540,680,1.35],[270,1160,1.34],[730,1160,1.34],[540,1480,1.3],[540,680,1.48],[540,960,1.08]],
+ [[540,960,1.04],[540,950,1.34],[540,1430,1.34],[180,1220,1.32],[880,660,1.35],[540,950,1.48],[540,960,1.08]],
+ [[540,960,1.04],[540,670,1.35],[430,1420,1.35],[650,1420,1.35],[540,1120,1.38],[540,1420,1.48],[540,960,1.08]]
+];
+const Scene: React.FC<{v:SceneData;camera:[number,number,number];showText:boolean}> = ({v,camera,showText}) => {
+ const frame=useCurrentFrame();
+ const [fx,fy,scale]=camera, tx=(540-fx)*(scale-1), ty=(960-fy)*(scale-1);
+ const enter=interpolate(frame,[0,10],[0,1],{extrapolateRight:"clamp"});
+ const titleOpacity=showText?enter*interpolate(frame,[0,65,82],[1,1,0],{extrapolateRight:"clamp"}):0;
+ const titleSize=v.title.length>22?48:v.title.length>15?58:72;
+ return <AbsoluteFill style={{background:"#142a3a",color:"#fff0d2",overflow:"hidden"}}>
+  <div style={{position:"absolute",inset:0,overflow:"hidden"}}>
+   <div style={{position:"absolute",inset:0,transform:`translate(${tx}px,${ty}px) scale(${scale})`,transformOrigin:"center center"}}>
     <BabelIllustration kind={v.order-1} frame={frame}/>
-    <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(9,20,29,.18) 0%,rgba(9,20,29,0) 42%,rgba(9,20,29,.82) 100%)"}}/>
-    <AbsoluteFill style={{alignItems:"center",justifyContent:"space-between",padding:"130px 64px 105px",textAlign:"center"}}>
-      <div style={{fontSize:22,fontWeight:800,letterSpacing:5,color:v.accent,opacity:enter}}>{v.eyebrow}</div>
-      <div style={{width:"100%",transform:`translateY(${lift+Math.sin(frame/12)*9}px) scale(${pulse})`,opacity:enter,marginTop:80}}>
-        <div style={{fontFamily:"Arial,sans-serif",fontSize:titleSize,fontWeight:900,lineHeight:1.08,letterSpacing:1,textShadow:"0 5px 25px #08131b"}}>{v.title}</div>
-        <div style={{fontSize:34,fontWeight:700,color:v.accent,marginTop:28,lineHeight:1.25,textShadow:"0 3px 15px #08131b"}}>{v.sub}</div>
-      </div>
-
-    </AbsoluteFill>
-  </AbsoluteFill>;
+   </div>
+  </div>
+  <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(9,20,29,.12) 0%,rgba(9,20,29,0) 42%,rgba(9,20,29,.72) 100%)"}}/>
+  <AbsoluteFill style={{alignItems:"center",justifyContent:"space-between",padding:"130px 64px 105px",textAlign:"center",pointerEvents:"none"}}>
+   <div style={{fontSize:22,fontWeight:800,letterSpacing:5,color:v.accent,opacity:titleOpacity}}>{v.eyebrow}</div>
+   <div style={{width:"100%",transform:`translateY(${interpolate(frame,[0,20],[35,0],{extrapolateRight:"clamp"})}px)`,opacity:titleOpacity,marginTop:80}}>
+    <div style={{fontFamily:"Arial,sans-serif",fontSize:titleSize,fontWeight:900,lineHeight:1.08,letterSpacing:1,textShadow:"0 5px 25px #08131b"}}>{v.title}</div>
+    <div style={{fontSize:34,fontWeight:700,color:v.accent,marginTop:28,lineHeight:1.25,textShadow:"0 3px 15px #08131b"}}>{v.sub}</div>
+   </div>
+  </AbsoluteFill>
+ </AbsoluteFill>;
 };
 
 export const Matusalen:React.FC=()=> {
-  const {durationInFrames}=useVideoConfig();
-  const sceneFrames=Math.floor(durationInFrames/scenes.length);
-  return <AbsoluteFill style={{background:"#142a3a"}}>
-    {scenes.map((v,i)=>{
-      const start=i*sceneFrames;
-      const duration=i===scenes.length-1?durationInFrames-start:sceneFrames;
-      return <Sequence key={i} from={start} durationInFrames={duration}><Scene v={{...v,start,duration}}/></Sequence>;
-    })}
-    <Audio src={staticFile("audio/narracion.mp3")}/>
-  </AbsoluteFill>;
+ const {durationInFrames}=useVideoConfig();
+ const weights=scenes.map(v=>Math.max(1,v.duration));
+ const totalWeight=weights.reduce((sum,n)=>sum+n,0);
+ let cursor=0;
+ const shotsPerScene=7;
+ const sequences:React.ReactNode[]=[];
+ scenes.forEach((v,i)=>{
+  const sceneDuration=i===scenes.length-1?durationInFrames-cursor:Math.round(durationInFrames*weights[i]/totalWeight);
+  const baseShot=Math.floor(sceneDuration/shotsPerScene);
+  for(let shot=0;shot<shotsPerScene;shot++){
+   const duration=shot===shotsPerScene-1?sceneDuration-baseShot*(shotsPerScene-1):baseShot;
+   sequences.push(<Sequence key={`${i}-${shot}`} from={cursor} durationInFrames={duration}>
+    <Scene v={v} camera={cameraPlans[i][shot]} showText={shot===0}/>
+   </Sequence>);
+   cursor+=duration;
+  }
+ });
+ return <AbsoluteFill style={{background:"#142a3a"}}>
+  {sequences}
+  <Audio src={staticFile("audio/narracion.mp3")}/>
+ </AbsoluteFill>;
 };
