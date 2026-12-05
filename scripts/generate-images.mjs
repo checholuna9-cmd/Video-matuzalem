@@ -1,7 +1,6 @@
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 
 const apiKey=process.env.AGNES_API_KEY;
-if(!apiKey) throw new Error('Falta AGNES_API_KEY. Añádela en GitHub Secrets.');
 
 const source=await readFile('src/generated-scenes.ts','utf8');
 const match=source.match(/export const scenes = ([\s\S]*?) as const;/);
@@ -67,15 +66,31 @@ async function generate(shot,index,referenceUrl=null){
  }
 }
 
-console.log(`Generando 42 ilustraciones originales verticales con ${model} en Agnes AI.`);
+const validExisting = await Promise.all(shots.map(async (_,i)=>{
+ const bytes=await readFile(`${outDir}/shot-${String(i+1).padStart(2,'0')}.png`).catch(()=>null);
+ return Boolean(bytes && bytes.length>20000);
+}));
+const missingCount=validExisting.filter(x=>!x).length;
+if(missingCount===0){
+ console.log('Las 42 imágenes válidas ya existen; se reutilizan sin consumir créditos.');
+ await writeFile('output/provider-images.json',JSON.stringify({provider:'cache',reused:42,generated:0,missing:0},null,2));
+ process.exit(0);
+}
+if(!apiKey) throw new Error(`Agnes no tiene credencial disponible y faltan ${missingCount} imágenes. Se detiene antes de gastar créditos de audio.`);
+console.log(`Generando ${missingCount} ilustraciones faltantes con ${model} en Agnes AI; las imágenes válidas se conservan.`);
 // La primera ilustración se reutiliza como referencia mediante su URL oficial, si Agnes la devuelve.
-const firstImage=await generate(shots[0],0);
-const referenceUrl=firstImage.referenceUrl;
+let referenceUrl=null;
+if(!validExisting[0]) { const firstImage=await generate(shots[0],0); referenceUrl=firstImage.referenceUrl; }
+else console.log('La imagen de referencia ya existe; se conserva.');
 if(!referenceUrl) console.warn('Agnes no devolvió URL de referencia; se mantiene la continuidad mediante la descripción textual del personaje.');
+let generatedCount=validExisting[0]?0:1;
 for(let index=1;index<shots.length;index++){
+ if(validExisting[index]) continue;
  await generate(shots[index],index,referenceUrl);
- // Mantener una pausa de 3,5 segundos para respetar el límite de 20 solicitudes por minuto del nivel gratuito en 1K.
+ generatedCount++;
+ // Agnes free tier rate limit guard.
  await sleep(3500);
 }
+await writeFile('output/provider-images.json',JSON.stringify({provider:'Agnes AI',model,reused:42-missingCount,generated:generatedCount,missing:0},null,2));
 await writeFile('src/generated-shot-count.ts','export const generatedShotCount = 42;\n');
 console.log('Las 42 imágenes originales están listas.');
