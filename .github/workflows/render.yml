@@ -1,0 +1,19 @@
+name: Render Matusalen
+on: workflow_dispatch
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm install
+      - run: test -f public/audio/narration.mp3
+      - run: mkdir -p out && npx remotion render src/index.ts Matusalen out/matusalen.mp4 --codec h264
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-matusalen-mp4
+          path: out/matusalen.mp4
+          retention-days: 7
