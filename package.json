@@ -9,7 +9,8 @@
     "@remotion/cli": "4.0.344",
     "remotion": "4.0.344",
     "react": "19.0.0",
-    "react-dom": "19.0.0"
+    "react-dom": "19.0.0",
+    "@remotion/transitions": "4.0.344"
   },
   "devDependencies": {
     "@types/react": "19.0.0",
