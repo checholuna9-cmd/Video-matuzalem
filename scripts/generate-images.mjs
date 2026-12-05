@@ -80,17 +80,37 @@ async function generateOvh(prompt,file,index){
  throw new Error('OVHcloud no pudo generar la imagen '+(index+1)+'.');
 }
 
-async function generate(shot,index,referenceUrl=null){
+async function generate(shot,index){
  const file=`${outDir}/shot-${String(index+1).padStart(2,'0')}.png`;
  const existing=await readFile(file).catch(()=>null);
  if(existing && existing.length>20000){console.log(`Imagen ${index+1}/18 ya existe; se conserva y no se vuelve a generar.`);return {bytes:existing,referenceUrl:null};}
- const prompt=`${style} ${character} Imagen ${index+1} de 18. Ilustra este momento exacto de la narración: ${shot.visual}. La imagen debe tener una acción y composición propias, visualmente distinta de las demás. Prioriza el elemento narrativo mencionado y deja un punto focal fuerte. Sin texto dentro de la imagen.`;
+ const compositions=[
+  'Plano general panorámico de establecimiento; horizonte alto y figuras pequeñas.',
+  'Primerísimo primer plano de manos trabajando un objeto; fondo sin paisaje dominante.',
+  'Plano arquitectónico de una ciudad o construcción antigua; vista oblicua.',
+  'Composición simétrica de dos grupos humanos separados por un espacio central.',
+  'Naturaleza muerta cenital de un rollo, pergamino o herramienta sobre una mesa.',
+  'Plano medio de dos figuras humanas en una acción concreta junto a un umbral.',
+  'Contrapicado de una figura humana de escala normal frente al entorno.',
+  'Plano de acción de viajeros en movimiento; diagonales dinámicas.',
+  'Detalle simbólico de una piedra o sombra; encuadre macro.',
+  'Vista cenital de tres caminos que se bifurcan en el terreno.',
+  'Detalle de árbol genealógico dibujado a mano sobre pergamino, sin letras.',
+  'Plano medio de un gobernante ante su comunidad; arquitectura visible.',
+  'Plano general de exploradores observando un valle fértil desde una elevación.',
+  'Primer plano de un racimo de uvas sostenido por manos; fruto protagonista.',
+  'Plano subjetivo desde detrás de exploradores hacia una pared rocosa.',
+  'Escena de lluvia sobre un asentamiento antiguo; agua visible en primer plano.',
+  'Primer plano de un rollo bíblico cerrándose sobre una mesa.',
+  'Paisaje posterior a la tormenta con luz atravesando nubes.'
+ ];
+ const composition=compositions[index] || 'Composición narrativa propia y diferente.';
+ const prompt=`${style} ${character} PLANO ${index+1} DE 18. CONTENIDO OBLIGATORIO: ${shot.visual}. COMPOSICIÓN EXCLUSIVA: ${composition} Representa literalmente el objeto, acción o lugar mencionado. No conviertas todo en un paisaje desértico. No uses la misma escena base, horizonte, grupo de figuras ni distribución visual de otros planos. Si se pide un objeto, debe dominar el encuadre; si se pide acción humana, debe ser visible; si se pide arquitectura, debe ocupar el encuadre. Cada solicitud produce una ilustración nueva e independiente. Sin texto dentro de la imagen.`;
  let lastAgnesError='No se configuró AGNES_API_KEY.';
  if(apiKey){
   for(let attempt=1;attempt<=3;attempt++){
    try{
-    const requestBody={model,prompt,size:'1024x1536'};
-    if(referenceUrl) requestBody.extra_body={image:[referenceUrl],response_format:'url'};
+    const requestBody={model,prompt,size:'1024x1536',seed:73100+index*997};
     const response=await fetch(endpoint,{
      method:'POST',
      headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},
@@ -119,9 +139,10 @@ async function generate(shot,index,referenceUrl=null){
  console.warn(`Agnes no pudo generar la imagen ${index+1}/18: ${lastAgnesError}. Cambio automático a OVHcloud SDXL.`);
  return await generateOvh(prompt,file,index);
 }
+const forceRegenerate=process.env.REGENERATE_IMAGES==='true';
 const validExisting = await Promise.all(shots.map(async (_,i)=>{
  const bytes=await readFile(`${outDir}/shot-${String(i+1).padStart(2,'0')}.png`).catch(()=>null);
- return Boolean(bytes && bytes.length>20000);
+ return Boolean(bytes && bytes.length>20000) && !forceRegenerate;
 }));
 const missingCount=validExisting.filter(x=>!x).length;
 if(missingCount===0){
@@ -131,21 +152,16 @@ if(missingCount===0){
  process.exit(0);
 }
 if(!apiKey) throw new Error(`Agnes no tiene credencial disponible y faltan ${missingCount} imágenes. Se detiene antes de gastar créditos de audio.`);
-console.log(`Generando ${missingCount} ilustraciones faltantes con ${model} en Agnes AI; las imágenes válidas se conservan.`);
-// La primera ilustración se reutiliza como referencia mediante su URL oficial, si Agnes la devuelve.
-let referenceUrl=null;
-if(!validExisting[0]) { const firstImage=await generate(shots[0],0); referenceUrl=firstImage.referenceUrl; }
-else console.log('La imagen de referencia ya existe; se conserva.');
-if(!referenceUrl) console.warn('Agnes no devolvió URL de referencia; se mantiene la continuidad mediante la descripción textual del personaje.');
-let generatedCount=validExisting[0]?0:1;
-for(let index=1;index<shots.length;index++){
+console.log(`${forceRegenerate?'REGENERACIÓN COMPLETA':'Generando ilustraciones faltantes'}: ${missingCount} imágenes con ${model} en Agnes AI. No se aplican imágenes de referencia entre planos para impedir que se copie la misma composición.`);
+let generatedCount=0;
+for(let index=0;index<shots.length;index++){
  if(validExisting[index]) continue;
- await generate(shots[index],index,referenceUrl);
+ await generate(shots[index],index);
  generatedCount++;
  // Agnes free tier rate limit guard.
  await sleep(3500);
 }
-await writeFile('output/provider-images.json',JSON.stringify({provider:ovhGenerated?'Agnes AI + OVHcloud SDXL':'Agnes AI',model,agnesGenerated,ovhGenerated,reused:18-missingCount,generated:generatedCount,missing:0},null,2));
+await writeFile('output/provider-images.json',JSON.stringify({provider:ovhGenerated?'Agnes AI + OVHcloud SDXL':'Agnes AI',model,agnesGenerated,ovhGenerated,reused:18-missingCount,generated:generatedCount,missing:0,forced:forceRegenerate},null,2));
 await recordProviderEvent('images',{provider:ovhGenerated?'Agnes AI + OVHcloud SDXL':'Agnes AI',status:'complete',reused:18-missingCount,generated:generatedCount,agnesGenerated,ovhGenerated});
 await writeFile('src/generated-shot-count.ts','export const generatedShotCount = 18;\n');
 console.log('Las 18 imágenes originales están listas.');
