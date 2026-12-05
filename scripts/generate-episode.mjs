@@ -86,7 +86,7 @@ for (let generationAttempt = 1; generationAttempt <= 3; generationAttempt++) {
 
   try {
     const payload = await response.json();
-    let raw = payload.choices && payload.choices[0] && payload.choices.message.content;
+    let raw = payload.choices && payload.choices[0] && payload.choices[0].message && payload.choices[0].message.content;
     if (Array.isArray(raw)) raw = raw.map(part => part.text || '').join('');
     if (typeof raw !== 'string' || !raw.trim()) throw new Error('OpenRouter devolvió una respuesta vacía.');
     const clean = raw.trim().replace(/^```json\s*/i,'').replace(/\s*```$/,'');
