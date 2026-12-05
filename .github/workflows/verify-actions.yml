@@ -6,5 +6,16 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validar sintaxis de todos los scripts
+        run: |
+          set -euo pipefail
+          for file in scripts/*.mjs; do
+            echo "Validando $file"
+            node --check "$file"
+          done
       - name: Confirmar que el ejecutor funciona
-        run: echo "GitHub Actions funciona correctamente"
+        run: echo "GitHub Actions y los scripts funcionan correctamente"
