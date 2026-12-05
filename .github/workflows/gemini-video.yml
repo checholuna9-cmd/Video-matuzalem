@@ -18,6 +18,11 @@ concurrency:
         required: false
         default: false
         type: boolean
+      render_aprobado:
+        description: 'Autorizar el render final SOLO después de revisar y aprobar guion, voz e imágenes'
+        required: false
+        default: false
+        type: boolean
 jobs:
   generate-and-render:
     timeout-minutes: 60
@@ -88,6 +93,15 @@ jobs:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
           REGENERATE_IMAGES: ${{ inputs.regenerar_imagenes || contains(github.event.head_commit.message, '[regenerate-images]') }}
         run: node scripts/generate-images.mjs
+      - name: Crear hoja de revisión de las 18 imágenes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          COUNT=$(find public/images -maxdepth 1 -type f -name 'shot-*.png' | wc -l)
+          test "$COUNT" -eq 18 || { echo "Se esperaban 18 imágenes y hay $COUNT"; exit 1; }
+          ffmpeg -y -pattern_type glob -i 'public/images/shot-*.png' -vf "scale=270:405,tile=6x3" -frames:v 1 output/revision-18-imagenes.jpg
+          test -s output/revision-18-imagenes.jpg
       - name: Medir duración real de la narración sin alterar la voz
         shell: bash
         run: |
@@ -99,6 +113,7 @@ jobs:
           printf 'export const audioDurationFrames = %s;\n' "$FRAMES" > src/audio-duration.ts
           echo "Duración real: ${DURATION}s (${FRAMES} fotogramas). La voz no se acelera ni se ralentiza."
       - name: Renderizar animación 2D con reintento seguro
+        if: github.event_name == 'workflow_dispatch' && inputs.render_aprobado == true
         shell: bash
         run: |
           set -euo pipefail
@@ -122,6 +137,7 @@ jobs:
             src/generated-scenes.ts
           retention-days: 7
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.render_aprobado == true && success()
         with:
           name: video-y-guion-gemini
           path: |
