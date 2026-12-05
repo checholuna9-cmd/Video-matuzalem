@@ -146,6 +146,6 @@ for(let index=1;index<shots.length;index++){
  await sleep(3500);
 }
 await writeFile('output/provider-images.json',JSON.stringify({provider:ovhGenerated?'Agnes AI + OVHcloud SDXL':'Agnes AI',model,agnesGenerated,ovhGenerated,reused:18-missingCount,generated:generatedCount,missing:0},null,2));
-await recordProviderEvent('images',{provider:'Agnes AI',status:'complete',reused:42-missingCount,generated:generatedCount});
+await recordProviderEvent('images',{provider:ovhGenerated?'Agnes AI + OVHcloud SDXL':'Agnes AI',status:'complete',reused:18-missingCount,generated:generatedCount,agnesGenerated,ovhGenerated});
 await writeFile('src/generated-shot-count.ts','export const generatedShotCount = 18;\n');
 console.log('Las 18 imágenes originales están listas.');
