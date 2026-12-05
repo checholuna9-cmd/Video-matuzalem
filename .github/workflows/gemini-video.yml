@@ -26,7 +26,7 @@ jobs:
       - name: Crear guion y escenas animadas 2D con Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          VIDEO_TOPIC: "${{ inputs.tema || 'La Torre de Babel: ¿por qué Dios confundió las lenguas de la humanidad?' }}"
+          VIDEO_TOPIC: "${{ inputs.tema || 'José de Egipto: de esclavo a gobernador, una historia de traición, fe y perdón' }}"
         run: node scripts/generate-episode.mjs
       - name: Generar 42 ilustraciones originales con FLUX.2
         env:
