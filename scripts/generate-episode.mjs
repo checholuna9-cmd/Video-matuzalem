@@ -31,12 +31,32 @@ Debe haber exactamente 6 escenas. Orden narrativo sugerido:
 No afirmes como hechos arqueológicos demostrados detalles que el texto no proporciona.
 No inventes citas, versículos ni hechos históricos. Distingue explícitamente texto bíblico, hipótesis e interpretaciones. Evita afirmar como científicas las explicaciones religiosas o especulativas. Cada texto debe ser conciso y apto para pantalla móvil.`;
 
-const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`, {
-  method: 'POST',
-  headers: {'Content-Type':'application/json'},
-  body: JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.55,responseMimeType:'application/json'}})
-});
-if (!response.ok) throw new Error(`Gemini API respondió HTTP ${response.status}: ${await response.text()}`);
+const requestBody = JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.55,responseMimeType:'application/json'}});
+let response;
+for (let attempt = 1; attempt <= 4; attempt++) {
+  try {
+    response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: requestBody
+    });
+  } catch (error) {
+    if (attempt === 4) throw error;
+    const waitMs = 2000 * (2 ** (attempt - 1));
+    console.warn(`No se pudo conectar con Gemini (intento ${attempt}/4). Reintentando en ${waitMs / 1000}s...`);
+    await new Promise(resolve => setTimeout(resolve, waitMs));
+    continue;
+  }
+  if (response.ok) break;
+  const errorText = await response.text();
+  if (![429, 500, 502, 503, 504].includes(response.status) || attempt === 4) {
+    throw new Error(`Gemini API respondió HTTP ${response.status}: ${errorText}`);
+  }
+  const waitMs = 2000 * (2 ** (attempt - 1));
+  console.warn(`Gemini respondió HTTP ${response.status} (intento ${attempt}/4). Reintentando en ${waitMs / 1000}s...`);
+  await new Promise(resolve => setTimeout(resolve, waitMs));
+}
+if (!response?.ok) throw new Error('Gemini no pudo completar la solicitud después de 4 intentos.');
 const payload = await response.json();
 const raw = payload.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
 if (!raw) throw new Error('Gemini no devolvió contenido.');
