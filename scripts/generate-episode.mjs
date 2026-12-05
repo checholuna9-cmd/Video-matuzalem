@@ -45,7 +45,7 @@ for (let generationAttempt = 1; generationAttempt <= 3; generationAttempt++) {
   if (generationAttempt > 1) {
     requestPrompt += '\n\nCORRIGE EL ERROR ANTERIOR: ' + lastValidationError + '. Genera de nuevo el JSON completo con exactamente 6 escenas, 7 shots por escena, 42 descripciones visuales distintas y narración neutra de al menos 90 palabras. No agregues explicaciones.';
   }
-  for (let apiAttempt = 1; apiAttempt <= 4; apiAttempt++) {
+  for (let apiAttempt = 1; apiAttempt <= 2; apiAttempt++) {
     try {
       response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
@@ -62,13 +62,13 @@ for (let generationAttempt = 1; generationAttempt <= 3; generationAttempt++) {
           max_tokens: 12000,
           response_format: {type:'json_object'}
         }),
-        signal: AbortSignal.timeout(240000)
+        signal: AbortSignal.timeout(480000)
       });
     } catch (error) {
       apiError = error.message;
-      if (apiAttempt < 4) {
+      if (apiAttempt < 2) {
         const waitMs = 3000 * Math.pow(2, apiAttempt - 1);
-        console.warn('Error de conexión con OpenRouter; reintento ' + apiAttempt + '/4.');
+        console.warn('Error de conexión con OpenRouter; reintento ' + apiAttempt + '/2.');
         await new Promise(resolve => setTimeout(resolve, waitMs));
         continue;
       }
