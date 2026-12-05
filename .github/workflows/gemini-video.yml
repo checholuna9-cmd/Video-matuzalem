@@ -28,8 +28,15 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           VIDEO_TOPIC: "${{ inputs.tema || 'La Torre de Babel: ¿por qué Dios confundió las lenguas de la humanidad?' }}"
         run: node scripts/generate-episode.mjs
+      - name: Generar 42 ilustraciones originales con FLUX.2
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/generate-images.mjs
       - name: Instalar FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Crear efectos sonoros cinematográficos de transición
+        run: node scripts/generate-transition-sfx.mjs
       - name: Generar narración completa con Fish Audio (fragmentos automáticos de hasta 500 caracteres)
         env:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
