@@ -1,3 +1,4 @@
+import {recordProviderEvent} from './provider-manager.mjs';
 import {readFile, mkdir, writeFile, stat} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 
@@ -77,14 +78,16 @@ for(let i=0;i<chunks.length;i++){
  const mp3=dir+'/'+name;
  if(await validFile(mp3)){
   console.log('Fragmento '+(i+1)+'/'+chunks.length+' ya existe; se conserva.');
+  await recordProviderEvent('speech',{provider:'cache',status:'reused',chunk:i+1});
  }else{
   let ok=await fishChunk(chunks[i],i,mp3);
-  if(ok){fishCount++;console.log('Fish Audio: fragmento '+(i+1)+'/'+chunks.length+' listo.');}
+  if(ok){fishCount++;await recordProviderEvent('speech',{provider:'Fish Audio / Esqueleto voz',status:'healthy',chunk:i+1});console.log('Fish Audio: fragmento '+(i+1)+'/'+chunks.length+' listo.');}
   else{
    console.warn('Cambio automático a Edge TTS para el fragmento '+(i+1)+'; no se detiene el episodio.');
    runEdge(chunks[i],mp3);
    if(!(await validFile(mp3)))throw new Error('El proveedor alternativo produjo un archivo inválido en fragmento '+(i+1)+'.');
    edgeCount++;
+   await recordProviderEvent('speech',{provider:'Edge TTS / es-ES-AlvaroNeural',status:'fallback',chunk:i+1});
   }
  }
  const wav=dir+'/part-'+String(i+1).padStart(3,'0')+'.wav';
@@ -97,5 +100,6 @@ for(let i=0;i<chunks.length;i++){
 await writeFile(dir+'/concat.txt',used.join('\n')+'\n');
 const joined=spawnSync('ffmpeg',['-y','-f','concat','-safe','0','-i',dir+'/concat.txt','-c:a','libmp3lame','-b:a','128k','public/audio/narracion.mp3'],{stdio:'inherit'});
 if(joined.status!==0)throw new Error('No se pudieron unir los fragmentos de audio.');
+await recordProviderEvent('speech',{provider:edgeCount?'Fish Audio + Edge TTS':'Fish Audio',status:'complete',fishChunks:fishCount,edgeChunks:edgeCount,totalChunks:chunks.length});
 console.log('Narración completa lista. Fish Audio: '+fishCount+' fragmentos nuevos; Edge TTS: '+edgeCount+' fragmentos de respaldo.');
 if(edgeCount>0)console.warn('Aviso: los fragmentos de respaldo usan una voz distinta. El resto conserva Esqueleto voz.');
