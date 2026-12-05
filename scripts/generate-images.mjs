@@ -6,11 +6,11 @@ const apiKey=process.env.AGNES_API_KEY || '';
 const source=await readFile('src/generated-scenes.ts','utf8');
 const match=source.match(/export const scenes = ([\s\S]*?) as const;/);
 const scenes=match?JSON.parse(match[1]):null;
-if(!scenes || scenes.length!==6 || scenes.some(s=>!Array.isArray(s.shots)||s.shots.length!==3)) {
-  throw new Error('Se requieren 6 escenas con 3 imágenes únicas cada una (18 en total).');
+if(!scenes || scenes.length<1 || scenes.some(s=>!Array.isArray(s.shots)||s.shots.length!==3)) {
+  throw new Error('Se requiere al menos una escena y exactamente 3 planos por escena.');
 }
 const shots=scenes.flatMap(s=>s.shots);
-if(shots.length!==18) throw new Error('El episodio no contiene exactamente 18 imágenes.');
+if(shots.length<3) throw new Error('El episodio necesita al menos 3 imágenes.');
 
 const outDir='public/images';
 await mkdir(outDir,{recursive:true});
@@ -147,12 +147,12 @@ const validExisting = await Promise.all(shots.map(async (_,i)=>{
 const missingCount=validExisting.filter(x=>!x).length;
 if(missingCount===0){
  console.log('Las 18 imágenes válidas ya existen; se reutilizan sin consumir créditos.');
- await writeFile('output/provider-images.json',JSON.stringify({provider:'cache',reused:42,generated:0,missing:0},null,2));
- await recordProviderEvent('images',{provider:'cache',status:'complete',reused:42,generated:0});
+ await writeFile('output/provider-images.json',JSON.stringify({provider:'cache',reused:shots.length,generated:0,missing:0},null,2));
+ await recordProviderEvent('images',{provider:'cache',status:'complete',reused:shots.length,generated:0});
  process.exit(0);
 }
-if(!apiKey) throw new Error(`Agnes no tiene credencial disponible y faltan ${missingCount} imágenes. Se detiene antes de gastar créditos de audio.`);
-console.log(`${forceRegenerate?'REGENERACIÓN COMPLETA':'Generando ilustraciones faltantes'}: ${missingCount} imágenes con ${model} en Agnes AI. No se aplican imágenes de referencia entre planos para impedir que se copie la misma composición.`);
+if(!apiKey) console.warn('AGNES_API_KEY no está configurada; se intentará el proveedor de respaldo OVHcloud SDXL anónimo.');
+console.log(`${forceRegenerate?'REGENERACIÓN COMPLETA':'Generando ilustraciones faltantes'}: ${missingCount} imágenes; Agnes AI principal y OVHcloud SDXL de respaldo. No se aplican imágenes de referencia entre planos.`);
 let generatedCount=0;
 for(let index=0;index<shots.length;index++){
  if(validExisting[index]) continue;
