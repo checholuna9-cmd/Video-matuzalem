@@ -31,3 +31,6 @@ Los guiones, imágenes y fragmentos de Fish Audio se guardan como checkpoints. S
 ## Piloto en curso
 - Tema: Los gigantes antes del diluvio: qué dice realmente Génesis 6.
 - Guion: Gemma 4 31B Free → Gemma 4 26B Free → OpenRouter Free Router, con tres intentos por escena y espera progresiva ante HTTP 429.
+
+## Control de ejecución
+Las correcciones publicadas no interrumpen una ejecución activa. El piloto se inicia únicamente con un commit marcado `[render-video]` o desde la ejecución manual de GitHub Actions.
