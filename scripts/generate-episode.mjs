@@ -4,7 +4,7 @@ import {mkdir, readFile, writeFile} from 'node:fs/promises';
 const apiKey = process.env.OPENROUTER_API_KEY;
 const topic = process.env.VIDEO_TOPIC || 'Los gigantes antes del diluvio: qué dice realmente Génesis 6';
 // Free-only automatic routing; no paid model is ever selected.
-if (!apiKey) throw new Error('Falta el secreto OPENROUTER_API_KEY en GitHub Actions.');
+if (!apiKey && !isPilotPreset) throw new Error('Falta el secreto OPENROUTER_API_KEY en GitHub Actions.');
 
 const fixed = [
   {start:0,duration:210,accent:'#e9bd72'},
@@ -24,6 +24,41 @@ const chapters = [
   {eyebrow:'LO QUE PODEMOS AFIRMAR',title:'El mensaje del relato',sub:'El énfasis bíblico está en la corrupción humana',story:'Cierra recordando que Génesis 6 centra su atención en la maldad y corrupción de la humanidad antes del diluvio. Separa el misterio de los Nefilim del mensaje explícito del pasaje.'}
 ];
 
+const pilotTopic='Los gigantes antes del diluvio: qué dice realmente Génesis 6';
+const isPilotPreset=topic===pilotTopic;
+const pilotPreset=[
+ {narration:'Antes del diluvio, Génesis describe una humanidad que se multiplica y un mundo marcado por la violencia. En ese contexto aparece una referencia breve y misteriosa: los Nefilim.',eyebrow:chapters[0].eyebrow,title:chapters[0].title,sub:chapters[0].sub,shots:[
+  {visual:'Un paisaje antiguo al amanecer, pequeñas figuras humanas dispersas bajo un cielo inmenso; una sombra de tormenta cubre lentamente el horizonte.'},
+  {visual:'Manos humanas tallan una piedra con herramientas sencillas sobre tierra agrietada, composición minimalista y luz lateral dramática.'},
+  {visual:'Una ciudad antigua vista desde lejos, humo tenue y siluetas pequeñas bajo nubes densas, sin edificios monumentales.'}
+ ]},
+ {narration:'El capítulo seis menciona a los hijos de Dios y a las hijas de los hombres. El texto relata sus uniones, pero no explica todos los detalles ni identifica sin discusión a sus protagonistas.',eyebrow:chapters[1].eyebrow,title:chapters[1].title,sub:chapters[1].sub,shots:[
+  {visual:'Dos grupos humanos separados por un valle, siluetas en contraluz y composición simétrica que sugiere el encuentro descrito.'},
+  {visual:'Un rollo de pergamino abierto sobre una mesa de piedra, una mano señala el pasaje de Génesis seis, sin letras legibles.'},
+  {visual:'Dos siluetas humanas cruzan un umbral de luz, representación simbólica y sobria, sin alas ni rasgos sobrenaturales explícitos.'}
+ ]},
+ {narration:'Génesis los llama Nefilim y los relaciona con los héroes de la antigüedad, hombres de renombre. Algunas traducciones dicen gigantes, aunque el pasaje no describe su aspecto.',eyebrow:chapters[2].eyebrow,title:chapters[2].title,sub:chapters[2].sub,shots:[
+  {visual:'Una silueta humana de escala imponente aparece al fondo de un valle junto a personas pequeñas, como interpretación visual prudente.'},
+  {visual:'Guerreros antiguos a contraluz con armas sencillas y proporciones humanas, sin fantasía, monstruos ni armaduras exageradas.'},
+  {visual:'Una sombra alargada cruza una piedra antigua junto a un pergamino sin letras legibles, símbolo visual del término Nefilim.'}
+ ]},
+ {narration:'A lo largo de la historia surgieron varias interpretaciones: seres celestiales, descendientes de Set o jefes poderosos. Son lecturas distintas de un texto difícil; ninguna debe presentarse como certeza indiscutible.',eyebrow:chapters[3].eyebrow,title:chapters[3].title,sub:chapters[3].sub,shots:[
+  {visual:'Tres caminos se separan en un desierto; cada uno conduce a una silueta simbólica distinta, bajo una luz tenue.'},
+  {visual:'Un árbol genealógico sencillo dibujado con tinta sobre pergamino, ramas divergentes y ningún nombre ni letra visible.'},
+  {visual:'Un gobernante antiguo observa a su comunidad desde una plataforma de piedra, encuadre bajo, solemne y minimalista.'}
+ ]},
+ {narration:'Mucho después, Números cuenta que los espías mencionaron a los Nefilim al describir Canaán. Era parte de su informe, expresado desde el temor y la impresión que les causó aquella tierra.',eyebrow:chapters[4].eyebrow,title:chapters[4].title,sub:chapters[4].sub,shots:[
+  {visual:'Exploradores antiguos contemplan una tierra fértil desde una colina, pequeñas siluetas frente a un paisaje amplio.'},
+  {visual:'Un racimo abundante de uvas cuelga de una rama entre las manos de viajeros, con colinas de Canaán al fondo.'},
+  {visual:'Una sombra gigantesca se proyecta sobre una pared rocosa mientras los exploradores se miran inquietos, representación de su informe.'}
+ ]},
+ {narration:'El énfasis de Génesis no está en alimentar leyendas, sino en denunciar la maldad humana y anunciar el juicio del diluvio. El misterio permanece, pero el mensaje moral es claro.',eyebrow:chapters[5].eyebrow,title:chapters[5].title,sub:chapters[5].sub,shots:[
+  {visual:'Lluvia intensa cae sobre un valle antiguo; pequeñas figuras buscan refugio bajo un cielo oscuro, sin destrucción explícita.'},
+  {visual:'Un rollo bíblico se cierra sobre una mesa de piedra, iluminado por una luz cálida y un fondo azul profundo.'},
+  {visual:'Una franja de luz atraviesa nubes oscuras sobre una tierra silenciosa después de la tormenta, plano amplio y sobrio.'}
+ ]}
+];
+
 const baseRules = 'Eres guionista de microdocumentales bíblicos en español neutro internacional. El tema del episodio es: "' + topic + '".\n' +
 'Idioma obligatorio: español neutro internacional, sin voseo ni modismos rioplatenses. No uses "vos", "tenés", "podés", "mirá", "sabés", "decime", "querés", "vení" ni conjugaciones voseantes. Tono documental, claro, sobrio y cinematográfico.\n' +
 'Precisión bíblica: no inventes citas, versículos, cifras ni detalles históricos. Distingue lo que narra Génesis de las interpretaciones. No presentes especulaciones como hechos.\n' +
@@ -33,13 +68,19 @@ const baseRules = 'Eres guionista de microdocumentales bíblicos en español neu
 
 async function requestScene(index) {
   const chapter = chapters[index];
+  if(isPilotPreset){
+    const candidate=pilotPreset[index];
+    await recordProviderEvent('script',{provider:'guion editorial verificado',status:'healthy',scene:index+1});
+    console.log('Escena '+(index+1)+'/6 preparada desde el guion editorial del piloto: 3 imágenes y '+candidate.narration.trim().split(/\\s+/).length+' palabras.');
+    return candidate;
+  }
   const prompt = baseRules + '\n\nGenera ÚNICAMENTE un objeto JSON válido para la escena ' + (index + 1) + ' de 6.\n' +
     'Contenido bíblico de esta escena: ' + chapter.story + '\n' +
     'El episodio completo tiene seis escenas cronológicas; céntrate solamente en este tramo y no adelantes acontecimientos de escenas posteriores.\n' +
     'La narración de esta escena debe tener entre 28 y 35 palabras, ser natural y completa, con transiciones narrativas y sin repetir literalmente la descripción visual.\n' +
     'Devuelve exactamente esta estructura:\n' +
     '{"narration":"narración de voz en off de esta escena","eyebrow":"' + chapter.eyebrow + '","title":"' + chapter.title + '","sub":"' + chapter.sub + '","shots":[{"visual":"descripción visual concreta, breve y de una sola oración"},{"visual":"..."}]}\n' +
-    'Requisitos obligatorios: EXACTAMENTE 3 elementos en shots. Cada visual debe ser una sola oración clara y concreta, describir una imagen distinta y representar un momento de esta escena en orden cronológico. No cuentes palabras ni agregues explicaciones fuera del JSON. No hagas variaciones de zoom ni repitas una imagen con cambios menores. Mantén la apariencia y edad de José coherentes con el momento de la historia. No agregues campos adicionales.';
+    'Requisitos obligatorios: EXACTAMENTE 3 elementos en shots. Cada visual debe ser una sola oración clara y concreta, describir una imagen distinta y representar un momento de esta escena en orden cronológico. No cuentes palabras ni agregues explicaciones fuera del JSON. No hagas variaciones de zoom ni repitas una imagen con cambios menores. Mantén continuidad de época, vestuario, anatomía y composición entre planos, sin introducir personajes de otras historias. No agregues campos adicionales.';
 
   let lastError = '';
   for (let generationAttempt = 1; generationAttempt <= 2; generationAttempt++) {
