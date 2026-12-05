@@ -13,6 +13,11 @@ concurrency:
         required: true
         default: 'Los gigantes antes del diluvio: qué dice realmente Génesis 6'
         type: string
+      regenerar_imagenes:
+        description: 'Regenerar las 18 ilustraciones sin volver a generar audio ni guion'
+        required: false
+        default: false
+        type: boolean
 jobs:
   generate-and-render:
     timeout-minutes: 60
@@ -81,6 +86,7 @@ jobs:
       - name: Generar 18 ilustraciones con Agnes y respaldo OVHcloud
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+          REGENERATE_IMAGES: ${{ inputs.regenerar_imagenes || contains(github.event.head_commit.message, '[regenerate-images]') }}
         run: node scripts/generate-images.mjs
       - name: Medir duración real de la narración sin alterar la voz
         shell: bash
