@@ -73,7 +73,7 @@ jobs:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
           FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
         run: node scripts/generate-fish-audio.mjs
-      - name: Generar 18 ilustraciones originales con Agnes AI
+      - name: Generar 18 ilustraciones con Agnes y respaldo OVHcloud
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
         run: node scripts/generate-images.mjs
