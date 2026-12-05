@@ -9,7 +9,7 @@ concurrency:
       tema:
         description: 'Tema del próximo video'
         required: true
-        default: 'José de Egipto: de esclavo a gobernador, una historia de traición, fe y perdón'
+        default: 'Los gigantes antes del diluvio: qué dice realmente Génesis 6'
         type: string
 jobs:
   generate-and-render:
@@ -25,7 +25,7 @@ jobs:
         id: episode
         shell: bash
         env:
-          VIDEO_TOPIC: "${{ inputs.tema || 'José de Egipto: de esclavo a gobernador, una historia de traición, fe y perdón' }}"
+          VIDEO_TOPIC: "${{ inputs.tema || 'Los gigantes antes del diluvio: qué dice realmente Génesis 6' }}"
         run: echo "key=$(printf '%s' "$VIDEO_TOPIC" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
       - name: Recuperar avances del mismo episodio
         uses: actions/cache@v4
@@ -63,7 +63,7 @@ jobs:
       - name: Crear guion y escenas animadas 2D con OpenRouter
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          VIDEO_TOPIC: "${{ inputs.tema || 'José de Egipto: de esclavo a gobernador, una historia de traición, fe y perdón' }}"
+          VIDEO_TOPIC: "${{ inputs.tema || 'Los gigantes antes del diluvio: qué dice realmente Génesis 6' }}"
         run: node scripts/generate-episode.mjs
       - name: Instalar FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
