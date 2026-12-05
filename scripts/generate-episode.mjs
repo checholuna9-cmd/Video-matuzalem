@@ -59,7 +59,6 @@ async function requestScene(index) {
             messages:[{role:'user',content:prompt + (lastError ? '\nCorrige este error de validación y devuelve el objeto completo: ' + lastError : '')}],
             temperature:0.25,
             max_tokens:5000,
-            response_format:{type:'json_object'}
           }),
           signal:AbortSignal.timeout(480000)
         });
