@@ -21,6 +21,7 @@ const character='Contexto bíblico anterior al diluvio: antiguo Cercano Oriente,
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 let lastOvhRequestAt=0;
+let agnesGenerated=0,ovhGenerated=0;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 async function saveAgnesResult(payload,file,index){
@@ -66,6 +67,7 @@ async function generateOvh(prompt,file,index){
    const bytes=Buffer.from(encoded,'base64');
    if(bytes.length<20000) throw new Error(`OVHcloud devolvió una imagen inválida (${bytes.length} bytes).`);
    await writeFile(file,bytes);
+   ovhGenerated++;
    await recordProviderEvent('images',{provider:'OVHcloud AI Endpoints / SDXL anónimo',status:'fallback',image:index+1});
    console.log(`Imagen ${index+1}/18 creada con OVHcloud SDXL como respaldo (${bytes.length} bytes).`);
    return {bytes,referenceUrl:null};
@@ -104,6 +106,7 @@ async function generate(shot,index,referenceUrl=null){
      break;
     }
     const saved=await saveAgnesResult(await response.json(),file,index);
+    agnesGenerated++;
     await recordProviderEvent('images',{provider:'Agnes AI',status:'healthy',image:index+1});
     console.log(`Imagen ${index+1}/18 creada con Agnes AI (${saved.bytes.length} bytes).`);
     return saved;
@@ -142,7 +145,7 @@ for(let index=1;index<shots.length;index++){
  // Agnes free tier rate limit guard.
  await sleep(3500);
 }
-await writeFile('output/provider-images.json',JSON.stringify({provider:'Agnes AI',model,reused:42-missingCount,generated:generatedCount,missing:0},null,2));
+await writeFile('output/provider-images.json',JSON.stringify({provider:ovhGenerated?'Agnes AI + OVHcloud SDXL':'Agnes AI',model,agnesGenerated,ovhGenerated,reused:18-missingCount,generated:generatedCount,missing:0},null,2));
 await recordProviderEvent('images',{provider:'Agnes AI',status:'complete',reused:42-missingCount,generated:generatedCount});
 await writeFile('src/generated-shot-count.ts','export const generatedShotCount = 18;\n');
 console.log('Las 18 imágenes originales están listas.');
