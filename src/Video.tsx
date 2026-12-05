@@ -1,8 +1,8 @@
 import React from 'react';
 import {scenes as generatedScenes} from './generated-scenes';
-import {AbsoluteFill,Audio,interpolate,Sequence,staticFile,useCurrentFrame} from 'remotion';
+import {AbsoluteFill,Audio,Img,interpolate,Sequence,staticFile,useCurrentFrame} from 'remotion';
 
-type SceneData={start:number;duration:number;eyebrow:string;title:string;sub:string;kind:number;accent:string};
+type SceneData={start:number;duration:number;order:number;eyebrow:string;title:string;sub:string;accent:string};
 const scenes:SceneData[] = generatedScenes as unknown as SceneData[];
 
 const hills=(y:number,color:string,shift:number=0)=><path d={`M ${-120+shift} ${y+170} Q 150 ${y-80} 390 ${y+90} T 850 ${y+40} T 1250 ${y+150} V 1950 H -120Z`} fill={color}/>;
@@ -35,19 +35,19 @@ const Scene:React.FC<{v:SceneData}> = ({v})=>{
  const zoom=interpolate(f,[0,v.duration],[1.08,1],{extrapolateRight:'clamp'});
  const titleSize=v.title.length>20?62:v.title.length>14?72:104;
  return <AbsoluteFill style={{background:'#101b29',color:'#f6ead2',overflow:'hidden'}}>
- <SceneArt kind={v.kind} frame={f} accent={v.accent}/>
+ <Img src={staticFile(`scenes/scene-${v.order}.png`)} style={{width:'100%',height:'100%',objectFit:'cover',position:'absolute'}}/>
  <AbsoluteFill style={{background:'linear-gradient(180deg,rgba(5,12,20,.58) 0%,transparent 34%,transparent 60%,rgba(4,10,17,.84) 100%)'}}/>
  <AbsoluteFill style={{justifyContent:'space-between',alignItems:'center',padding:'150px 66px 105px',textAlign:'center'}}>
  <div style={{fontSize:23,fontWeight:700,letterSpacing:4,color:v.accent,opacity:enter}}>{v.eyebrow}</div>
  <div style={{transform:`scale(${zoom}) translateY(${(1-enter)*35}px)`,opacity:enter,width:'100%',marginTop:400}}>
  <div style={{fontSize:titleSize,fontWeight:900,letterSpacing:1,lineHeight:1.08,textShadow:'0 8px 35px #000',fontFamily:'Georgia,serif'}}>{v.title}</div>
- <div style={{fontSize:38,letterSpacing:5,fontWeight:700,color:v.accent,marginTop:30,textShadow:'0 4px 18px #000'}}>{v.kind===0?'EL PATRIARCA':v.kind===5?'EL MISTERIO PERMANECE':v.sub}</div>
- {v.kind===0&&<div style={{fontSize:27,marginTop:18,color:'#e9ddc8'}}>El hombre más longevo mencionado en la Biblia</div>}
- {v.kind===5&&<div style={{fontSize:25,marginTop:22,color:'#e9ddc8'}}>UNA HISTORIA QUE ATRAVIESA LOS SIGLOS</div>}
+ <div style={{fontSize:38,letterSpacing:5,fontWeight:700,color:v.accent,marginTop:30,textShadow:'0 4px 18px #000'}}>{v.sub}</div>
+ 
+ 
  </div>
  <div style={{width:'100%'}}>
  <div style={{height:3,background:'#ffffff35',width:'100%'}}><div style={{height:3,width:`${(v.start+f)/1800*100}%`,background:v.accent}}/></div>
- <div style={{display:'flex',justifyContent:'space-between',marginTop:16,fontSize:18,letterSpacing:3,color:'#d9c9ab'}}><span>EL MISTERIO DE MATUSALÉN</span><span>60 SEC</span></div>
+ <div style={{display:'flex',justifyContent:'space-between',marginTop:16,fontSize:18,letterSpacing:3,color:'#d9c9ab'}}><span>DOCUMENTAL BÍBLICO</span><span>60 SEC</span></div>
  </div>
  </AbsoluteFill>
  </AbsoluteFill>;
