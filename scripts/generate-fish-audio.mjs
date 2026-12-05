@@ -6,7 +6,7 @@ import {spawnSync} from 'node:child_process';
 const apiKey = (process.env.FISH_API_KEY || '').replace(/\s+/g, '');
 // Public Fish Audio voice model selected by the user: “Esqueleto voz”.
 // Keep this exact reference on every chunk and every future episode.
-const voiceId = 'a335d470fff248e8890dce6550a2874b';
+const voiceId = (process.env.FISH_REFERENCE_ID || 'a335d470fff248e8890dce6550a2874b').trim();
 if (!apiKey) throw new Error('Falta el secreto FISH_API_KEY en GitHub.');
 if (!voiceId) throw new Error('No se configuró la voz fija de Fish Audio.');
 console.log('Voz fija seleccionada: Esqueleto voz.');
