@@ -26,3 +26,10 @@
 4. Comprobar sintaxis de scripts y TypeScript/Remotion.
 5. Renderizar MP4 vertical y comprobar que el archivo final exista.
 6. No declarar el video terminado hasta que el workflow termine correctamente y el artefacto MP4 esté disponible.
+
+
+## Corrección de diversidad visual (diciembre 2026)
+- No usar una ilustración generada como referencia de entrada para los demás planos: esa referencia provocó que Agnes repitiera la misma escena base en las 18 imágenes.
+- Cada plano recibe una instrucción de composición independiente y una semilla distinta; el contenido visual de cada descripción tiene prioridad.
+- Para reparar un episodio existente, ejecutar el workflow con `regenerar_imagenes=true`. Esto fuerza el reemplazo de las 18 imágenes, pero conserva guion, narración Fish Audio, fragmentos y efectos sonoros recuperados del checkpoint.
+- Si la generación de imágenes falla a mitad de camino, no se renderiza un video mezclado: se conserva el checkpoint y el MP4 anterior no se presenta como corregido.
