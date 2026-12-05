@@ -1,3 +1,4 @@
+import {recordProviderEvent} from './provider-manager.mjs';
 import {mkdir} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -20,4 +21,9 @@ const jobs=[
   '-ac','2','-ar','44100','-y','public/sfx/spark.wav'
  ]]
 ];
-for(const [name,args] of jobs){await exec('ffmpeg',args);console.log('Efecto sonoro creado:',name);}
+for(const [name,args] of jobs){
+ const existing=await import('node:fs/promises').then(fs=>fs.stat('public/sfx/'+name).catch(()=>null));
+ if(existing && existing.size>1000){console.log('Efecto sonoro existente; se conserva:',name);continue;}
+ await exec('ffmpeg',args);console.log('Efecto sonoro creado:',name);
+ await recordProviderEvent('sound',{provider:'FFmpeg local',status:'healthy',asset:name});
+}
