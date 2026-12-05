@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 BASE=Path(__file__).resolve().parent
 OUT=BASE/'short_3_valientes.mp4'
-DURATIONS=[10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10]
+DURATIONS=[10/3]*3+[12/3]*3+[14/3]*3+[13/3]*3+[12/3]*3+[11/3]*3+[13/3]*3
 def run(args):
     subprocess.run([str(x) for x in args],check=True)
 def main():
@@ -26,7 +26,7 @@ def main():
     for i,dur in enumerate(DURATIONS):
         label=f'v{i}'
         zoom="min(1+0.0005*on,1.05)" if i%2==0 else "max(1.05-0.0005*on,1.0)"
-        filters.append(f'[{i}:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z={zoom}:x=iw/2-(iw/zoom/2):y=ih/2-(ih/zoom/2):d={dur*30}:s=1080x1920:fps=30,trim=duration={dur},setpts=PTS-STARTPTS,format=yuv420p[{label}]')
+        filters.append(f'[{i}:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z={zoom}:x=iw/2-(iw/zoom/2):y=ih/2-(ih/zoom/2):d={round(dur*30)}:s=1080x1920:fps=30,trim=duration={dur},setpts=PTS-STARTPTS,format=yuv420p[{label}]')
         labels.append(f'[{label}]')
     filters.append(''.join(labels)+'concat=n=21:v=1:a=0[v]')
     cmd=inputs+['-filter_complex',';'.join(filters),'-map','[v]','-map','21:a:0','-t','85','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',OUT]
