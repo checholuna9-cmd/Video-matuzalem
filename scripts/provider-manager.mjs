@@ -1,7 +1,7 @@
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 
 const statePath='output/provider-state.json';
-const freeTextModels=['google/gemma-4-26b-a4b-it:free','meta-llama/llama-3.3-70b-instruct:free','openai/gpt-oss-20b:free'];
+const freeTextModels=['google/gemma-4-31b-it:free','google/gemma-4-26b-a4b-it:free','openrouter/free'];
 
 async function readState(){
  try{return JSON.parse(await readFile(statePath,'utf8'));}catch{return {version:1,updatedAt:null,stages:{}};}
