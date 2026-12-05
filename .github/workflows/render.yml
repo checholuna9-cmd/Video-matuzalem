@@ -13,6 +13,8 @@ jobs:
           node-version: 20
       - run: npm install
       - run: test -f 'public/audio/New tts node.mp3'
+      - name: Instalar FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Ajustar narración a 60 segundos sin cambiar el tono
         run: ffmpeg -y -i 'public/audio/New tts node.mp3' -filter:a 'atempo=0.76' -vn -b:a 192k 'public/audio/narracion-ajustada.mp3'
       - run: mkdir -p out && npx remotion render src/index.ts Matusalen out/matusalen.mp4 --codec h264
