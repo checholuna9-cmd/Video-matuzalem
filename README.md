@@ -25,4 +25,5 @@ El workflow **OpenRouter - guion y video** puede ejecutarse desde GitHub Actions
 Al terminar correctamente, descarga el artefacto **video-y-guion-gemini**. El MP4 solo se considera terminado después de verificar que el render existe y que el workflow finalizó con éxito.
 
 ## Recuperación
+- El guion rota entre Gemma 4 31B Free, Gemma 4 26B Free y el router gratuito de OpenRouter, con esperas ampliadas ante HTTP 429.
 Los guiones, imágenes y fragmentos de Fish Audio se guardan como checkpoints. Si Fish falla, no se usa otra voz y se conservan los fragmentos válidos para continuar después de recuperar el acceso.
