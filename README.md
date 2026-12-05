@@ -34,3 +34,6 @@ Los guiones, imágenes y fragmentos de Fish Audio se guardan como checkpoints. S
 
 ## Control de ejecución
 Las correcciones publicadas no interrumpen una ejecución activa. El piloto se inicia únicamente con un commit marcado `[render-video]` o desde la ejecución manual de GitHub Actions.
+
+
+Reparación visual del piloto: regeneración independiente de los 18 planos, sin volver a generar ni reemplazar la narración Fish Audio, el guion o los efectos sonoros.
