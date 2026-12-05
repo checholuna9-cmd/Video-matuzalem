@@ -86,7 +86,9 @@ for (let i = 0; i < chunks.length; i++) {
   if (result.status !== 0) throw new Error(`No se pudo normalizar el fragmento ${i + 1}.`);
   wavFiles.push(wav);
 }
-const concatList = wavFiles.map(file => `file '${file}'`).join('\n') + '\n';
+// FFmpeg resolves concat-list entries relative to the list file's directory.
+// Store only each WAV filename to avoid duplicating public/audio/fish-parts.
+const concatList = wavFiles.map(file => `file '${file.split('/').pop()}'`).join('\n') + '\n';
 await writeFile('public/audio/fish-parts/concat.txt', concatList);
 const joined = spawnSync('ffmpeg', ['-y', '-f', 'concat', '-safe', '0', '-i', 'public/audio/fish-parts/concat.txt', '-c:a', 'libmp3lame', '-b:a', '128k', 'public/audio/narracion.mp3'], {stdio: 'inherit'});
 if (joined.status !== 0) throw new Error('No se pudieron unir los fragmentos de audio.');
