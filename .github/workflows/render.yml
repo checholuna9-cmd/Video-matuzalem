@@ -9,7 +9,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - run: test -f public/audio/Nuevo nodo tts.mp3
+      - run: test -f 'public/audio/New tts node.mp3'
       - run: mkdir -p out && npx remotion render src/index.ts Matusalen out/matusalen.mp4 --codec h264
       - uses: actions/upload-artifact@v4
         with:
