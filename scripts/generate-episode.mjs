@@ -167,7 +167,7 @@ try {
   const saved = JSON.parse(await readFile(progressPath, 'utf8'));
   if (saved.topic === topic && Array.isArray(saved.scenes)) {
     completedScenes = saved.scenes.slice(0, chapters.length).filter(scene => Array.isArray(scene.shots) && scene.shots.length === 3 && typeof scene.narration === 'string');
-    if (isPilotPreset && completedScenes.map(scene => scene.narration).join(' ').trim().split(/\\s+/).filter(Boolean).length < 185) {
+    if (isPilotPreset && completedScenes.map(scene => scene.narration).join(' ').trim().split(/\s+/).filter(Boolean).length < 185) {
       console.log('El checkpoint del piloto tiene una narración demasiado breve; se regenerará el guion ampliado y se conservarán las ilustraciones ya creadas.');
       completedScenes = [];
     }
