@@ -2,10 +2,8 @@ name: OpenRouter - guion y video
 
 concurrency:
   group: joseph-documentary-render
-  cancel-in-progress: true
+  cancel-in-progress: false
 'on':
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       tema:
@@ -50,6 +48,13 @@ jobs:
           node --check scripts/generate-images.mjs
           node --check scripts/generate-transition-sfx.mjs
           node --check scripts/generate-fish-audio.mjs
+      - name: Verificar credenciales obligatorias antes de consumir créditos
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+        run: |
+          test -n "$OPENROUTER_API_KEY" || { echo 'Falta OPENROUTER_API_KEY'; exit 1; }
+          test -n "$AGNES_API_KEY" || { echo 'Falta AGNES_API_KEY'; exit 1; }
       - name: Crear guion y escenas animadas 2D con OpenRouter
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
