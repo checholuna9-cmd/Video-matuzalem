@@ -75,8 +75,9 @@ async function requestScene(index) {
       if (![408,425,429,500,502,503,504].includes(response.status) || apiAttempt === 3) {
         throw new Error('OpenRouter falló en escena ' + (index + 1) + ': ' + lastError);
       }
-      console.warn('OpenRouter HTTP ' + response.status + ' con modelo ' + freeTextModel(apiAttempt) + '; probando otro modelo gratuito.');
-      const retryDelay=response.status===429?30000*apiAttempt:Math.min(4000*Math.pow(2,apiAttempt-1),20000);\n      await new Promise(resolve=>setTimeout(resolve,retryDelay));
+      console.warn('OpenRouter HTTP ' + response.status + ' con modelo ' + freeTextModel(generationAttempt + apiAttempt - 1) + '; probando otro modelo gratuito.');
+      const retryDelay=response.status===429?30000*apiAttempt:Math.min(4000*Math.pow(2,apiAttempt-1),20000);
+      await new Promise(resolve=>setTimeout(resolve,retryDelay));
     }
 
     try {
