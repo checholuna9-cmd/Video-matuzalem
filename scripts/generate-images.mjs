@@ -60,7 +60,7 @@ async function generate(shot,index,referenceUrl=null){
    console.log(`Imagen ${index+1}/42 creada: ${file} (${bytes.length} bytes)`);
    return {bytes,referenceUrl:item?.url || null};
   }catch(error){
-   if(attempt===5) throw error;
+   if(/Agnes AI HTTP (400|401|402|403|404|422):/.test(error.message) || attempt===5) throw error;
    console.warn(`Reintentando imagen ${index+1}: ${error.message}`);
    await sleep(5000*attempt);
   }
