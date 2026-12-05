@@ -33,3 +33,7 @@
 - Cada plano recibe una instrucción de composición independiente y una semilla distinta; el contenido visual de cada descripción tiene prioridad.
 - Para reparar un episodio existente, ejecutar el workflow con `regenerar_imagenes=true`. Esto fuerza el reemplazo de las 18 imágenes, pero conserva guion, narración Fish Audio, fragmentos y efectos sonoros recuperados del checkpoint.
 - Si la generación de imágenes falla a mitad de camino, no se renderiza un video mezclado: se conserva el checkpoint y el MP4 anterior no se presenta como corregido.
+
+## Producción por etapas y aprobación antes del render
+
+El workflow prepara guion, narración e ilustraciones, genera `output/revision-18-imagenes.jpg` y publica un checkpoint. El render final queda bloqueado por defecto: solo se ejecuta en un `workflow_dispatch` con `render_aprobado=true`, después de revisar y aprobar guion, voz e imágenes. Para regenerar únicamente las ilustraciones, usar `regenerar_imagenes=true`; no cambiar el proveedor de voz Fish Audio. La semilla de Agnes debe permanecer entre -1 y 999.
