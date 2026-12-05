@@ -6,6 +6,7 @@ const apiKey=(process.env.FISH_API_KEY||'').replace(/\s+/g,'');
 const voiceId=(process.env.FISH_REFERENCE_ID||'a335d470fff248e8890dce6550a2874b').trim();
 const fullText=(await readFile('output/narracion.txt','utf8')).trim();
 if(!fullText) throw new Error('La narración está vacía.');
+if(!apiKey) throw new Error('Falta FISH_API_KEY. No se cambiará la voz: configura el acceso a Fish Audio para continuar.');
 console.log('Voz principal: Esqueleto voz (Fish Audio).');
 
 function splitNarration(text,max=500){
@@ -35,10 +36,6 @@ const chunks=splitNarration(fullText,500);
 const dir='public/audio/fish-parts';
 await mkdir(dir,{recursive:true});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function runEdge(text,out){
- const result=spawnSync('python',['-m','edge_tts','--voice','es-ES-AlvaroNeural','--text',text,'--write-media',out],{stdio:'inherit',timeout:120000});
- if(result.status!==0)throw new Error('Edge TTS no pudo generar el fragmento.');
-}
 async function validFile(path){
  try{return (await stat(path)).size>1000;}catch{return false;}
 }
@@ -72,7 +69,7 @@ async function fishChunk(text,index,out){
 }
 console.log('Fragmentos: '+chunks.length+'. Se conservarán los audios válidos de ejecuciones anteriores.');
 const used=[];
-let fishCount=0,edgeCount=0;
+let fishCount=0;
 for(let i=0;i<chunks.length;i++){
  const name='part-'+String(i+1).padStart(3,'0')+'.mp3';
  const mp3=dir+'/'+name;
@@ -83,11 +80,8 @@ for(let i=0;i<chunks.length;i++){
   let ok=await fishChunk(chunks[i],i,mp3);
   if(ok){fishCount++;await recordProviderEvent('speech',{provider:'Fish Audio / Esqueleto voz',status:'healthy',chunk:i+1});console.log('Fish Audio: fragmento '+(i+1)+'/'+chunks.length+' listo.');}
   else{
-   console.warn('Cambio automático a Edge TTS para el fragmento '+(i+1)+'; no se detiene el episodio.');
-   runEdge(chunks[i],mp3);
-   if(!(await validFile(mp3)))throw new Error('El proveedor alternativo produjo un archivo inválido en fragmento '+(i+1)+'.');
-   edgeCount++;
-   await recordProviderEvent('speech',{provider:'Edge TTS / es-ES-AlvaroNeural',status:'fallback',chunk:i+1});
+   await recordProviderEvent('speech',{provider:'Fish Audio / Esqueleto voz',status:'failed',chunk:i+1});
+   throw new Error('Fish Audio no pudo generar el fragmento '+(i+1)+'/'+chunks.length+'. Se conservaron los fragmentos anteriores y NO se usará otra voz. Revisa créditos o acceso y vuelve a ejecutar.');
   }
  }
  const wav=dir+'/part-'+String(i+1).padStart(3,'0')+'.wav';
@@ -100,6 +94,5 @@ for(let i=0;i<chunks.length;i++){
 await writeFile(dir+'/concat.txt',used.join('\n')+'\n');
 const joined=spawnSync('ffmpeg',['-y','-f','concat','-safe','0','-i',dir+'/concat.txt','-c:a','libmp3lame','-b:a','128k','public/audio/narracion.mp3'],{stdio:'inherit'});
 if(joined.status!==0)throw new Error('No se pudieron unir los fragmentos de audio.');
-await recordProviderEvent('speech',{provider:edgeCount?'Fish Audio + Edge TTS':'Fish Audio',status:'complete',fishChunks:fishCount,edgeChunks:edgeCount,totalChunks:chunks.length});
-console.log('Narración completa lista. Fish Audio: '+fishCount+' fragmentos nuevos; Edge TTS: '+edgeCount+' fragmentos de respaldo.');
-if(edgeCount>0)console.warn('Aviso: los fragmentos de respaldo usan una voz distinta. El resto conserva Esqueleto voz.');
+await recordProviderEvent('speech',{provider:'Fish Audio / Esqueleto voz',status:'complete',fishChunks:fishCount,totalChunks:chunks.length});
+console.log('Narración completa lista. Fish Audio / Esqueleto voz: '+fishCount+' fragmentos nuevos; todos los fragmentos conservan la misma voz.');
