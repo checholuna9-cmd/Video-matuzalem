@@ -4,7 +4,6 @@ import {mkdir, readFile, writeFile} from 'node:fs/promises';
 const apiKey = process.env.OPENROUTER_API_KEY;
 const topic = process.env.VIDEO_TOPIC || 'Los gigantes antes del diluvio: qué dice realmente Génesis 6';
 // Free-only automatic routing; no paid model is ever selected.
-if (!apiKey && !isPilotPreset) throw new Error('Falta el secreto OPENROUTER_API_KEY en GitHub Actions.');
 
 const fixed = [
   {start:0,duration:210,accent:'#e9bd72'},
@@ -26,6 +25,7 @@ const chapters = [
 
 const pilotTopic='Los gigantes antes del diluvio: qué dice realmente Génesis 6';
 const isPilotPreset=topic===pilotTopic;
+if (!apiKey && !isPilotPreset) throw new Error('Falta el secreto OPENROUTER_API_KEY en GitHub Actions.');
 const pilotPreset=[
  {narration:'Antes del diluvio, Génesis describe una humanidad que se multiplica y un mundo marcado por la violencia. En ese contexto aparece una referencia breve y misteriosa: los Nefilim.',eyebrow:chapters[0].eyebrow,title:chapters[0].title,sub:chapters[0].sub,shots:[
   {visual:'Un paisaje antiguo al amanecer, pequeñas figuras humanas dispersas bajo un cielo inmenso; una sombra de tormenta cubre lentamente el horizonte.'},
@@ -71,7 +71,7 @@ async function requestScene(index) {
   if(isPilotPreset){
     const candidate=pilotPreset[index];
     await recordProviderEvent('script',{provider:'guion editorial verificado',status:'healthy',scene:index+1});
-    console.log('Escena '+(index+1)+'/6 preparada desde el guion editorial del piloto: 3 imágenes y '+candidate.narration.trim().split(/\\s+/).length+' palabras.');
+    console.log('Escena '+(index+1)+'/6 preparada desde el guion editorial del piloto: 3 imágenes y '+candidate.narration.trim().split(/\s+/).length+' palabras.');
     return candidate;
   }
   const prompt = baseRules + '\n\nGenera ÚNICAMENTE un objeto JSON válido para la escena ' + (index + 1) + ' de 6.\n' +
