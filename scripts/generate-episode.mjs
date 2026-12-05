@@ -27,7 +27,7 @@ const chapters = [
 const baseRules = 'Eres guionista de microdocumentales bíblicos en español neutro internacional. El tema del episodio es: "' + topic + '".\n' +
 'Idioma obligatorio: español neutro internacional, sin voseo ni modismos rioplatenses. No uses "vos", "tenés", "podés", "mirá", "sabés", "decime", "querés", "vení" ni conjugaciones voseantes. Tono documental, claro, sobrio y cinematográfico.\n' +
 'Precisión bíblica: no inventes citas, versículos, cifras ni detalles históricos. Distingue lo que narra Génesis de las interpretaciones. No presentes especulaciones como hechos.\n' +
-'Continuidad visual de José: joven hebreo de piel oliva, cabello oscuro ondulado hasta los hombros y barba corta; al principio viste túnica de colores tierra con detalles azul profundo y ocre; más adelante usa vestimenta egipcia sobria.\n' +
+'Contexto visual: mundo del antiguo Cercano Oriente anterior al diluvio. Vestimenta sencilla de época, arquitectura y paisajes sobrios. No introducir a José, Egipto faraónico ni elementos de épocas posteriores. Los Nefilim deben representarse con prudencia, sin convertir interpretaciones discutidas en hechos visuales.\n' +
 'Estética unificada: ilustración 2D cinematográfica dibujada a mano, tinta oscura expresiva, sombreado tipo cel animation, textura sutil de papel, paleta azul noche, oro envejecido y tierras, anatomía coherente, sin aspecto 3D ni fotorrealista.\n' +
 'Las imágenes deben ser verticales 9:16, con punto focal claro, sin texto, letras, subtítulos ni marcas de agua. Cada imagen debe ser una ilustración NUEVA, completa y autónoma, no un collage ni una secuencia de paneles. Evita repetir composición, acción o momento. Alterna objetos, arquitectura, paisajes, acciones humanas y símbolos narrativos.';
 
