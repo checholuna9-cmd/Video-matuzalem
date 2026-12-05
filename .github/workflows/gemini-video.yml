@@ -45,16 +45,17 @@ jobs:
           NODE
       - name: Instalar FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - name: Ajustar narración a 60 segundos
+      - name: Medir duración real de la narración sin alterar la voz
         shell: bash
         run: |
           set -euo pipefail
           INPUT='public/audio/New tts node.mp3'
-          OUTPUT='public/audio/narracion-ajustada.mp3'
+          cp "$INPUT" public/audio/narracion.mp3
           DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$INPUT")
-          TEMPO=$(awk -v d="$DURATION" 'BEGIN { if (d <= 0) exit 1; printf "%.6f", d / 60 }')
-          awk -v t="$TEMPO" 'BEGIN { if (t < 0.5 || t > 2.0) { print "El audio debe durar entre 30 y 120 segundos."; exit 1 } }'
-          ffmpeg -y -i "$INPUT" -filter:a "atempo=$TEMPO" -t 60 -vn -b:a 192k "$OUTPUT"
+          FRAMES=$(node -e "console.log(Math.ceil(Number(process.argv[1]) * 30))" "$DURATION")
+          if [ "$FRAMES" -lt 30 ]; then echo "La narración es demasiado corta."; exit 1; fi
+          printf 'export const audioDurationFrames = %s;\\n' "$FRAMES" > src/audio-duration.ts
+          echo "Duración real: ${DURATION}s (${FRAMES} fotogramas). La voz no se acelera ni se ralentiza."
       - name: Renderizar animación 2D
         run: mkdir -p out && npx remotion render src/index.ts Matusalen out/video-final.mp4 --codec h264
       - uses: actions/upload-artifact@v4
