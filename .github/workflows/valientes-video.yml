@@ -1,0 +1,82 @@
+name: Los 3 Valientes - producción por etapas
+on:
+  workflow_dispatch:
+    inputs:
+      render_aprobado:
+        description: "Autorizar render final después de revisar las 21 imágenes y la voz"
+        required: true
+        default: false
+        type: boolean
+      regenerar_imagenes:
+        description: "Regenerar las 21 imágenes sin volver a generar voz"
+        required: false
+        default: false
+        type: boolean
+concurrency:
+  group: valientes-documentary
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - name: Prepare exact supplied narration, scenes and subtitles
+        run: node scripts/prepare-valientes.mjs
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Generate transition sound effects
+        run: node scripts/generate-transition-sfx.mjs
+      - name: Generate Fish Audio narration (fixed Esqueleto voice)
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
+        run: node scripts/generate-fish-audio.mjs
+      - name: Generate 21 original images with Agnes and OVH fallback
+        env:
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+          REGENERATE_IMAGES: ${{ inputs.regenerar_imagenes }}
+          SCENES_FILE: src/generated-scenes-valientes.ts
+        run: node scripts/generate-images.mjs
+      - name: Create contact sheet for visual approval
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          COUNT=$(find public/images -maxdepth 1 -type f -name 'shot-*.png' | wc -l)
+          test "$COUNT" -eq 21
+          ffmpeg -y -pattern_type glob -i 'public/images/shot-*.png' -vf "scale=240:360,tile=7x3" -frames:v 1 output/revision-21-imagenes.jpg
+          test -s output/revision-21-imagenes.jpg
+      - name: Measure narration and set Remotion duration
+        run: |
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 public/audio/narracion.mp3)
+          FRAMES=$(node -e "console.log(Math.ceil(Number(process.argv[1])*30))" "$DURATION")
+          if [ "$FRAMES" -lt 2250 ] || [ "$FRAMES" -gt 2850 ]; then echo "Audio duration $DURATION s is outside 75-95 seconds; stop before render."; exit 1; fi
+          printf 'export const valientesAudioFrames = %s;\n' "$FRAMES" > src/valientes-audio-duration.ts
+          cp public/audio/narracion.mp3 public/audio/valientes.mp3
+      - name: Validate Remotion and TypeScript
+        run: npx tsc --noEmit
+      - name: Render only after explicit approval
+        if: inputs.render_aprobado == true
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts Valientes out/los-3-valientes.mp4 --codec h264 --concurrency=1
+          test -s out/los-3-valientes.mp4
+      - name: Save review checkpoint and outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3-valientes-revision-${{ github.run_id }}
+          path: |
+            episodes/3-valientes/
+            output/
+            public/images/
+            public/audio/
+            public/sfx/
+            src/generated-scenes-valientes.ts
+            src/valientes-audio-duration.ts
+            out/los-3-valientes.mp4
+          retention-days: 7
