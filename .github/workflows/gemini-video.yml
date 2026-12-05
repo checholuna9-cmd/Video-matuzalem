@@ -1,5 +1,7 @@
 name: Gemini - guion y video
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       tema:
