@@ -1,7 +1,7 @@
 import {mkdir, writeFile} from 'node:fs/promises';
 
 const apiKey = process.env.GEMINI_API_KEY;
-const topic = process.env.VIDEO_TOPIC || '¿Cómo eran los cuerpos humanos antes del diluvio? ¿Vivían siglos y tenían una salud extraordinaria?';
+const topic = process.env.VIDEO_TOPIC || 'José de Egipto: de esclavo a gobernador, una historia de traición, fe y perdón';
 if (!apiKey) throw new Error('Falta el secreto GEMINI_API_KEY en GitHub Actions.');
 
 const fixed = [
@@ -13,24 +13,23 @@ const fixed = [
   {start:1470,duration:330,accent:'#edc77d'}
 ];
 
-const prompt = `Eres guionista de microdocumentales bíblicos en español neutro internacional. Prepara un episodio vertical sobre: "${topic}". La duración es libre: escribe todo lo que la historia necesite para explicarse con claridad, sin intentar llegar a 60 segundos ni a ninguna duración fija. No rellenes ni recortes artificialmente el relato. Usa un ritmo natural y termina la narración de forma completa.
-REGLA DE IDIOMA OBLIGATORIA: español neutro internacional, sin voseo ni modismos rioplatenses. No uses "vos", "tenés", "podés", "mirá", "sabés", "decime" ni conjugaciones voseantes. Prefiere construcciones impersonales o "tú" cuando sea natural. El tono debe ser documental, claro, sobrio y cinematográfico.
-Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura:
+const prompt = `Eres guionista de microdocumentales bíblicos en español neutro internacional. Prepara un episodio vertical sobre: "${topic}". La duración es libre: cuenta la historia completa que necesite la narración, sin intentar llegar a 60 segundos ni a una duración fija. Ritmo cinematográfico, emoción y precisión bíblica.
+REGLA DE IDIOMA OBLIGATORIA: español neutro internacional, sin voseo ni modismos rioplatenses. No uses "vos", "tenés", "podés", "mirá", "sabés", "decime", "querés", "vení" ni conjugaciones voseantes. Tono documental, claro, sobrio y cinematográfico.
+Devuelve ÚNICAMENTE JSON válido:
 {
-  "narration": "guion completo de voz en off en español neutro, tono documental cinematográfico, claro y cauteloso con los datos",
+  "narration": "guion completo de voz en off",
   "scenes": [
     {"eyebrow":"rótulo breve en mayúsculas","title":"título de 2 a 5 palabras","sub":"subtítulo breve"}
   ]
 }
-Debe haber exactamente 6 escenas.
-Enfoque narrativo:
-1) GANCHO impactante en forma de pregunta: antes del diluvio, ¿los seres humanos tenían cuerpos extraordinarios y vivían siglos? Presenta el misterio sin afirmar que fueran superhumanos.
-2) Qué dice realmente Génesis: menciona que los primeros capítulos atribuyen edades extraordinariamente largas a varios personajes, como Matusalén, y explica que el texto bíblico habla de longevidad, no describe cuerpos invulnerables.
-3) ¿Eran inmunes a las enfermedades?: responde con honestidad que Génesis no afirma que estuvieran libres de enfermedades, dolor, envejecimiento o defectos físicos. No inventes biología, genética, estaturas, fuerza ni capacidades especiales.
-4) ¿Qué pudo explicar esas edades?: presenta con cuidado que existen distintas interpretaciones religiosas y académicas sobre las genealogías y sus edades; no hay evidencia científica que permita reconstruir cuerpos humanos antediluvianos ni demostrar que fueran biológicamente superiores.
-5) ¿Qué cambió después del diluvio?: observa que las edades registradas en Génesis disminuyen progresivamente en las generaciones posteriores. Explica lo que muestra el texto, sin atribuirlo a una causa biológica demostrada.
-6) Cierre memorable: la pregunta no es solo cuánto vivían, sino qué podemos afirmar y qué permanece como misterio. Invita a distinguir entre lo que dice la Biblia y lo que imaginamos.
-No afirmes que los humanos antes del diluvio no enfermaban ni que tenían "supercuerpos". No presentes especulaciones como hechos. No inventes citas, versículos ni hechos históricos. Distingue explícitamente texto bíblico, hipótesis e interpretaciones. Cada texto de pantalla debe ser conciso y apto para móvil.`;
+Debe haber exactamente 6 escenas, en este orden:
+1) LOS SUEÑOS Y LA TÚNICA: presenta a José, hijo de Jacob, la túnica especial que recibe, los celos de sus hermanos y sus sueños de gavillas que se inclinan y cuerpos celestes. Gancho: ¿cómo terminó un joven traicionado por su propia familia gobernando Egipto?
+2) LA TRAICIÓN: narra cómo sus hermanos lo arrojan a una cisterna y lo venden; llega a Egipto como esclavo. No glorifiques ni inventes detalles; explica la ruptura familiar y el viaje.
+3) EGIPTO Y LA PRISIÓN: cuenta su servicio en casa de Potifar, la falsa acusación y el encarcelamiento; destaca que interpreta sueños en prisión y que el relato bíblico atribuye a Dios la capacidad de interpretarlos.
+4) FRENTE AL FARAÓN: representa los sueños del faraón: siete vacas robustas y siete vacas flacas, siete espigas llenas y siete espigas marchitas. José explica los siete años de abundancia y los siete de hambre y aconseja almacenar grano.
+5) EL HAMBRE Y EL PODER: muestra la cosecha abundante, el almacenamiento de grano, los años de hambre y cómo José administra las reservas y llega a ser autoridad en Egipto. Evita inventar cifras o escenas que contradigan Génesis.
+6) EL REENCUENTRO Y EL PERDÓN: los hermanos llegan a buscar alimento; José se da a conocer, los perdona y reúne a su familia. Cierra con la idea central: lo que otros quisieron usar para mal, Dios pudo encaminarlo para bien, citando correctamente Génesis 50:20 si lo incluyes.
+REGLA VISUAL CRÍTICA: cada escena debe corresponder a los hechos exactos de su tramo de narración. El espectador debe VER lo que está escuchando. No uses escenas genéricas de personas caminando. Incluye en el texto de escena pistas visuales concretas: túnica multicolor, gavillas inclinándose y estrellas para los sueños; cisterna de piedra, cuerda, monedas y caravana para la traición; rejas, puerta de prisión, tablillas y sueños para la cárcel; vacas y espigas que cambian de abundantes a marchitas para el faraón; campos de trigo, sacos, graneros y distribución de alimento para la administración; sacos de grano, hermanos que se reconocen y abrazo para el perdón. Alterna personajes, objetos, arquitectura, documentos y fenómenos. Cada imagen debe cambiar de acción de manera visible y significativa durante la escena. No presentes especulaciones como hechos. Distingue lo que narra Génesis de las interpretaciones. No inventes citas, versículos ni detalles históricos. Narración completa, coherente y emocional, no telegráfica.`;
 
 const requestBody = JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.55,responseMimeType:'application/json'}});
 let response;
