@@ -1,7 +1,7 @@
 import {recordProviderEvent} from './provider-manager.mjs';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 
-const apiKey=process.env.AGNES_API_KEY;
+const apiKey=process.env.AGNES_API_KEY || '';
 
 const source=await readFile('src/generated-scenes.ts','utf8');
 const match=source.match(/export const scenes = ([\s\S]*?) as const;/);
@@ -20,53 +20,102 @@ const style='Ilustración 2D minimalista y cinematográfica para documental bíb
 const character='Cuando José aparezca, mantenerlo reconocible: joven hebreo de piel oliva, cabello oscuro ondulado hasta los hombros, barba corta, rostro ovalado; en su juventud viste túnica de colores tierra con detalles azul profundo y ocre; en Egipto usa vestimenta egipcia sobria acorde a su posición. No introducir vestuario moderno.';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
+let lastOvhRequestAt=0;
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+
+async function saveAgnesResult(payload,file,index){
+ const item=payload.data?.[0];
+ let bytes;
+ if(item?.b64_json) bytes=Buffer.from(item.b64_json,'base64');
+ else if(item?.url){
+  const imageResponse=await fetch(item.url,{signal:AbortSignal.timeout(120000)});
+  if(!imageResponse.ok) throw new Error(`No se pudo descargar la imagen de Agnes: HTTP ${imageResponse.status}`);
+  bytes=Buffer.from(await imageResponse.arrayBuffer());
+ } else throw new Error(`Agnes no devolvió una imagen válida: ${JSON.stringify(payload).slice(0,800)}`);
+ if(bytes.length<20000) throw new Error(`Imagen ${index+1} demasiado pequeña o inválida (${bytes.length} bytes).`);
+ await writeFile(file,bytes);
+ return {bytes,referenceUrl:item?.url || null};
+}
+
+async function generateOvh(prompt,file,index){
+ const endpoint='https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/images/generations';
+ const modelId='stabilityai/stable-diffusion-xl-base-1.0';
+ for(let attempt=1;attempt<=5;attempt++){
+  const elapsed=Date.now()-lastOvhRequestAt;
+  if(lastOvhRequestAt && elapsed<31000) await wait(31000-elapsed);
+  try{
+   lastOvhRequestAt=Date.now();
+   const response=await fetch(endpoint,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:modelId,prompt:'Minimalist cinematic 2D biblical documentary illustration, vertical composition with one clear focal subject, clean silhouettes, limited elements, generous negative space, dark ink outlines, traditional cel shading, subtle paper texture, restrained deep navy, aged gold and earth-tone palette. '+prompt,size:'1024x1024'}),
+    signal:AbortSignal.timeout(180000)
+   });
+   if(!response.ok){
+    const detail=await response.text();
+    if((response.status===408||response.status===425||response.status===429||response.status>=500)&&attempt<5){
+     const delay=response.status===429?65000:Math.min(30000*attempt,120000);
+     console.warn(`OVHcloud HTTP ${response.status}; espera ${delay/1000}s antes de reintentar imagen ${index+1}/18.`);
+     await wait(delay);continue;
+    }
+    throw new Error(`OVHcloud AI Endpoints HTTP ${response.status}: ${detail.slice(0,900)}`);
+   }
+   const payload=await response.json();
+   const encoded=payload.data?.[0]?.b64_json;
+   if(!encoded) throw new Error('OVHcloud no devolvió data[0].b64_json.');
+   const bytes=Buffer.from(encoded,'base64');
+   if(bytes.length<20000) throw new Error(`OVHcloud devolvió una imagen inválida (${bytes.length} bytes).`);
+   await writeFile(file,bytes);
+   await recordProviderEvent('images',{provider:'OVHcloud AI Endpoints / SDXL anónimo',status:'fallback',image:index+1});
+   console.log(`Imagen ${index+1}/18 creada con OVHcloud SDXL como respaldo (${bytes.length} bytes).`);
+   return {bytes,referenceUrl:null};
+  }catch(error){
+   if(attempt===5) throw error;
+   console.warn(`OVHcloud intento ${attempt}/5 falló: ${error.message}`);
+   await wait(10000*attempt);
+  }
+ }
+ throw new Error('OVHcloud no pudo generar la imagen '+(index+1)+'.');
+}
+
 async function generate(shot,index,referenceUrl=null){
  const file=`${outDir}/shot-${String(index+1).padStart(2,'0')}.png`;
  const existing=await readFile(file).catch(()=>null);
  if(existing && existing.length>20000){console.log(`Imagen ${index+1}/18 ya existe; se conserva y no se vuelve a generar.`);return {bytes:existing,referenceUrl:null};}
  const prompt=`${style} ${character} Imagen ${index+1} de 18. Ilustra este momento exacto de la narración: ${shot.visual}. La imagen debe tener una acción y composición propias, visualmente distinta de las demás. Prioriza el elemento narrativo mencionado y deja un punto focal fuerte. Sin texto dentro de la imagen.`;
- for(let attempt=1;attempt<=5;attempt++){
-  try{
-   const requestBody={model,prompt,size:'1024x1536'};
-   if(referenceUrl) requestBody.extra_body={image:[referenceUrl],response_format:'url'};
-   const response=await fetch(endpoint,{
-    method:'POST',
-    headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},
-    body:JSON.stringify(requestBody),
-    signal:AbortSignal.timeout(180000)
-   });
-   if(!response.ok){
-    const detail=await response.text();
-    if([408,429,500,502,503,504,520,522,524].includes(response.status)&&attempt<5){
-     const wait=Math.min(60000*attempt,180000);
-     console.warn(`Agnes HTTP ${response.status}; esperando ${wait/1000}s antes de reintentar imagen ${index+1}/42.`);
-     await sleep(wait);continue;
+ let lastAgnesError='No se configuró AGNES_API_KEY.';
+ if(apiKey){
+  for(let attempt=1;attempt<=3;attempt++){
+   try{
+    const requestBody={model,prompt,size:'1024x1536'};
+    if(referenceUrl) requestBody.extra_body={image:[referenceUrl],response_format:'url'};
+    const response=await fetch(endpoint,{
+     method:'POST',
+     headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},
+     body:JSON.stringify(requestBody),
+     signal:AbortSignal.timeout(180000)
+    });
+    if(!response.ok){
+     const detail=await response.text();
+     lastAgnesError=`Agnes AI HTTP ${response.status}: ${detail.slice(0,900)}`;
+     if([408,425,429,500,502,503,504,520,522,524].includes(response.status)&&attempt<3){
+      await wait(Math.min(15000*attempt,45000));continue;
+     }
+     break;
     }
-    throw new Error(`Agnes AI HTTP ${response.status}: ${detail.slice(0,1200)}`);
+    const saved=await saveAgnesResult(await response.json(),file,index);
+    await recordProviderEvent('images',{provider:'Agnes AI',status:'healthy',image:index+1});
+    console.log(`Imagen ${index+1}/18 creada con Agnes AI (${saved.bytes.length} bytes).`);
+    return saved;
+   }catch(error){
+    lastAgnesError=error.message;
+    if(attempt<3) await wait(5000*attempt);
    }
-   const payload=await response.json();
-   const item=payload.data?.[0];
-   let bytes;
-   if(item?.b64_json) bytes=Buffer.from(item.b64_json,'base64');
-   else if(item?.url){
-    const imageResponse=await fetch(item.url,{signal:AbortSignal.timeout(120000)});
-    if(!imageResponse.ok) throw new Error(`No se pudo descargar la imagen de Agnes: HTTP ${imageResponse.status}`);
-    bytes=Buffer.from(await imageResponse.arrayBuffer());
-   } else {
-    throw new Error(`Agnes no devolvió data[0].url ni data[0].b64_json: ${JSON.stringify(payload).slice(0,1200)}`);
-   }
-   if(bytes.length<20000) throw new Error(`Imagen ${index+1} demasiado pequeña o inválida (${bytes.length} bytes).`);
-   await writeFile(file,bytes);
-   console.log(`Imagen ${index+1}/42 creada: ${file} (${bytes.length} bytes)`);
-   return {bytes,referenceUrl:item?.url || null};
-  }catch(error){
-   if(/Agnes AI HTTP (400|401|402|403|404|422):/.test(error.message) || attempt===5) throw error;
-   console.warn(`Reintentando imagen ${index+1}: ${error.message}`);
-   await sleep(5000*attempt);
   }
  }
+ console.warn(`Agnes no pudo generar la imagen ${index+1}/18: ${lastAgnesError}. Cambio automático a OVHcloud SDXL.`);
+ return await generateOvh(prompt,file,index);
 }
-
 const validExisting = await Promise.all(shots.map(async (_,i)=>{
  const bytes=await readFile(`${outDir}/shot-${String(i+1).padStart(2,'0')}.png`).catch(()=>null);
  return Boolean(bytes && bytes.length>20000);
