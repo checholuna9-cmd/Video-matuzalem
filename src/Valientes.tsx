@@ -3,7 +3,7 @@ import {AbsoluteFill,Audio,Img,interpolate,staticFile,useCurrentFrame,useVideoCo
 import {TransitionSeries,linearTiming} from '@remotion/transitions';
 import {fade} from '@remotion/transitions/fade';
 import {slide} from '@remotion/transitions/slide';
-import {scenesValientes} from './generated-scenes-valientes';
+import {scenes as scenesValientes} from './generated-scenes-valientes';
 const transitionFrames=18;
 const Shot:React.FC<{scene:any;shot:any;index:number;showTitle:boolean}>=({scene,shot,index,showTitle})=>{
  const frame=useCurrentFrame();const {durationInFrames}=useVideoConfig();const mode=index%4;
