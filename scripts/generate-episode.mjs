@@ -93,7 +93,7 @@ async function requestScene(index) {
       const words = candidate.shots.map(shot => String(shot.visual || '').trim().split(/\s+/).filter(Boolean).length);
       if (words.some(count => count < 8 || count > 55)) throw new Error('Cada descripción visual debe ser concreta y tener entre 8 y 55 palabras.');
       const visuals = candidate.shots.map(shot => String(shot.visual).toLowerCase().replace(/\s+/g,' ').trim());
-      if (new Set(visuals).size !== 7) throw new Error('Hay imágenes repetidas dentro de la escena.');
+      if (new Set(visuals).size !== 3) throw new Error('Hay imágenes repetidas dentro de la escena.');
       if (typeof candidate.narration !== 'string' || candidate.narration.trim().split(/\s+/).length < 25 || candidate.narration.trim().split(/\s+/).length > 42) throw new Error('La narración de la escena debe tener entre 25 y 42 palabras.');
       if (/\b(vos|tenés|podés|mirá|sabés|decime|querés|vení|andá)\b/i.test(candidate.narration)) throw new Error('La narración contiene voseo; se requiere español neutro.');
       if (String(candidate.eyebrow || '').trim() !== chapter.eyebrow || String(candidate.title || '').trim() !== chapter.title || String(candidate.sub || '').trim() !== chapter.sub) {
@@ -137,7 +137,7 @@ for (let i = completedScenes.length; i < chapters.length; i++) {
 const allVisuals = completedScenes.flatMap(scene => scene.shots.map(shot => String(shot.visual).trim()));
 const normalizedVisuals = allVisuals.map(visual => visual.toLowerCase().replace(/\s+/g,' ').trim());
 if (allVisuals.length !== 18) throw new Error('La generación terminó sin producir exactamente 18 imágenes.');
-if (new Set(normalizedVisuals).size !== 42) throw new Error('Se detectaron imágenes repetidas entre escenas; se detiene el flujo antes de generar imágenes.');
+if (new Set(normalizedVisuals).size !== 18) throw new Error('Se detectaron imágenes repetidas entre escenas; se detiene el flujo antes de generar imágenes.');
 const narration = completedScenes.map(scene => scene.narration.trim()).join('\n\n');
 if (narration.split(/\s+/).length < 165 || narration.split(/\s+/).length > 230) throw new Error('La narración debe quedar entre 165 y 230 palabras para aproximarse a 90 segundos.');
 if (/\b(vos|tenés|podés|mirá|sabés|decime|querés|vení|andá)\b/i.test(narration)) throw new Error('La narración completa contiene voseo.');
