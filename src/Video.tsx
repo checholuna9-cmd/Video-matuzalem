@@ -115,9 +115,7 @@ const Scene: React.FC<{v:SceneData}> = ({v}) => {
         <div style={{fontFamily:"Arial,sans-serif",fontSize:titleSize,fontWeight:900,lineHeight:1.08,letterSpacing:1,textShadow:"0 5px 25px #08131b"}}>{v.title}</div>
         <div style={{fontSize:34,fontWeight:700,color:v.accent,marginTop:28,lineHeight:1.25,textShadow:"0 3px 15px #08131b"}}>{v.sub}</div>
       </div>
-      <div style={{width:"100%"}}>
-        <div style={{display:"flex",justifyContent:"space-between",marginTop:16,fontSize:18,letterSpacing:3,color:"#d9c9ab"}}><span>DOCUMENTAL BÍBLICO</span><span>EN MOVIMIENTO</span></div>
-      </div>
+
     </AbsoluteFill>
   </AbsoluteFill>;
 };
