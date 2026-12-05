@@ -1,30 +1,28 @@
-# Producción reutilizable de videos
+# Producción reutilizable de documentales bíblicos
 
-## Parámetros permanentes
+## Estándar visual y de entrega
 - Formato vertical 9:16, 1080 × 1920, 30 fps.
-- Duración libre: el render se ajusta a la duración real del audio.
-- Motor: Remotion + GitHub Actions.
-- Estética: documental bíblico animado 2D minimalista, con acciones visibles dentro de cada escena; no usar solo zoom, temblor o imágenes fijas.
-- Paleta: azul profundo, dorado, marrón antiguo y tonos rojizos.
-- Narración: Fish Audio, voz fija **Esqueleto voz** (modelo público `a335d470fff248e8890dce6550a2874b`).
-- Todos los fragmentos deben enviar el mismo `reference_id`; nunca omitirlo ni caer en la voz predeterminada.
-- Los fragmentos se generan con el límite de 500 caracteres y se unen sin acelerar ni ralentizar la voz.
-- No incluir barra de progreso ni línea de carga en la parte inferior del video.
+- Duración de esta prueba: aproximadamente 90 segundos; se valida el audio entre 65 y 115 segundos.
+- Estética minimalista 2D cinematográfica: un punto focal por imagen, pocos elementos, siluetas claras, espacio negativo y paleta azul noche, oro envejecido y tierras.
+- Crear 6 segmentos narrativos con 3 imágenes originales por segmento: 18 imágenes distintas.
+- No reutilizar una imagen con otro zoom para simular una escena nueva.
+- Remotion alterna acercamientos, alejamientos, paneos diagonales, fundidos y desplazamientos laterales.
+- Añadir whooshes, impactos y acentos sonoros sincronizados con los cortes. No añadir barras de progreso.
+- Narración en español neutro internacional, sin voseo ni modismos rioplatenses.
 
-## Flujo automático
-1. Gemini crea el guion completo y seis escenas alineadas con la narración.
-2. Fish Audio genera cada fragmento con la misma voz fija Esqueleto voz.
-3. FFmpeg normaliza y une los fragmentos sin alterar la velocidad.
-4. ffprobe mide la duración real del audio.
-5. Remotion renderiza el video con esa duración exacta.
-6. GitHub Actions publica el MP4 como artefacto.
+## Proveedores y política de costos
+- Guion: OpenRouter con modelos gratuitos. No seleccionar modelos pagos.
+- Imágenes: Agnes AI como proveedor principal; OVHcloud AI Endpoints SDXL anónimo como respaldo gratuito. El respaldo anónimo se limita a 2 solicitudes por minuto por modelo/IP; espaciar las solicitudes y reintentar con espera ante HTTP 429.
+- No exigir clave de Agnes para que el respaldo anónimo pueda funcionar.
+- Voz: exclusivamente Fish Audio, referencia fija Esqueleto voz (a335d470fff248e8890dce6550a2874b).
+- Nunca sustituir Fish Audio por Edge TTS ni por otra voz. Si Fish falla, detener esa etapa, conservar los fragmentos válidos y notificar el problema.
+- Sonidos: FFmpeg local, sin créditos de proveedores.
+- Render: Remotion local en GitHub Actions, con reintento de concurrencia 1 si falla.
 
-## Reglas visuales
-- Cada escena debe representar la parte correspondiente de la narración.
-- Animar acciones concretas: caminar, construir, transportar objetos, dispersarse, mover agua, humo o elementos del entorno.
-- Los personajes deben tener ciclos de caminar y brazos/piernas articulados; los objetos deben desplazarse con intención.
-- Se permiten movimientos de cámara como apoyo, pero no como sustituto de la animación.
-- No mostrar barras de progreso, indicadores de carga ni líneas que avancen hasta el final del video.
-
-## Verificación
-- No declarar un video terminado hasta que GitHub Actions finalice con éxito y el artefacto MP4 esté disponible.
+## Recuperación y control de calidad
+1. Guardar escenas, imágenes y fragmentos de audio para poder retomar sin repetir lo ya terminado.
+2. Ejecutar Fish Audio antes de generar imágenes, para detectar problemas de voz antes de consumir créditos de imagen.
+3. Verificar duración de la narración antes del render; no acelerar ni ralentizar la voz.
+4. Comprobar sintaxis de scripts y TypeScript/Remotion.
+5. Renderizar MP4 vertical y comprobar que el archivo final exista.
+6. No declarar el video terminado hasta que el workflow termine correctamente y el artefacto MP4 esté disponible.
