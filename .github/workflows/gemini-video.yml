@@ -25,6 +25,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           VIDEO_TOPIC: ${{ inputs.tema || '¿Llovía antes del diluvio? ¿Existían mares y océanos?' }}
         run: node scripts/generate-episode.mjs
+      - name: Generar seis imágenes únicas con Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/generate-scene-images.mjs
       - name: Generar narración con ElevenLabs
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
