@@ -83,7 +83,7 @@ async function generateOvh(prompt,file,index){
 async function generate(shot,index){
  const file=`${outDir}/shot-${String(index+1).padStart(2,'0')}.png`;
  const existing=await readFile(file).catch(()=>null);
- if(existing && existing.length>20000){console.log(`Imagen ${index+1}/18 ya existe; se conserva y no se vuelve a generar.`);return {bytes:existing,referenceUrl:null};}
+ if(existing && existing.length>20000 && !forceRegenerate){console.log(`Imagen ${index+1}/18 ya existe; se conserva y no se vuelve a generar.`);return {bytes:existing,referenceUrl:null};}
  const compositions=[
   'Plano general panorámico de establecimiento; horizonte alto y figuras pequeñas.',
   'Primerísimo primer plano de manos trabajando un objeto; fondo sin paisaje dominante.',
