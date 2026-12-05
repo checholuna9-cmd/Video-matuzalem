@@ -13,10 +13,10 @@ const fixed = [
   {start:1470,duration:330,accent:'#edc77d'}
 ];
 
-const prompt = `Eres guionista de microdocumentales bíblicos en español latino. Prepara un episodio vertical de exactamente 60 segundos sobre: "${topic}".
+const prompt = `Eres guionista de microdocumentales bíblicos en español latino. Prepara un episodio vertical sobre: "${topic}". La duración es libre: escribe todo lo que la historia necesite para explicarse con claridad, sin intentar llegar a 60 segundos ni a ninguna duración fija. No rellenes ni recortes artificialmente el relato. Usa un ritmo natural y termina la narración de forma completa.
 Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura:
 {
-  "narration": "guion completo de voz en off en español latino, entre 115 y 135 palabras, tono documental cinematográfico, claro y cauteloso con los datos",
+  "narration": "guion completo de voz en off en español latino, con la extensión que el tema necesite, tono documental cinematográfico, claro y cauteloso con los datos",
   "scenes": [
     {"eyebrow":"rótulo breve en mayúsculas","title":"título de 2 a 5 palabras","sub":"subtítulo breve"}
   ]
