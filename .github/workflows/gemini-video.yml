@@ -11,7 +11,7 @@ concurrency:
       tema:
         description: 'Tema del próximo video'
         required: true
-        default: 'Matusalén: 969 años, la longevidad antes del diluvio y el mundo de las primeras generaciones'
+        default: 'José de Egipto: de esclavo a gobernador, una historia de traición, fe y perdón'
         type: string
 jobs:
   generate-and-render:
@@ -26,7 +26,7 @@ jobs:
       - name: Crear guion y escenas animadas 2D con Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          VIDEO_TOPIC: "${{ inputs.tema || 'Matusalén: 969 años, la longevidad antes del diluvio y el mundo de las primeras generaciones' }}"
+          VIDEO_TOPIC: "${{ inputs.tema || 'José de Egipto: de esclavo a gobernador, una historia de traición, fe y perdón' }}"
         run: node scripts/generate-episode.mjs
       - name: Instalar FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
