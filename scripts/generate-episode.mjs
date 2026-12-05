@@ -22,12 +22,13 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura:
   ]
 }
 Debe haber exactamente 6 escenas. Orden narrativo sugerido:
-1) El misterio: Génesis 2:5 dice que aún no había llovido y menciona una neblina o vapor que regaba la tierra.
-2) El contexto del relato de la creación y el jardín.
-3) Génesis 1:9-10: las aguas se reúnen y aparece la tierra seca; el texto ya llama mares a las aguas reunidas.
-4) La pregunta: ¿qué significa exactamente que aún no había llovido? Presenta que existen distintas interpretaciones.
-5) Génesis 7 describe la lluvia durante el diluvio; distingue el relato bíblico de las reconstrucciones científicas o teológicas.
-6) Cierre memorable: el texto bíblico menciona mares antes del diluvio, pero el alcance de la ausencia de lluvia en Génesis 2:5 es debatido.
+1) Apertura impactante: una humanidad unida por un mismo idioma decide construir una ciudad y una torre que llegue al cielo.
+2) Contexto de Génesis 11:1-4: toda la tierra tenía una sola lengua y comparte un mismo proyecto; explica sus palabras y motivaciones sin inventar detalles.
+3) La construcción de Babel: presenta la ciudad, la torre y el deseo de hacerse un nombre; visualmente muestra una obra monumental en progreso.
+4) La intervención divina: Génesis 11:5-7 relata que Dios desciende a ver la ciudad y confunde el lenguaje para que no se entiendan; distingue el relato bíblico de las interpretaciones.
+5) La dispersión: Génesis 11:8-9 cuenta que la construcción se detiene y la humanidad se dispersa; explica el nombre Babel según el propio pasaje.
+6) Cierre memorable: ¿el problema era construir una torre alta o la unidad humana puesta al servicio de la soberbia? Presenta esta última como una reflexión interpretativa, no como una cita literal del texto.
+No afirmes como hechos arqueológicos demostrados detalles que el texto no proporciona.
 No inventes citas, versículos ni hechos históricos. Distingue explícitamente texto bíblico, hipótesis e interpretaciones. Evita afirmar como científicas las explicaciones religiosas o especulativas. Cada texto debe ser conciso y apto para pantalla móvil.`;
 
 const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`, {
