@@ -5,7 +5,7 @@ on:
       tema:
         description: 'Tema del próximo video'
         required: true
-        default: 'Matusalén y la longevidad antes del diluvio'
+        default: '¿Llovía antes del diluvio? ¿Existían mares y océanos?'
         type: string
 jobs:
   generate-and-render:
