@@ -44,7 +44,7 @@ async function requestScene(index) {
   let lastError = '';
   for (let generationAttempt = 1; generationAttempt <= 2; generationAttempt++) {
     let response;
-    for (let apiAttempt = 1; apiAttempt <= 2; apiAttempt++) {
+    for (let apiAttempt = 1; apiAttempt <= 3; apiAttempt++) {
       try {
         response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method:'POST',
@@ -64,7 +64,7 @@ async function requestScene(index) {
         });
       } catch (error) {
         lastError = error.message;
-        if (apiAttempt === 2) throw new Error('No se pudo conectar con OpenRouter en la escena ' + (index + 1) + ': ' + lastError);
+        if (apiAttempt === 3) throw new Error('No se pudo conectar con OpenRouter en la escena ' + (index + 1) + ': ' + lastError);
         console.warn('Conexión OpenRouter: reintento ' + apiAttempt + '/3 para escena ' + (index + 1) + '.');
         await new Promise(resolve => setTimeout(resolve,3000 * Math.pow(2,apiAttempt - 1)));
         continue;
