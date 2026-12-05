@@ -1,5 +1,6 @@
 import {recordProviderEvent} from './provider-manager.mjs';
-import {readFile, mkdir, writeFile, stat} from 'node:fs/promises';
+import {readFile, mkdir, writeFile, stat, readdir, unlink} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 
 const apiKey=(process.env.FISH_API_KEY||'').replace(/\s+/g,'');
@@ -35,6 +36,18 @@ function splitNarration(text,max=500){
 const chunks=splitNarration(fullText,500);
 const dir='public/audio/fish-parts';
 await mkdir(dir,{recursive:true});
+await mkdir('output',{recursive:true});
+const manifestPath='output/fish-audio-manifest.json';
+const textHash=createHash('sha256').update(fullText).digest('hex');
+let previousHash='';
+try{previousHash=JSON.parse(await readFile(manifestPath,'utf8')).textHash||'';}catch{}
+if(previousHash!==textHash){
+ const stale=await readdir(dir);
+ for(const name of stale){if(/^part-\\d{3}\\.(mp3|wav)$/.test(name)){await unlink(dir+'/'+name);}}
+ console.log('La narración cambió; se descartan únicamente los fragmentos de audio antiguos para mantener sincronía con el nuevo texto.');
+ await writeFile(manifestPath,JSON.stringify({textHash,updatedAt:new Date().toISOString()},null,2)+'\\n');
+}
+
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function validFile(path){
  try{return (await stat(path)).size>1000;}catch{return false;}
