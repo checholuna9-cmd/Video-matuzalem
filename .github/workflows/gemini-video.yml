@@ -22,7 +22,7 @@ jobs:
       - name: Crear guion y escenas animadas 2D con Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          VIDEO_TOPIC: ${{ inputs.tema || 'La Torre de Babel: ¿por qué Dios confundió las lenguas de la humanidad?' }}
+          VIDEO_TOPIC: "${{ inputs.tema || 'La Torre de Babel: ¿por qué Dios confundió las lenguas de la humanidad?' }}"
         run: node scripts/generate-episode.mjs
       - name: Generar narración con ElevenLabs
         env:
