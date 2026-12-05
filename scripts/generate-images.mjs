@@ -6,17 +6,17 @@ const apiKey=process.env.AGNES_API_KEY;
 const source=await readFile('src/generated-scenes.ts','utf8');
 const match=source.match(/export const scenes = ([\s\S]*?) as const;/);
 const scenes=match?JSON.parse(match[1]):null;
-if(!scenes || scenes.length!==6 || scenes.some(s=>!Array.isArray(s.shots)||s.shots.length!==7)) {
-  throw new Error('Se requieren 6 escenas con 7 imágenes únicas cada una (42 en total).');
+if(!scenes || scenes.length!==6 || scenes.some(s=>!Array.isArray(s.shots)||s.shots.length!==3)) {
+  throw new Error('Se requieren 6 escenas con 3 imágenes únicas cada una (18 en total).');
 }
 const shots=scenes.flatMap(s=>s.shots);
-if(shots.length!==42) throw new Error('El episodio no contiene exactamente 42 imágenes.');
+if(shots.length!==18) throw new Error('El episodio no contiene exactamente 18 imágenes.');
 
 const outDir='public/images';
 await mkdir(outDir,{recursive:true});
 const endpoint='https://apihub.agnes-ai.com/v1/images/generations';
 const model='agnes-image-2.1-flash';
-const style='Ilustración 2D cinematográfica dibujada a mano para documental bíblico, estética de animación tradicional, contornos de tinta oscura con variación natural, sombreado tipo cel animation, textura fina de papel, paleta coherente azul noche, oro envejecido y tonos tierra, iluminación dramática legible, composición vertical 2:3 pensada para recorte 9:16, detalle cuidado, anatomía y arquitectura históricamente plausibles para el mundo antiguo. Una sola escena completa, no collage, no viñetas, no díptico, no texto, no letras, no subtítulos, no logotipos, no marcas de agua, no fotografía, no 3D.';
+const style='Ilustración 2D minimalista y cinematográfica para documental bíblico, composición vertical 2:3, un único sujeto o símbolo protagonista, siluetas limpias, pocos elementos cuidadosamente elegidos, amplio espacio negativo, formas legibles en pantalla móvil, tinta oscura expresiva, sombreado tipo cel animation, textura sutil de papel, paleta limitada azul noche, oro envejecido y tonos tierra, luz dramática controlada. Cada imagen debe tener composición y acción distintas. Una sola escena completa, sin collage ni paneles, sin texto ni letras, sin logotipos ni marcas de agua, no fotografía ni 3D.';
 const character='Cuando José aparezca, mantenerlo reconocible: joven hebreo de piel oliva, cabello oscuro ondulado hasta los hombros, barba corta, rostro ovalado; en su juventud viste túnica de colores tierra con detalles azul profundo y ocre; en Egipto usa vestimenta egipcia sobria acorde a su posición. No introducir vestuario moderno.';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -24,7 +24,7 @@ async function generate(shot,index,referenceUrl=null){
  const file=`${outDir}/shot-${String(index+1).padStart(2,'0')}.png`;
  const existing=await readFile(file).catch(()=>null);
  if(existing && existing.length>20000){console.log(`Imagen ${index+1}/42 ya existe; se conserva y no se vuelve a generar.`);return {bytes:existing,referenceUrl:null};}
- const prompt=`${style} ${character} Imagen ${index+1} de 42. Ilustra este momento exacto de la narración: ${shot.visual}. La imagen debe tener una acción y composición propias, visualmente distinta de las demás. Prioriza el elemento narrativo mencionado y deja un punto focal fuerte. Sin texto dentro de la imagen.`;
+ const prompt=`${style} ${character} Imagen ${index+1} de 18. Ilustra este momento exacto de la narración: ${shot.visual}. La imagen debe tener una acción y composición propias, visualmente distinta de las demás. Prioriza el elemento narrativo mencionado y deja un punto focal fuerte. Sin texto dentro de la imagen.`;
  for(let attempt=1;attempt<=5;attempt++){
   try{
    const requestBody={model,prompt,size:'1024x1536'};
@@ -73,7 +73,7 @@ const validExisting = await Promise.all(shots.map(async (_,i)=>{
 }));
 const missingCount=validExisting.filter(x=>!x).length;
 if(missingCount===0){
- console.log('Las 42 imágenes válidas ya existen; se reutilizan sin consumir créditos.');
+ console.log('Las 18 imágenes válidas ya existen; se reutilizan sin consumir créditos.');
  await writeFile('output/provider-images.json',JSON.stringify({provider:'cache',reused:42,generated:0,missing:0},null,2));
  await recordProviderEvent('images',{provider:'cache',status:'complete',reused:42,generated:0});
  process.exit(0);
@@ -95,5 +95,5 @@ for(let index=1;index<shots.length;index++){
 }
 await writeFile('output/provider-images.json',JSON.stringify({provider:'Agnes AI',model,reused:42-missingCount,generated:generatedCount,missing:0},null,2));
 await recordProviderEvent('images',{provider:'Agnes AI',status:'complete',reused:42-missingCount,generated:generatedCount});
-await writeFile('src/generated-shot-count.ts','export const generatedShotCount = 42;\n');
-console.log('Las 42 imágenes originales están listas.');
+await writeFile('src/generated-shot-count.ts','export const generatedShotCount = 18;\n');
+console.log('Las 18 imágenes originales están listas.');
