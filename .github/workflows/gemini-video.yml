@@ -23,6 +23,27 @@ jobs:
           node-version: 20
       - name: Instalar dependencias
         run: npm install
+      - name: Instalar proveedor TTS gratuito de respaldo
+        run: python -m pip install --disable-pip-version-check edge-tts
+      - name: Identificar episodio para recuperar avances
+        id: episode
+        shell: bash
+        env:
+          VIDEO_TOPIC: "${{ inputs.tema || 'José de Egipto: de esclavo a gobernador, una historia de traición, fe y perdón' }}"
+        run: echo "key=$(printf '%s' "$VIDEO_TOPIC" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - name: Recuperar avances del mismo episodio
+        uses: actions/cache@v4
+        with:
+          path: |
+            output/progreso-generacion.json
+            output/narracion.txt
+            src/generated-scenes.ts
+            public/images
+            public/audio/fish-parts
+            public/audio/narracion.mp3
+          key: ${{ runner.os }}-episode-${{ steps.episode.outputs.key }}-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-episode-${{ steps.episode.outputs.key }}-
       - name: Validar sintaxis de los scripts
         run: |
           node --check scripts/generate-episode.mjs
@@ -59,6 +80,18 @@ jobs:
           echo "Duración real: ${DURATION}s (${FRAMES} fotogramas). La voz no se acelera ni se ralentiza."
       - name: Renderizar animación 2D
         run: mkdir -p out && npx remotion render src/index.ts Matusalen out/video-final.mp4 --codec h264
+      - name: Guardar avance aunque una etapa falle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkpoint-episodio-${{ steps.episode.outputs.key }}-${{ github.run_id }}
+          path: |
+            output/
+            public/images/
+            public/audio/fish-parts/
+            public/audio/narracion.mp3
+            src/generated-scenes.ts
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: video-y-guion-gemini
