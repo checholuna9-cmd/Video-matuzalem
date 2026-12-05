@@ -19,7 +19,11 @@ Devuelve ÚNICAMENTE JSON válido:
 {
   "narration": "guion completo de voz en off",
   "scenes": [
-    {"eyebrow":"rótulo breve en mayúsculas","title":"título de 2 a 5 palabras","sub":"subtítulo breve"}
+    {"eyebrow":"rótulo breve en mayúsculas","title":"título de 2 a 5 palabras","sub":"subtítulo breve",
+     "shots":[
+       {"visual":"descripción visual específica y autónoma para una imagen vertical"},
+       {"visual":"... exactamente 7 imágenes diferentes por escena"}
+     ]}
   ]
 }
 Debe haber exactamente 6 escenas, en este orden:
@@ -29,7 +33,7 @@ Debe haber exactamente 6 escenas, en este orden:
 4) FRENTE AL FARAÓN: representa los sueños del faraón: siete vacas robustas y siete vacas flacas, siete espigas llenas y siete espigas marchitas. José explica los siete años de abundancia y los siete de hambre y aconseja almacenar grano.
 5) EL HAMBRE Y EL PODER: muestra la cosecha abundante, el almacenamiento de grano, los años de hambre y cómo José administra las reservas y llega a ser autoridad en Egipto. Evita inventar cifras o escenas que contradigan Génesis.
 6) EL REENCUENTRO Y EL PERDÓN: los hermanos llegan a buscar alimento; José se da a conocer, los perdona y reúne a su familia. Cierra con la idea central: lo que otros quisieron usar para mal, Dios pudo encaminarlo para bien, citando correctamente Génesis 50:20 si lo incluyes.
-REGLA VISUAL CRÍTICA: cada escena debe corresponder a los hechos exactos de su tramo de narración. El espectador debe VER lo que está escuchando. No uses escenas genéricas de personas caminando. Incluye en el texto de escena pistas visuales concretas: túnica multicolor, gavillas inclinándose y estrellas para los sueños; cisterna de piedra, cuerda, monedas y caravana para la traición; rejas, puerta de prisión, tablillas y sueños para la cárcel; vacas y espigas que cambian de abundantes a marchitas para el faraón; campos de trigo, sacos, graneros y distribución de alimento para la administración; sacos de grano, hermanos que se reconocen y abrazo para el perdón. Alterna personajes, objetos, arquitectura, documentos y fenómenos. Cada imagen debe cambiar de acción de manera visible y significativa durante la escena. No presentes especulaciones como hechos. Distingue lo que narra Génesis de las interpretaciones. No inventes citas, versículos ni detalles históricos. Narración completa, coherente y emocional, no telegráfica.`;
+REGLA VISUAL CRÍTICA: cada escena debe tener EXACTAMENTE 7 "shots", cada uno con un "visual" de 35 a 65 palabras, para un total de 42 imágenes únicas. NO describas encuadres de la misma imagen ni variaciones de zoom: cada shot debe ser una ilustración NUEVA con sujeto, acción, escenario o momento diferente. Debe visualizar un fragmento concreto de la narración en orden cronológico. Alterna primeros planos de objetos, planos generales de arquitectura/paisajes, acciones humanas, documentos y símbolos narrativos. Incluye indicaciones de composición vertical 9:16 y un punto focal claro. Mantén continuidad del mismo José en todas las imágenes: joven hebreo de piel oliva, cabello oscuro ondulado hasta los hombros, barba corta, túnica de colores tierra con detalles azul profundo y ocre; más adelante vestimenta egipcia sobria. Estética unificada: ilustración 2D cinematográfica dibujada a mano, tinta oscura expresiva, sombreado tipo cel animation, textura sutil de papel, paleta azul noche, oro envejecido y tierras, anatomía coherente, sin aspecto 3D ni fotorrealista. No incluyas texto, letras, subtítulos ni marcas de agua dentro de las imágenes. Cada uno de los 42 visuales debe describir una imagen distinta y completa, no un collage ni una secuencia de paneles. No presentes especulaciones como hechos. Distingue lo que narra Génesis de las interpretaciones. No inventes citas, versículos ni detalles históricos. Narración completa, coherente y emocional, no telegráfica.`;
 
 const requestBody = JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{temperature:0.55,responseMimeType:'application/json'}});
 let response;
@@ -63,6 +67,7 @@ if (!raw) throw new Error('Gemini no devolvió contenido.');
 const clean = raw.replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,'');
 const data = JSON.parse(clean);
 if (!Array.isArray(data.scenes) || data.scenes.length !== 6) throw new Error('Gemini debe devolver exactamente 6 escenas.');
+if (data.scenes.some(s => !Array.isArray(s.shots) || s.shots.length !== 7 || s.shots.some(x => typeof x.visual !== 'string' || x.visual.trim().length < 45))) throw new Error('Gemini debe devolver 7 descripciones visuales distintas por escena (42 en total).');
 if (typeof data.narration !== 'string' || data.narration.trim().split(/\s+/).length < 90) throw new Error('El guion de narración está vacío o es demasiado corto.');
 const forbidden = /\b(vos|tenés|podés|mirá|sabés|decime|querés|vení|andá)\b/i;
 if (forbidden.test(data.narration)) throw new Error('La narración contiene voseo o expresiones rioplatenses; se requiere español neutro.');
@@ -71,7 +76,8 @@ const scenes = data.scenes.map((scene,i)=>({
   ...fixed[i], order:i+1,
   eyebrow:String(scene.eyebrow||'').slice(0,70).toUpperCase(),
   title:String(scene.title||'').slice(0,38),
-  sub:String(scene.sub||'').slice(0,115)
+  sub:String(scene.sub||'').slice(0,115),
+  shots:scene.shots.map((shot,j)=>({order:i*7+j+1,visual:String(shot.visual).slice(0,900)}))
 }));
 if (scenes.some(s=>!s.eyebrow || !s.title || !s.sub)) throw new Error('Una escena contiene campos vacíos.');
 
@@ -79,4 +85,4 @@ await mkdir('output',{recursive:true});
 await writeFile('src/generated-scenes.ts', `export const scenes = ${JSON.stringify(scenes,null,2)} as const;\n`);
 await writeFile('output/guion-gemini.txt', `TEMA: ${topic}\n\n${data.narration.trim()}\n`);
 await writeFile('output/narracion.txt', data.narration.trim() + '\n');
-console.log('Guion neutro y seis escenas creados por Gemini.');
+console.log('Guion neutro y 42 descripciones visuales únicas creados por Gemini.');
