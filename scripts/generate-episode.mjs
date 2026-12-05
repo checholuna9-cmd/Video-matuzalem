@@ -14,113 +14,132 @@ const fixed = [
   {start:1470,duration:330,accent:'#edc77d'}
 ];
 
-const prompt = `Eres guionista de microdocumentales bíblicos en español neutro internacional. Prepara un episodio vertical sobre: "${topic}". La duración es libre: cuenta la historia completa que necesite la narración, sin intentar llegar a 60 segundos ni a una duración fija. Ritmo cinematográfico, emoción y precisión bíblica.
-REGLA DE IDIOMA OBLIGATORIA: español neutro internacional, sin voseo ni modismos rioplatenses. No uses "vos", "tenés", "podés", "mirá", "sabés", "decime", "querés", "vení" ni conjugaciones voseantes. Tono documental, claro, sobrio y cinematográfico.
-Devuelve ÚNICAMENTE JSON válido:
-{
-  "narration": "guion completo de voz en off",
-  "scenes": [
-    {"eyebrow":"rótulo breve en mayúsculas","title":"título de 2 a 5 palabras","sub":"subtítulo breve",
-     "shots":[
-       {"visual":"descripción visual específica y autónoma para una imagen vertical"},
-       {"visual":"... exactamente 7 imágenes diferentes por escena"}
-     ]}
-  ]
-}
-Debe haber exactamente 6 escenas, en este orden:
-1) LOS SUEÑOS Y LA TÚNICA: presenta a José, hijo de Jacob, la túnica especial que recibe, los celos de sus hermanos y sus sueños de gavillas que se inclinan y cuerpos celestes. Gancho: ¿cómo terminó un joven traicionado por su propia familia gobernando Egipto?
-2) LA TRAICIÓN: narra cómo sus hermanos lo arrojan a una cisterna y lo venden; llega a Egipto como esclavo. No glorifiques ni inventes detalles; explica la ruptura familiar y el viaje.
-3) EGIPTO Y LA PRISIÓN: cuenta su servicio en casa de Potifar, la falsa acusación y el encarcelamiento; destaca que interpreta sueños en prisión y que el relato bíblico atribuye a Dios la capacidad de interpretarlos.
-4) FRENTE AL FARAÓN: representa los sueños del faraón: siete vacas robustas y siete vacas flacas, siete espigas llenas y siete espigas marchitas. José explica los siete años de abundancia y los siete de hambre y aconseja almacenar grano.
-5) EL HAMBRE Y EL PODER: muestra la cosecha abundante, el almacenamiento de grano, los años de hambre y cómo José administra las reservas y llega a ser autoridad en Egipto. Evita inventar cifras o escenas que contradigan Génesis.
-6) EL REENCUENTRO Y EL PERDÓN: los hermanos llegan a buscar alimento; José se da a conocer, los perdona y reúne a su familia. Cierra con la idea central: lo que otros quisieron usar para mal, Dios pudo encaminarlo para bien, citando correctamente Génesis 50:20 si lo incluyes.
-REGLA VISUAL CRÍTICA: cada escena debe tener EXACTAMENTE 7 "shots", cada uno con un "visual" de 35 a 65 palabras, para un total de 42 imágenes únicas. NO describas encuadres de la misma imagen ni variaciones de zoom: cada shot debe ser una ilustración NUEVA con sujeto, acción, escenario o momento diferente. Debe visualizar un fragmento concreto de la narración en orden cronológico. Alterna primeros planos de objetos, planos generales de arquitectura/paisajes, acciones humanas, documentos y símbolos narrativos. Incluye indicaciones de composición vertical 9:16 y un punto focal claro. Mantén continuidad del mismo José en todas las imágenes: joven hebreo de piel oliva, cabello oscuro ondulado hasta los hombros, barba corta, túnica de colores tierra con detalles azul profundo y ocre; más adelante vestimenta egipcia sobria. Estética unificada: ilustración 2D cinematográfica dibujada a mano, tinta oscura expresiva, sombreado tipo cel animation, textura sutil de papel, paleta azul noche, oro envejecido y tierras, anatomía coherente, sin aspecto 3D ni fotorrealista. No incluyas texto, letras, subtítulos ni marcas de agua dentro de las imágenes. Cada uno de los 42 visuales debe describir una imagen distinta y completa, no un collage ni una secuencia de paneles. No presentes especulaciones como hechos. Distingue lo que narra Génesis de las interpretaciones. No inventes citas, versículos ni detalles históricos. Narración completa, coherente y emocional, no telegráfica.`;
+const chapters = [
+  {eyebrow:'LOS SUEÑOS Y LA TÚNICA',title:'El hijo de Jacob',sub:'Unos sueños despiertan los celos de sus hermanos',story:'Presenta a José, hijo de Jacob, la túnica especial que recibe, los celos de sus hermanos y sus sueños de gavillas que se inclinan y cuerpos celestes. Abre con el gancho: ¿cómo terminó un joven traicionado por su propia familia gobernando Egipto?'},
+  {eyebrow:'LA TRAICIÓN',title:'Vendido por sus hermanos',sub:'De una cisterna al camino de Egipto',story:'Narra cómo sus hermanos lo arrojan a una cisterna y lo venden; llega a Egipto como esclavo. Explica la ruptura familiar y el viaje sin glorificar la violencia ni inventar detalles.'},
+  {eyebrow:'EGIPTO Y LA PRISIÓN',title:'La fe en la oscuridad',sub:'Una acusación injusta no apaga su esperanza',story:'Cuenta su servicio en casa de Potifar, la falsa acusación y el encarcelamiento. Destaca que interpreta sueños en prisión y que el relato bíblico atribuye a Dios la capacidad de interpretarlos.'},
+  {eyebrow:'FRENTE AL FARAÓN',title:'Los sueños del faraón',sub:'Siete años de abundancia y siete de hambre',story:'Representa los sueños del faraón: siete vacas robustas y siete vacas flacas, siete espigas llenas y siete espigas marchitas. José explica los siete años de abundancia y los siete de hambre y aconseja almacenar grano.'},
+  {eyebrow:'EL HAMBRE Y EL PODER',title:'El administrador de Egipto',sub:'La previsión salva a una nación del hambre',story:'Muestra la cosecha abundante, el almacenamiento de grano, los años de hambre y cómo José administra las reservas y llega a ser autoridad en Egipto. Evita inventar cifras o escenas que contradigan Génesis.'},
+  {eyebrow:'EL REENCUENTRO Y EL PERDÓN',title:'Una familia restaurada',sub:'José elige el perdón en lugar de la venganza',story:'Los hermanos llegan a buscar alimento; José se da a conocer, los perdona y reúne a su familia. Cierra con la idea central: lo que otros quisieron usar para mal, Dios pudo encaminarlo para bien. Si citas Génesis 50:20, respeta el sentido del versículo.'}
+];
 
-let data;
-let lastValidationError = '';
-for (let generationAttempt = 1; generationAttempt <= 3; generationAttempt++) {
-  let response;
-  let apiError = '';
-  let requestPrompt = prompt;
-  if (generationAttempt > 1) {
-    requestPrompt += '\n\nCORRIGE EL ERROR ANTERIOR: ' + lastValidationError + '. Genera de nuevo el JSON completo con exactamente 6 escenas, 7 shots por escena, 42 descripciones visuales distintas y narración neutra de al menos 90 palabras. No agregues explicaciones.';
-  }
-  for (let apiAttempt = 1; apiAttempt <= 2; apiAttempt++) {
-    try {
-      response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type':'application/json',
-          'Authorization':'Bearer ' + apiKey,
-          'HTTP-Referer':'https://github.com/checholuna9-cmd/Video-matuzalem',
-          'X-Title':'Documentales bíblicos'
-        },
-        body: JSON.stringify({
-          model: model,
-          messages: [{role:'user',content:requestPrompt}],
-          temperature: 0.25,
-          max_tokens: 12000,
-          response_format: {type:'json_object'}
-        }),
-        signal: AbortSignal.timeout(480000)
-      });
-    } catch (error) {
-      apiError = error.message;
-      if (apiAttempt < 2) {
-        const waitMs = 3000 * Math.pow(2, apiAttempt - 1);
-        console.warn('Error de conexión con OpenRouter; reintento ' + apiAttempt + '/2.');
-        await new Promise(resolve => setTimeout(resolve, waitMs));
+const baseRules = 'Eres guionista de microdocumentales bíblicos en español neutro internacional. El tema del episodio es: "' + topic + '".\n' +
+'Idioma obligatorio: español neutro internacional, sin voseo ni modismos rioplatenses. No uses "vos", "tenés", "podés", "mirá", "sabés", "decime", "querés", "vení" ni conjugaciones voseantes. Tono documental, claro, sobrio y cinematográfico.\n' +
+'Precisión bíblica: no inventes citas, versículos, cifras ni detalles históricos. Distingue lo que narra Génesis de las interpretaciones. No presentes especulaciones como hechos.\n' +
+'Continuidad visual de José: joven hebreo de piel oliva, cabello oscuro ondulado hasta los hombros y barba corta; al principio viste túnica de colores tierra con detalles azul profundo y ocre; más adelante usa vestimenta egipcia sobria.\n' +
+'Estética unificada: ilustración 2D cinematográfica dibujada a mano, tinta oscura expresiva, sombreado tipo cel animation, textura sutil de papel, paleta azul noche, oro envejecido y tierras, anatomía coherente, sin aspecto 3D ni fotorrealista.\n' +
+'Las imágenes deben ser verticales 9:16, con punto focal claro, sin texto, letras, subtítulos ni marcas de agua. Cada imagen debe ser una ilustración NUEVA, completa y autónoma, no un collage ni una secuencia de paneles. Evita repetir composición, acción o momento. Alterna objetos, arquitectura, paisajes, acciones humanas y símbolos narrativos.';
+
+async function requestScene(index) {
+  const chapter = chapters[index];
+  const prompt = baseRules + '\n\nGenera ÚNICAMENTE un objeto JSON válido para la escena ' + (index + 1) + ' de 6.\n' +
+    'Contenido bíblico de esta escena: ' + chapter.story + '\n' +
+    'El episodio completo tiene seis escenas cronológicas; céntrate solamente en este tramo y no adelantes acontecimientos de escenas posteriores.\n' +
+    'La narración de esta escena debe tener entre 90 y 135 palabras, ser natural y completa, con transiciones narrativas y sin repetir literalmente la descripción visual.\n' +
+    'Devuelve exactamente esta estructura:\n' +
+    '{"narration":"narración de voz en off de esta escena","eyebrow":"' + chapter.eyebrow + '","title":"' + chapter.title + '","sub":"' + chapter.sub + '","shots":[{"visual":"descripción visual concreta de 35 a 65 palabras"},{"visual":"..."}]}\n' +
+    'Requisitos obligatorios: EXACTAMENTE 7 elementos en shots. Cada visual debe tener entre 35 y 65 palabras, describir una imagen distinta y representar un momento concreto de esta escena en orden cronológico. No hagas variaciones de zoom ni repitas una imagen con cambios menores. Mantén la apariencia y edad de José coherentes con el momento de la historia. No agregues campos adicionales.';
+
+  let lastError = '';
+  for (let generationAttempt = 1; generationAttempt <= 3; generationAttempt++) {
+    let response;
+    for (let apiAttempt = 1; apiAttempt <= 3; apiAttempt++) {
+      try {
+        response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method:'POST',
+          headers:{
+            'Content-Type':'application/json',
+            'Authorization':'Bearer ' + apiKey,
+            'HTTP-Referer':'https://github.com/checholuna9-cmd/Video-matuzalem',
+            'X-Title':'Documentales bíblicos'
+          },
+          body:JSON.stringify({
+            model:model,
+            messages:[{role:'user',content:prompt + (lastError ? '\nCorrige este error de validación y devuelve el objeto completo: ' + lastError : '')}],
+            temperature:0.25,
+            max_tokens:4500,
+            response_format:{type:'json_object'}
+          }),
+          signal:AbortSignal.timeout(480000)
+        });
+      } catch (error) {
+        lastError = error.message;
+        if (apiAttempt === 3) throw new Error('No se pudo conectar con OpenRouter en la escena ' + (index + 1) + ': ' + lastError);
+        console.warn('Conexión OpenRouter: reintento ' + apiAttempt + '/3 para escena ' + (index + 1) + '.');
+        await new Promise(resolve => setTimeout(resolve,3000 * Math.pow(2,apiAttempt - 1)));
         continue;
       }
-      throw new Error('No se pudo conectar con OpenRouter: ' + apiError);
+      if (response.ok) break;
+      const body = await response.text();
+      lastError = 'HTTP ' + response.status + ': ' + body.slice(0,700);
+      if (![408,425,429,500,502,503,504].includes(response.status) || apiAttempt === 3) {
+        throw new Error('OpenRouter falló en escena ' + (index + 1) + ': ' + lastError);
+      }
+      console.warn('OpenRouter HTTP ' + response.status + '; reintentando escena ' + (index + 1) + '.');
+      await new Promise(resolve => setTimeout(resolve,Math.min(4000 * Math.pow(2,apiAttempt - 1),20000)));
     }
-    if (response.ok) break;
-    apiError = await response.text();
-    if ([408,425,429,500,502,503,504].indexOf(response.status) < 0 || apiAttempt === 4) {
-      throw new Error('OpenRouter API HTTP ' + response.status + ': ' + apiError.slice(0,1600));
-    }
-    const waitMs = Math.min(5000 * Math.pow(2, apiAttempt - 1), 30000);
-    console.warn('OpenRouter HTTP ' + response.status + '; reintentando.');
-    await new Promise(resolve => setTimeout(resolve, waitMs));
-  }
 
-  try {
-    const payload = await response.json();
-    let raw = payload.choices && payload.choices[0] && payload.choices[0].message && payload.choices[0].message.content;
-    if (Array.isArray(raw)) raw = raw.map(part => part.text || '').join('');
-    if (typeof raw !== 'string' || !raw.trim()) throw new Error('OpenRouter devolvió una respuesta vacía.');
-    const clean = raw.trim().replace(/^```json\s*/i,'').replace(/\s*```$/,'');
-    const candidate = JSON.parse(clean);
-    if (!Array.isArray(candidate.scenes) || candidate.scenes.length !== 6) throw new Error('Se requieren exactamente 6 escenas.');
-    if (candidate.scenes.some(scene => !Array.isArray(scene.shots) || scene.shots.length !== 7)) throw new Error('Cada escena debe tener exactamente 7 imágenes.');
-    const allShots = candidate.scenes.flatMap(scene => scene.shots);
-    if (allShots.length !== 42 || allShots.some(shot => typeof shot.visual !== 'string' || shot.visual.trim().length < 80)) throw new Error('Se requieren 42 descripciones visuales completas.');
-    const uniqueVisuals = new Set(allShots.map(shot => shot.visual.toLowerCase().replace(/\s+/g,' ').trim()));
-    if (uniqueVisuals.size !== 42) throw new Error('Hay descripciones visuales repetidas.');
-    if (typeof candidate.narration !== 'string' || candidate.narration.trim().split(/\s+/).length < 90) throw new Error('La narración debe tener al menos 90 palabras.');
-    if (/\b(vos|tenés|podés|mirá|sabés|decime|querés|vení|andá)\b/i.test(candidate.narration)) throw new Error('La narración contiene voseo; se requiere español neutro.');
-    if (candidate.scenes.some(scene => !String(scene.eyebrow || '').trim() || !String(scene.title || '').trim() || !String(scene.sub || '').trim())) throw new Error('Falta eyebrow, title o sub en una escena.');
-    data = candidate;
-    console.log('Validación correcta: 6 escenas, 42 descripciones únicas y narración neutra.');
-    break;
-  } catch (error) {
-    lastValidationError = error.message;
-    console.warn('Respuesta inválida de OpenRouter, intento ' + generationAttempt + '/3: ' + lastValidationError);
-    if (generationAttempt === 3) throw new Error('OpenRouter no generó un episodio válido tras 3 intentos: ' + lastValidationError);
+    try {
+      const payload = await response.json();
+      if (payload.error) throw new Error(payload.error.message || JSON.stringify(payload.error));
+      const choice = payload.choices && payload.choices[0];
+      if (!choice) throw new Error('OpenRouter no devolvió choices.');
+      if (choice.finish_reason === 'length') throw new Error('La respuesta alcanzó el límite de tokens y quedó truncada.');
+      let raw = choice.message && choice.message.content;
+      if (Array.isArray(raw)) raw = raw.map(part => part.text || '').join('');
+      if (typeof raw !== 'string' || !raw.trim()) throw new Error('OpenRouter devolvió contenido vacío.');
+      const candidate = JSON.parse(raw.trim());
+      if (!Array.isArray(candidate.shots) || candidate.shots.length !== 7) throw new Error('La escena debe contener exactamente 7 imágenes.');
+      const words = candidate.shots.map(shot => String(shot.visual || '').trim().split(/\s+/).filter(Boolean).length);
+      if (words.some(count => count < 35 || count > 65)) throw new Error('Cada descripción visual debe tener entre 35 y 65 palabras.');
+      const visuals = candidate.shots.map(shot => String(shot.visual).toLowerCase().replace(/\s+/g,' ').trim());
+      if (new Set(visuals).size !== 7) throw new Error('Hay imágenes repetidas dentro de la escena.');
+      if (typeof candidate.narration !== 'string' || candidate.narration.trim().split(/\s+/).length < 75) throw new Error('La narración de la escena es demasiado breve; se requieren al menos 75 palabras.');
+      if (/\b(vos|tenés|podés|mirá|sabés|decime|querés|vení|andá)\b/i.test(candidate.narration)) throw new Error('La narración contiene voseo; se requiere español neutro.');
+      if (String(candidate.eyebrow || '').trim() !== chapter.eyebrow || String(candidate.title || '').trim() !== chapter.title || String(candidate.sub || '').trim() !== chapter.sub) {
+        throw new Error('Los rótulos de la escena no coinciden con la estructura establecida.');
+      }
+      console.log('Escena ' + (index + 1) + '/6 validada: 7 imágenes y narración de ' + candidate.narration.trim().split(/\s+/).length + ' palabras.');
+      return candidate;
+    } catch (error) {
+      lastError = error.message;
+      console.warn('Escena ' + (index + 1) + ', generación ' + generationAttempt + '/3 inválida: ' + lastError);
+      if (generationAttempt === 3) throw new Error('No se pudo generar una escena válida (' + (index + 1) + '/6): ' + lastError);
+    }
   }
+  throw new Error('No se pudo completar la escena ' + (index + 1) + '.');
 }
-if (!data) throw new Error('No se pudo generar un episodio válido.');
-const scenes = data.scenes.map((scene,i)=>({
-  ...fixed[i], order:i+1,
-  eyebrow:String(scene.eyebrow||'').slice(0,70).toUpperCase(),
-  title:String(scene.title||'').slice(0,38),
-  sub:String(scene.sub||'').slice(0,115),
-  shots:scene.shots.map((shot,j)=>({order:i*7+j+1,visual:String(shot.visual).slice(0,900)}))
-}));
-if (scenes.some(s=>!s.eyebrow || !s.title || !s.sub)) throw new Error('Una escena contiene campos vacíos.');
 
 await mkdir('output',{recursive:true});
-await writeFile('src/generated-scenes.ts', `export const scenes = ${JSON.stringify(scenes,null,2)} as const;\n`);
-await writeFile('output/guion-gemini.txt', `TEMA: ${topic}\n\n${data.narration.trim()}\n`);
-await writeFile('output/narracion.txt', data.narration.trim() + '\n');
-console.log(`Guion neutro y 42 descripciones visuales únicas creados con OpenRouter (${model}).`);
+await mkdir('src',{recursive:true});
+const completedScenes = [];
+const progressPath = 'output/progreso-generacion.json';
+
+for (let i = 0; i < chapters.length; i++) {
+  console.log('Generando escena ' + (i + 1) + ' de 6: ' + chapters[i].title);
+  const generated = await requestScene(i);
+  completedScenes.push(generated);
+  await writeFile(progressPath,JSON.stringify({topic:topic,completedScenes:i + 1,totalScenes:6,scenes:completedScenes},null,2) + '\n');
+}
+
+const allVisuals = completedScenes.flatMap(scene => scene.shots.map(shot => String(shot.visual).trim()));
+const normalizedVisuals = allVisuals.map(visual => visual.toLowerCase().replace(/\s+/g,' ').trim());
+if (allVisuals.length !== 42) throw new Error('La generación terminó sin producir exactamente 42 imágenes.');
+if (new Set(normalizedVisuals).size !== 42) throw new Error('Se detectaron imágenes repetidas entre escenas; se detiene el flujo antes de generar imágenes.');
+const narration = completedScenes.map(scene => scene.narration.trim()).join('\n\n');
+if (narration.split(/\s+/).length < 450) throw new Error('La narración completa quedó demasiado breve.');
+if (/\b(vos|tenés|podés|mirá|sabés|decime|querés|vení|andá)\b/i.test(narration)) throw new Error('La narración completa contiene voseo.');
+
+const scenes = completedScenes.map((scene,i)=>({
+  ...fixed[i],
+  order:i+1,
+  eyebrow:scene.eyebrow,
+  title:scene.title,
+  sub:scene.sub,
+  shots:scene.shots.map((shot,j)=>({order:i*7+j+1,visual:String(shot.visual).trim().slice(0,900)}))
+}));
+
+await writeFile('src/generated-scenes.ts','export const scenes = ' + JSON.stringify(scenes,null,2) + ' as const;\n');
+await writeFile('output/guion-gemini.txt','TEMA: ' + topic + '\n\n' + narration + '\n');
+await writeFile('output/narracion.txt',narration + '\n');
+console.log('Episodio completo validado: 6 escenas, 42 imágenes únicas y narración neutra de ' + narration.split(/\s+/).length + ' palabras.');
