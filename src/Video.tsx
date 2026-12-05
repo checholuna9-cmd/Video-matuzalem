@@ -2,12 +2,13 @@ import React from 'react';
 import {AbsoluteFill, Audio, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {TransitionSeries, linearTiming} from '@remotion/transitions';
 import {fade} from '@remotion/transitions/fade';
+import {slide} from '@remotion/transitions/slide';
 import {scenes as generatedScenes} from './generated-scenes';
 
 type ShotData={order:number;visual:string};
 type SceneData={start:number;duration:number;order:number;eyebrow:string;title:string;sub:string;accent:string;shots:ShotData[]};
 const scenes=generatedScenes as unknown as SceneData[];
-const transitionFrames=14;
+const transitionFrames=18;
 const Shot:React.FC<{scene:SceneData;shot:ShotData;globalIndex:number;showTitle:boolean}> = ({scene,shot,globalIndex,showTitle})=>{
  const frame=useCurrentFrame();
  const {durationInFrames}=useVideoConfig();
@@ -58,7 +59,7 @@ export const Matusalen:React.FC=()=>{
     const sequence=<TransitionSeries.Sequence key={`shot-${entry.shot.order}`} durationInFrames={durations[index]}>
      <Shot scene={entry.scene} shot={entry.shot} globalIndex={index} showTitle={entry.shot.order%3===1}/>
     </TransitionSeries.Sequence>;
-    const transition=index<shots.length-1?<TransitionSeries.Transition key={`transition-${index}`} presentation={fade()} timing={linearTiming({durationInFrames:transitionFrames})}/>:null;
+    const transition=index<shots.length-1?<TransitionSeries.Transition key={`transition-${index}`} presentation={index%3===1?slide({direction:index%2===0?'from-left':'from-right'}):fade()} timing={linearTiming({durationInFrames:transitionFrames})}/>:null;
     return transition?[sequence,transition]:[sequence];
    })}
   </TransitionSeries>
