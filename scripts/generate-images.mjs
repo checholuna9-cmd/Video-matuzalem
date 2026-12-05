@@ -7,7 +7,7 @@ const apiKey=process.env.AGNES_API_KEY;
 if(!apiKey) throw new Error('Falta AGNES_API_KEY. Añádela en GitHub Secrets.');
 
 const source=await readFile('src/generated-scenes.ts','utf8');
-const match=source.match(/export const scenes = ([\\s\\S]*?) as const;/);
+const match=source.match(/export const scenes = ([\s\S]*?) as const;/);
 const scenes=match?JSON.parse(match[1]):null;
 if(!scenes || scenes.length!==6 || scenes.some(s=>!Array.isArray(s.shots)||s.shots.length!==7)) {
   throw new Error('Se requieren 6 escenas con 7 imágenes únicas cada una (42 en total).');
@@ -79,5 +79,5 @@ for(let index=1;index<shots.length;index++){
  // Mantener una pausa prudente para respetar los límites de la cuenta gratuita.
  await sleep(2500);
 }
-await writeFile('src/generated-shot-count.ts','export const generatedShotCount = 42;\\n');
+await writeFile('src/generated-shot-count.ts','export const generatedShotCount = 42;\n');
 console.log('Las 42 imágenes originales están listas.');
