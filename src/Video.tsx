@@ -34,7 +34,7 @@ const Shot:React.FC<{scene:SceneData;shot:ShotData;globalIndex:number;showTitle:
    </div>
   </AbsoluteFill>}
   {globalIndex>0&&<Audio src={staticFile('sfx/whoosh.wav')} volume={0.42}/>}
-  {globalIndex>0&&globalIndex%7===0&&<Audio src={staticFile('sfx/impact.wav')} volume={0.34}/>}
+  {globalIndex>0&&globalIndex%6===0&&<Audio src={staticFile('sfx/impact.wav')} volume={0.34}/>}
   {globalIndex>0&&globalIndex%5===0&&<Audio src={staticFile('sfx/spark.wav')} volume={0.28}/>}
  </AbsoluteFill>;
 };
@@ -56,7 +56,7 @@ export const Matusalen:React.FC=()=>{
   <TransitionSeries>
    {shots.flatMap((entry,index)=>{
     const sequence=<TransitionSeries.Sequence key={`shot-${entry.shot.order}`} durationInFrames={durations[index]}>
-     <Shot scene={entry.scene} shot={entry.shot} globalIndex={index} showTitle={entry.shot.order%7===1}/>
+     <Shot scene={entry.scene} shot={entry.shot} globalIndex={index} showTitle={entry.shot.order%3===1}/>
     </TransitionSeries.Sequence>;
     const transition=index<shots.length-1?<TransitionSeries.Transition key={`transition-${index}`} presentation={fade()} timing={linearTiming({durationInFrames:transitionFrames})}/>:null;
     return transition?[sequence,transition]:[sequence];
