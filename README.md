@@ -27,3 +27,7 @@ Al terminar correctamente, descarga el artefacto **video-y-guion-gemini**. El MP
 ## Recuperación
 - El guion rota entre Gemma 4 31B Free, Gemma 4 26B Free y el router gratuito de OpenRouter, con esperas ampliadas ante HTTP 429.
 Los guiones, imágenes y fragmentos de Fish Audio se guardan como checkpoints. Si Fish falla, no se usa otra voz y se conservan los fragmentos válidos para continuar después de recuperar el acceso.
+
+## Piloto en curso
+- Tema: Los gigantes antes del diluvio: qué dice realmente Génesis 6.
+- Guion: Gemma 4 31B Free → Gemma 4 26B Free → OpenRouter Free Router, con tres intentos por escena y espera progresiva ante HTTP 429.
