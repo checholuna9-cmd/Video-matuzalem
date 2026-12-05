@@ -43,8 +43,8 @@ export async function withProviderFallback(stage,providers,operation){
 export const providerPolicy={
  paidProvidersAllowed:false,
  text:'OpenRouter free router + explicit free models',
- images:'Agnes primary; reuse checkpoint; stop before audio if missing',
- speech:'Fish Audio primary; Edge TTS fallback for missing chunks',
+ images:'Agnes primary; OVHcloud SDXL anonymous fallback; reuse checkpoint',
+ speech:'Fish Audio / Esqueleto voz only; stop on failure and preserve completed chunks; never switch voices',
  sound:'Local FFmpeg synthesis; no API credits',
  render:'Local Remotion; retry with single concurrency'
 };
