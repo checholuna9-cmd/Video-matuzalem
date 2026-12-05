@@ -4,8 +4,12 @@ import {spawnSync} from 'node:child_process';
 // GitHub secrets can accidentally contain copied line breaks or spaces.
 // API keys are single tokens, so normalize whitespace before building headers.
 const apiKey = (process.env.FISH_API_KEY || '').replace(/\s+/g, '');
-const voiceId = process.env.FISH_REFERENCE_ID || '';
+// Public Fish Audio voice model selected by the user: “Esqueleto voz”.
+// Keep this exact reference on every chunk and every future episode.
+const voiceId = 'a335d470fff248e8890dce6550a2874b';
 if (!apiKey) throw new Error('Falta el secreto FISH_API_KEY en GitHub.');
+if (!voiceId) throw new Error('No se configuró la voz fija de Fish Audio.');
+console.log('Voz fija seleccionada: Esqueleto voz.');
 const fullText = (await readFile('output/narracion.txt', 'utf8')).trim();
 if (!fullText) throw new Error('La narración está vacía.');
 
@@ -46,8 +50,17 @@ console.log(`Narración dividida automáticamente en ${chunks.length} fragmentos
 await mkdir('public/audio/fish-parts', {recursive: true});
 
 for (let i = 0; i < chunks.length; i++) {
-  const body = {text: chunks[i], format: 'mp3', mp3_bitrate: 128};
-  if (voiceId) body.reference_id = voiceId;
+  const body = {
+    text: chunks[i],
+    reference_id: voiceId,
+    format: 'mp3',
+    mp3_bitrate: 128,
+    language: 'es',
+    condition_on_previous_chunks: true,
+    temperature: 0.65,
+    top_p: 0.7,
+    prosody: {speed: 1.0, volume: 0}
+  };
   let response;
   for (let attempt = 1; attempt <= 4; attempt++) {
     response = await fetch('https://api.fish.audio/v1/tts', {

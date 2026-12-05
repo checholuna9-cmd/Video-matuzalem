@@ -1,30 +1,30 @@
 # Producción reutilizable de videos
 
-Este repositorio queda como plantilla para nuevos videos verticales.
+## Parámetros permanentes
+- Formato vertical 9:16, 1080 × 1920, 30 fps.
+- Duración libre: el render se ajusta a la duración real del audio.
+- Motor: Remotion + GitHub Actions.
+- Estética: documental bíblico animado 2D minimalista, con acciones visibles dentro de cada escena; no usar solo zoom, temblor o imágenes fijas.
+- Paleta: azul profundo, dorado, marrón antiguo y tonos rojizos.
+- Narración: Fish Audio, voz fija **Esqueleto voz** (modelo público `a335d470fff248e8890dce6550a2874b`).
+- Todos los fragmentos deben enviar el mismo `reference_id`; nunca omitirlo ni caer en la voz predeterminada.
+- Los fragmentos se generan con el límite de 500 caracteres y se unen sin acelerar ni ralentizar la voz.
+- No incluir barra de progreso ni línea de carga en la parte inferior del video.
 
-## Parámetros base
-- Duración final: 60 segundos.
-- Formato: vertical 9:16, 1080 × 1920, 30 fps.
-- Render: Remotion + GitHub Actions.
-- Voz de referencia del proyecto anterior: narrador cinematográfico profundo en español latinoamericano. Para cada video nuevo, seleccionar la misma voz en ElevenLabs si sigue disponible y generar una narración nueva.
-- Audio: colocar el MP3 nuevo en `public/audio/New tts node.mp3`.
-- El componente de video debe reproducir `public/audio/narracion-ajustada.mp3`.
+## Flujo automático
+1. Gemini crea el guion completo y seis escenas alineadas con la narración.
+2. Fish Audio genera cada fragmento con la misma voz fija Esqueleto voz.
+3. FFmpeg normaliza y une los fragmentos sin alterar la velocidad.
+4. ffprobe mide la duración real del audio.
+5. Remotion renderiza el video con esa duración exacta.
+6. GitHub Actions publica el MP4 como artefacto.
 
-## Flujo para cada nuevo tema
-1. El usuario indica el tema y pide el guion.
-2. Preparar un guion documental de aproximadamente 60 segundos, dividido en escenas con texto en pantalla y sugerencias visuales.
-3. Generar la narración en ElevenLabs con la voz elegida para el proyecto. La generación de voz consume créditos; pedir confirmación antes de cualquier gasto.
-4. Sustituir el MP3 en `public/audio/New tts node.mp3`.
-5. Adaptar `src/Video.tsx` al tema nuevo: escenas, ilustraciones, textos, transiciones y sincronización con la narración. Mantener 1800 fotogramas a 30 fps salvo que el usuario pida otra duración.
-6. Confirmar que el componente usa `staticFile('audio/narracion-ajustada.mp3')`.
-7. Hacer commit en la rama main. El workflow se ejecuta automáticamente al recibir el cambio.
-8. Verificar que GitHub Actions finalice correctamente y que el artefacto `video-final-mp4` esté disponible. Descargarlo y comprobar el archivo antes de decir que está listo.
+## Reglas visuales
+- Cada escena debe representar la parte correspondiente de la narración.
+- Animar acciones concretas: caminar, construir, transportar objetos, dispersarse, mover agua, humo o elementos del entorno.
+- Los personajes deben tener ciclos de caminar y brazos/piernas articulados; los objetos deben desplazarse con intención.
+- Se permiten movimientos de cámara como apoyo, pero no como sustituto de la animación.
+- No mostrar barras de progreso, indicadores de carga ni líneas que avancen hasta el final del video.
 
-## Automatización de audio
-El workflow mide la duración real del MP3 con ffprobe y calcula automáticamente la velocidad necesaria para ajustarlo a 60 segundos. No usa un valor fijo como 0.76, porque cada narración puede durar distinto. El audio se limita a 60 segundos en el procesamiento.
-
-## Qué no debe darse por hecho
-- Pedir aprobación antes de gastar créditos de ElevenLabs.
-- No afirmar que un render terminó hasta comprobar el resultado de GitHub Actions.
-- No prometer animación compleja o imágenes fotorrealistas si el proyecto usa ilustraciones SVG y motion graphics.
-- El usuario trabaja desde el teléfono: evitar pedirle que abra una computadora, edite código o configure herramientas.
+## Verificación
+- No declarar un video terminado hasta que GitHub Actions finalice con éxito y el artefacto MP4 esté disponible.
