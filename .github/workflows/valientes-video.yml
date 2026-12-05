@@ -25,6 +25,20 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - name: Restore previous review checkpoint for this episode
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/images/
+            public/audio/fish-parts/
+            public/audio/narracion.mp3
+            public/sfx/
+            output/fish-audio-manifest.json
+            output/provider-images.json
+            episodes/3-valientes/
+          key: valientes-assets-${{ github.run_id }}
+          restore-keys: |
+            valientes-assets-
       - name: Prepare exact supplied narration, scenes and subtitles
         run: node scripts/prepare-valientes.mjs
       - name: Install FFmpeg
