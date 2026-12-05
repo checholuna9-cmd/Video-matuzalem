@@ -34,6 +34,8 @@ jobs:
         with:
           path: |
             output/progreso-generacion.json
+            output/provider-state.json
+            output/provider-images.json
             output/narracion.txt
             src/generated-scenes.ts
             public/images
@@ -44,6 +46,7 @@ jobs:
             ${{ runner.os }}-episode-${{ steps.episode.outputs.key }}-
       - name: Validar sintaxis de los scripts
         run: |
+          node --check scripts/provider-manager.mjs
           node --check scripts/generate-episode.mjs
           node --check scripts/generate-images.mjs
           node --check scripts/generate-transition-sfx.mjs
@@ -83,8 +86,17 @@ jobs:
           if [ "$FRAMES" -lt 30 ]; then echo "La narración es demasiado corta."; exit 1; fi
           printf 'export const audioDurationFrames = %s;\n' "$FRAMES" > src/audio-duration.ts
           echo "Duración real: ${DURATION}s (${FRAMES} fotogramas). La voz no se acelera ni se ralentiza."
-      - name: Renderizar animación 2D
-        run: mkdir -p out && npx remotion render src/index.ts Matusalen out/video-final.mp4 --codec h264
+      - name: Renderizar animación 2D con reintento seguro
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          if ! npx remotion render src/index.ts Matusalen out/video-final.mp4 --codec h264; then
+            echo 'Render principal falló. Se reintenta con una sola tarea concurrente para reducir memoria.'
+            rm -f out/video-final.mp4
+            npx remotion render src/index.ts Matusalen out/video-final.mp4 --codec h264 --concurrency=1
+          fi
+          test -s out/video-final.mp4
       - name: Guardar avance aunque una etapa falle
         if: always()
         uses: actions/upload-artifact@v4
