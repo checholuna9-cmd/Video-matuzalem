@@ -62,7 +62,6 @@ jobs:
         run: |
           test -n "$OPENROUTER_API_KEY" || { echo 'Falta OPENROUTER_API_KEY'; exit 1; }
           test -n "$FISH_API_KEY" || { echo 'Falta FISH_API_KEY; no se usará una voz alternativa.'; exit 1; }
-          test -n "$FISH_REFERENCE_ID" || { echo 'Falta FISH_REFERENCE_ID para conservar Esqueleto voz.'; exit 1; }
       - name: Crear guion y escenas animadas 2D con OpenRouter
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
