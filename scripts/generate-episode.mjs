@@ -61,11 +61,11 @@ if (!response?.ok) throw new Error('Gemini no pudo completar la solicitud despu�
 const payload = await response.json();
 const raw = payload.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
 if (!raw) throw new Error('Gemini no devolvió contenido.');
-const clean = raw.replace(/^\x60\x60\x60(?:json)?\\s*/i,'').replace(/\\s*\x60\x60\x60$/,'');
+const clean = raw.replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,'');
 const data = JSON.parse(clean);
 if (!Array.isArray(data.scenes) || data.scenes.length !== 6) throw new Error('Gemini debe devolver exactamente 6 escenas.');
-if (typeof data.narration !== 'string' || data.narration.trim().split(/\\s+/).length < 90) throw new Error('El guion de narración está vacío o es demasiado corto.');
-const forbidden = /\\b(vos|tenés|podés|mirá|sabés|decime|querés|vení|andá)\\b/i;
+if (typeof data.narration !== 'string' || data.narration.trim().split(/\s+/).length < 90) throw new Error('El guion de narración está vacío o es demasiado corto.');
+const forbidden = /\b(vos|tenés|podés|mirá|sabés|decime|querés|vení|andá)\b/i;
 if (forbidden.test(data.narration)) throw new Error('La narración contiene voseo o expresiones rioplatenses; se requiere español neutro.');
 
 const scenes = data.scenes.map((scene,i)=>({
@@ -77,7 +77,7 @@ const scenes = data.scenes.map((scene,i)=>({
 if (scenes.some(s=>!s.eyebrow || !s.title || !s.sub)) throw new Error('Una escena contiene campos vacíos.');
 
 await mkdir('output',{recursive:true});
-await writeFile('src/generated-scenes.ts', `export const scenes = ${JSON.stringify(scenes,null,2)} as const;\\n`);
-await writeFile('output/guion-gemini.txt', `TEMA: ${topic}\\n\\n${data.narration.trim()}\\n`);
-await writeFile('output/narracion.txt', data.narration.trim() + '\\n');
+await writeFile('src/generated-scenes.ts', `export const scenes = ${JSON.stringify(scenes,null,2)} as const;\n`);
+await writeFile('output/guion-gemini.txt', `TEMA: ${topic}\n\n${data.narration.trim()}\n`);
+await writeFile('output/narracion.txt', data.narration.trim() + '\n');
 console.log('Guion neutro y seis escenas creados por Gemini.');
