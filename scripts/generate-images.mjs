@@ -23,7 +23,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function generate(shot,index,referenceUrl=null){
  const file=`${outDir}/shot-${String(index+1).padStart(2,'0')}.png`;
  const existing=await readFile(file).catch(()=>null);
- if(existing && existing.length>20000){console.log(`Imagen ${index+1}/42 ya existe; se conserva y no se vuelve a generar.`);return {bytes:existing,referenceUrl:null};}
+ if(existing && existing.length>20000){console.log(`Imagen ${index+1}/18 ya existe; se conserva y no se vuelve a generar.`);return {bytes:existing,referenceUrl:null};}
  const prompt=`${style} ${character} Imagen ${index+1} de 18. Ilustra este momento exacto de la narración: ${shot.visual}. La imagen debe tener una acción y composición propias, visualmente distinta de las demás. Prioriza el elemento narrativo mencionado y deja un punto focal fuerte. Sin texto dentro de la imagen.`;
  for(let attempt=1;attempt<=5;attempt++){
   try{
