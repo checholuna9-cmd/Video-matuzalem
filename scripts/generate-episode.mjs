@@ -2,7 +2,7 @@ import {freeTextModel,recordProviderEvent} from './provider-manager.mjs';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 
 const apiKey = process.env.OPENROUTER_API_KEY;
-const topic = process.env.VIDEO_TOPIC || 'José de Egipto: de esclavo a gobernador, una historia de traición, fe y perdón';
+const topic = process.env.VIDEO_TOPIC || 'Los gigantes antes del diluvio: qué dice realmente Génesis 6';
 // Free-only automatic routing; no paid model is ever selected.
 if (!apiKey) throw new Error('Falta el secreto OPENROUTER_API_KEY en GitHub Actions.');
 
@@ -16,12 +16,12 @@ const fixed = [
 ];
 
 const chapters = [
-  {eyebrow:'LOS SUEÑOS Y LA TÚNICA',title:'El hijo de Jacob',sub:'Unos sueños despiertan los celos de sus hermanos',story:'Presenta a José, hijo de Jacob, la túnica especial que recibe, los celos de sus hermanos y sus sueños de gavillas que se inclinan y cuerpos celestes. Abre con el gancho: ¿cómo terminó un joven traicionado por su propia familia gobernando Egipto?'},
-  {eyebrow:'LA TRAICIÓN',title:'Vendido por sus hermanos',sub:'De una cisterna al camino de Egipto',story:'Narra cómo sus hermanos lo arrojan a una cisterna y lo venden; llega a Egipto como esclavo. Explica la ruptura familiar y el viaje sin glorificar la violencia ni inventar detalles.'},
-  {eyebrow:'EGIPTO Y LA PRISIÓN',title:'La fe en la oscuridad',sub:'Una acusación injusta no apaga su esperanza',story:'Cuenta su servicio en casa de Potifar, la falsa acusación y el encarcelamiento. Destaca que interpreta sueños en prisión y que el relato bíblico atribuye a Dios la capacidad de interpretarlos.'},
-  {eyebrow:'FRENTE AL FARAÓN',title:'Los sueños del faraón',sub:'Siete años de abundancia y siete de hambre',story:'Representa los sueños del faraón: siete vacas robustas y siete vacas flacas, siete espigas llenas y siete espigas marchitas. José explica los siete años de abundancia y los siete de hambre y aconseja almacenar grano.'},
-  {eyebrow:'EL HAMBRE Y EL PODER',title:'El administrador de Egipto',sub:'La previsión salva a una nación del hambre',story:'Muestra la cosecha abundante, el almacenamiento de grano, los años de hambre y cómo José administra las reservas y llega a ser autoridad en Egipto. Evita inventar cifras o escenas que contradigan Génesis.'},
-  {eyebrow:'EL REENCUENTRO Y EL PERDÓN',title:'Una familia restaurada',sub:'José elige el perdón en lugar de la venganza',story:'Los hermanos llegan a buscar alimento; José se da a conocer, los perdona y reúne a su familia. Cierra con la idea central: lo que otros quisieron usar para mal, Dios pudo encaminarlo para bien. Si citas Génesis 50:20, respeta el sentido del versículo.'}
+  {eyebrow:'UN MUNDO ANTES DEL DILUVIO',title:'Una época inquietante',sub:'Génesis describe días de gran corrupción',story:'Abre con una pregunta intrigante sobre los gigantes mencionados antes del diluvio. Sitúa al espectador en el mundo descrito en Génesis 6, sin inventar detalles ni presentar leyendas como hechos.'},
+  {eyebrow:'EL PASAJE CLAVE',title:'Los hijos de Dios',sub:'Un texto breve que ha generado debate',story:'Explica con cuidado Génesis 6:1-2: los hijos de Dios vieron a las hijas de los hombres y tomaron mujeres. Aclara que el pasaje no define todos los detalles.'},
+  {eyebrow:'LOS NEFILIM',title:'¿Quiénes eran los gigantes?',sub:'La Biblia los menciona, pero no resuelve todo',story:'Presenta Génesis 6:4 y el término Nefilim, asociado en algunas traducciones con gigantes. Distingue lo que el texto afirma de las interpretaciones sobre su identidad y origen.'},
+  {eyebrow:'TRES INTERPRETACIONES',title:'¿Ángeles, linajes o poderosos?',sub:'Existen distintas lecturas del pasaje',story:'Resume de forma equilibrada tres interpretaciones conocidas: seres celestiales, descendientes de Set y gobernantes o guerreros poderosos. No declares ninguna como certeza bíblica indiscutible.'},
+  {eyebrow:'UNA SEGUNDA MENCIÓN',title:'El informe de los espías',sub:'Números vuelve a mencionar a los Nefilim',story:'Menciona Números 13:33: los espías dicen haber visto Nefilim en Canaán. Explica que es parte de su informe y que su lenguaje debe leerse en contexto, sin usarlo como prueba concluyente.'},
+  {eyebrow:'LO QUE PODEMOS AFIRMAR',title:'El mensaje del relato',sub:'El énfasis bíblico está en la corrupción humana',story:'Cierra recordando que Génesis 6 centra su atención en la maldad y corrupción de la humanidad antes del diluvio. Separa el misterio de los Nefilim del mensaje explícito del pasaje.'}
 ];
 
 const baseRules = 'Eres guionista de microdocumentales bíblicos en español neutro internacional. El tema del episodio es: "' + topic + '".\n' +
@@ -36,10 +36,10 @@ async function requestScene(index) {
   const prompt = baseRules + '\n\nGenera ÚNICAMENTE un objeto JSON válido para la escena ' + (index + 1) + ' de 6.\n' +
     'Contenido bíblico de esta escena: ' + chapter.story + '\n' +
     'El episodio completo tiene seis escenas cronológicas; céntrate solamente en este tramo y no adelantes acontecimientos de escenas posteriores.\n' +
-    'La narración de esta escena debe tener entre 75 y 100 palabras, ser natural y completa, con transiciones narrativas y sin repetir literalmente la descripción visual.\n' +
+    'La narración de esta escena debe tener entre 28 y 35 palabras, ser natural y completa, con transiciones narrativas y sin repetir literalmente la descripción visual.\n' +
     'Devuelve exactamente esta estructura:\n' +
     '{"narration":"narración de voz en off de esta escena","eyebrow":"' + chapter.eyebrow + '","title":"' + chapter.title + '","sub":"' + chapter.sub + '","shots":[{"visual":"descripción visual concreta, breve y de una sola oración"},{"visual":"..."}]}\n' +
-    'Requisitos obligatorios: EXACTAMENTE 7 elementos en shots. Cada visual debe ser una sola oración clara y concreta, describir una imagen distinta y representar un momento de esta escena en orden cronológico. No cuentes palabras ni agregues explicaciones fuera del JSON. No hagas variaciones de zoom ni repitas una imagen con cambios menores. Mantén la apariencia y edad de José coherentes con el momento de la historia. No agregues campos adicionales.';
+    'Requisitos obligatorios: EXACTAMENTE 3 elementos en shots. Cada visual debe ser una sola oración clara y concreta, describir una imagen distinta y representar un momento de esta escena en orden cronológico. No cuentes palabras ni agregues explicaciones fuera del JSON. No hagas variaciones de zoom ni repitas una imagen con cambios menores. Mantén la apariencia y edad de José coherentes con el momento de la historia. No agregues campos adicionales.';
 
   let lastError = '';
   for (let generationAttempt = 1; generationAttempt <= 5; generationAttempt++) {
@@ -89,17 +89,18 @@ async function requestScene(index) {
       if (Array.isArray(raw)) raw = raw.map(part => part.text || '').join('');
       if (typeof raw !== 'string' || !raw.trim()) throw new Error('OpenRouter devolvió contenido vacío.');
       const candidate = JSON.parse(raw.trim());
-      if (!Array.isArray(candidate.shots) || candidate.shots.length !== 7) throw new Error('La escena debe contener exactamente 7 imágenes.');
+      if (!Array.isArray(candidate.shots) || candidate.shots.length !== 3) throw new Error('La escena debe contener exactamente 3 imágenes.');
       const words = candidate.shots.map(shot => String(shot.visual || '').trim().split(/\s+/).filter(Boolean).length);
       if (words.some(count => count < 8 || count > 55)) throw new Error('Cada descripción visual debe ser concreta y tener entre 8 y 55 palabras.');
       const visuals = candidate.shots.map(shot => String(shot.visual).toLowerCase().replace(/\s+/g,' ').trim());
       if (new Set(visuals).size !== 7) throw new Error('Hay imágenes repetidas dentro de la escena.');
-      if (typeof candidate.narration !== 'string' || candidate.narration.trim().split(/\s+/).length < 65) throw new Error('La narración de la escena es demasiado breve; se requieren al menos 65 palabras.');
+      if (typeof candidate.narration !== 'string' || candidate.narration.trim().split(/\s+/).length < 25 || candidate.narration.trim().split(/\s+/).length > 42) throw new Error('La narración de la escena debe tener entre 25 y 42 palabras.');
       if (/\b(vos|tenés|podés|mirá|sabés|decime|querés|vení|andá)\b/i.test(candidate.narration)) throw new Error('La narración contiene voseo; se requiere español neutro.');
       if (String(candidate.eyebrow || '').trim() !== chapter.eyebrow || String(candidate.title || '').trim() !== chapter.title || String(candidate.sub || '').trim() !== chapter.sub) {
         throw new Error('Los rótulos de la escena no coinciden con la estructura establecida.');
       }
-      console.log('Escena ' + (index + 1) + '/6 validada con modelo gratuito ' + models[(apiAttempt - 1) % models.length] + ': 7 imágenes y narración de ' + candidate.narration.trim().split(/\s+/).length + ' palabras.');
+      await recordProviderEvent('script',{provider:freeTextModel(apiAttempt),status:'healthy',scene:index+1});
+      console.log('Escena ' + (index + 1) + '/6 validada con modelo gratuito ' + freeTextModel(apiAttempt) + ': 3 imágenes y narración de ' + candidate.narration.trim().split(/\s+/).length + ' palabras.');
       return candidate;
     } catch (error) {
       lastError = error.message;
@@ -117,7 +118,7 @@ let completedScenes = [];
 try {
   const saved = JSON.parse(await readFile(progressPath, 'utf8'));
   if (saved.topic === topic && Array.isArray(saved.scenes)) {
-    completedScenes = saved.scenes.slice(0, chapters.length).filter(scene => Array.isArray(scene.shots) && scene.shots.length === 7 && typeof scene.narration === 'string');
+    completedScenes = saved.scenes.slice(0, chapters.length).filter(scene => Array.isArray(scene.shots) && scene.shots.length === 3 && typeof scene.narration === 'string');
     console.log('Checkpoint recuperado: ' + completedScenes.length + ' de 6 escenas completas.');
   } else {
     console.log('El checkpoint pertenece a otro tema; se inicia un episodio nuevo.');
@@ -135,10 +136,10 @@ for (let i = completedScenes.length; i < chapters.length; i++) {
 
 const allVisuals = completedScenes.flatMap(scene => scene.shots.map(shot => String(shot.visual).trim()));
 const normalizedVisuals = allVisuals.map(visual => visual.toLowerCase().replace(/\s+/g,' ').trim());
-if (allVisuals.length !== 42) throw new Error('La generación terminó sin producir exactamente 42 imágenes.');
+if (allVisuals.length !== 18) throw new Error('La generación terminó sin producir exactamente 18 imágenes.');
 if (new Set(normalizedVisuals).size !== 42) throw new Error('Se detectaron imágenes repetidas entre escenas; se detiene el flujo antes de generar imágenes.');
 const narration = completedScenes.map(scene => scene.narration.trim()).join('\n\n');
-if (narration.split(/\s+/).length < 390) throw new Error('La narración completa quedó demasiado breve (mínimo 390 palabras).');
+if (narration.split(/\s+/).length < 165 || narration.split(/\s+/).length > 230) throw new Error('La narración debe quedar entre 165 y 230 palabras para aproximarse a 90 segundos.');
 if (/\b(vos|tenés|podés|mirá|sabés|decime|querés|vení|andá)\b/i.test(narration)) throw new Error('La narración completa contiene voseo.');
 
 const scenes = completedScenes.map((scene,i)=>({
@@ -147,10 +148,10 @@ const scenes = completedScenes.map((scene,i)=>({
   eyebrow:scene.eyebrow,
   title:scene.title,
   sub:scene.sub,
-  shots:scene.shots.map((shot,j)=>({order:i*7+j+1,visual:String(shot.visual).trim().slice(0,900)}))
+  shots:scene.shots.map((shot,j)=>({order:i*3+j+1,visual:String(shot.visual).trim().slice(0,900)}))
 }));
 
 await writeFile('src/generated-scenes.ts','export const scenes = ' + JSON.stringify(scenes,null,2) + ' as const;\n');
 await writeFile('output/guion-gemini.txt','TEMA: ' + topic + '\n\n' + narration + '\n');
 await writeFile('output/narracion.txt',narration + '\n');
-console.log('Episodio completo validado: 6 escenas, 42 imágenes únicas y narración neutra de ' + narration.split(/\s+/).length + ' palabras.');
+console.log('Episodio completo validado: 6 escenas, 18 imágenes únicas y narración neutra de ' + narration.split(/\s+/).length + ' palabras.');
