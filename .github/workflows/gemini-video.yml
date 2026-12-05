@@ -25,7 +25,7 @@ jobs:
       - name: Generar narración con ElevenLabs
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVENLABS_VOICE_ID: ifgQptCyquMG1K4fdoT3
+          ELEVENLABS_VOICE_ID: W1hAcdh0RNsPYUA7fkJh
         run: |
           node --input-type=module <<'NODE'
           import {readFile, mkdir, writeFile} from 'node:fs/promises';
@@ -41,7 +41,7 @@ jobs:
           if (!response.ok) throw new Error(`ElevenLabs respondió HTTP ${response.status}: ${await response.text()}`);
           await mkdir('public/audio', {recursive: true});
           await writeFile('public/audio/New tts node.mp3', Buffer.from(await response.arrayBuffer()));
-          console.log('Narración generada con la voz Japa.');
+          console.log('Narración generada con la voz El Faraón.');
           NODE
       - name: Instalar FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
