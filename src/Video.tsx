@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {scenes as generatedScenes} from './generated-scenes';
+import {BabelIllustration} from './BabelIllustration';
 
 type SceneData = {
   start: number; duration: number; order: number;
@@ -106,7 +107,7 @@ const Scene: React.FC<{v:SceneData}> = ({v}) => {
   const lift=interpolate(frame,[0,26],[65,0],{extrapolateRight:"clamp"});
   const titleSize=v.title.length>22?58:v.title.length>15?70:94;
   return <AbsoluteFill style={{background:"#142a3a",color:"#fff0d2",overflow:"hidden"}}>
-    <SceneIllustration kind={v.order-1} frame={frame}/>
+    <BabelIllustration kind={v.order-1} frame={frame}/>
     <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(9,20,29,.18) 0%,rgba(9,20,29,0) 42%,rgba(9,20,29,.82) 100%)"}}/>
     <AbsoluteFill style={{alignItems:"center",justifyContent:"space-between",padding:"130px 64px 105px",textAlign:"center"}}>
       <div style={{fontSize:22,fontWeight:800,letterSpacing:5,color:v.accent,opacity:enter}}>{v.eyebrow}</div>
