@@ -41,17 +41,20 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-      - name: Validar MP4 real
+      - name: Ajustar duración final a 85 segundos y validar MP4
         run: |
           set -euo pipefail
           file=episodes/pitonisa-endor/output/pitonisa-endor-makevideo.mp4
           test -s "$file"
+          trimmed=episodes/pitonisa-endor/output/pitonisa-endor-makevideo.trimmed.mp4
+          ffmpeg -y -i "$file" -t 85 -c:v libx264 -preset veryfast -crf 20 -c:a aac -b:a 192k -movflags +faststart "$trimmed"
+          mv "$trimmed" "$file"
           ffprobe -v error -show_entries format=duration -show_entries stream=width,height,codec_name -of json "$file" | tee episodes/pitonisa-endor/output/validacion.json
           duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$file")
           width=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=s=x:p=0 "$file")
           height=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=s=x:p=0 "$file")
           codec=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of default=noprint_wrappers=1:nokey=1 "$file")
-          awk -v d="$duration" 'BEGIN { if (d < 80 || d > 90) exit 1 }'
+          awk -v d="$duration" 'BEGIN { if (d < 84.8 || d > 85.2) exit 1 }'
           test "$width" = "1080"
           test "$height" = "1920"
           test "$codec" = "h264"
