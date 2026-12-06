@@ -142,3 +142,7 @@ El usuario autorizó rehacer el episodio completo reutilizando los recursos y pr
 - El flujo verifica que exista `FISH_API_KEY` sin revelar su contenido. La autenticación todavía puede fallar con el 401 histórico; si falla, no se sustituye la voz Esqueleto.
 - **No se inició el workflow, no se generaron imágenes/audio/vídeos y no se consumieron créditos.** No se puede verificar desde GitHub el saldo gratuito de Agnes/Fish ni garantizar que una solicitud a esos servicios no se facture. Por eso el control de créditos permanece cerrado hasta confirmar que la cuenta dispone de créditos gratuitos.
 
+- Se corrigió el generador compartido para mantener la compatibilidad: el estilo de Endor y la descripción de Saúl/Samuel/pitonisa se pasan solo mediante variables del workflow Endor; los otros episodios conservan sus estilos y personajes predeterminados.
+- El respaldo OVHcloud ahora recibe las mismas variables de estilo y continuidad, sin texto literal de interpolación.
+- El workflow sigue manual y bloqueado por defecto; no se ha ejecutado ni se han enviado solicitudes a Agnes, OVHcloud o Fish.
+
