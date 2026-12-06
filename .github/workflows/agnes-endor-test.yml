@@ -3,18 +3,21 @@ name: Agnes - prueba image-to-video Endor
   workflow_dispatch:
     inputs:
       confirmar_prueba:
-        description: 'Ejecutar una sola prueba de 5 segundos con Agnes Video 2.5 Flash; confirmar previamente que el uso esté cubierto por créditos gratuitos'
+        description: 'Ejecutar una sola prueba de 5 segundos con Agnes Video 2.5 Flash; solo modelo gratuito'
         required: true
         type: boolean
         default: false
+  push:
+    paths:
+      - 'episodes/pitonisa-endor/referencias/RECUPERAR_ESCENA_1.txt'
 permissions:
   contents: read
   actions: write
 jobs:
   probar-una-escena:
-    if: github.event_name == 'workflow_dispatch' && inputs.confirmar_prueba == true
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirmar_prueba == true)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,14 +27,30 @@ jobs:
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
         run: test -n "$AGNES_API_KEY" || { echo "Falta el secreto AGNES_API_KEY"; exit 1; }
-      - name: Generar una imagen y un único clip con Agnes Video 2.5 Flash
+      - name: Recuperar la escena 1 desde el artefacto histórico de Agnes
+        uses: actions/download-artifact@v4
+        with:
+          name: agnes-prueba-pitonisa-endor
+          path: output/recovered-saul
+          run-id: 47603883425
+          github-token: ${{ github.token }}
+      - name: Preparar referencia vertical 9:16
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          test -s output/recovered-saul/escena_1.png
+          mkdir -p episodes/pitonisa-endor/referencias
+          ffmpeg -y -i output/recovered-saul/escena_1.png -vf "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280" -frames:v 1 episodes/pitonisa-endor/referencias/saul-montana.png
+          test -s episodes/pitonisa-endor/referencias/saul-montana.png
+      - name: Generar un único clip con Agnes Video 2.5 Flash
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+          SAUL_REFERENCE_IMAGE: episodes/pitonisa-endor/referencias/saul-montana.png
         run: node scripts/test-agnes-endor.mjs
       - name: Validar duración y formato del clip
         run: |
           set -euo pipefail
-          ffmpeg -version >/dev/null
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/agnes-test/clip_1.mp4 | tee output/agnes-test/duracion.txt
           DURATION=$(cat output/agnes-test/duracion.txt)
           awk -v d="$DURATION" 'BEGIN { if (d < 4.5 || d > 5.8) exit 1 }' || { echo "El clip no alcanza la duración esperada de 5 s."; exit 1; }
