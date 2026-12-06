@@ -15,7 +15,7 @@ try {
  imageBytes=await readFile(imagePath);
  console.log('1/3 Reutilizando imagen de referencia ya generada; no se vuelve a consumir generación de imagen.');
 } catch {
- const imagePrompt=scene.prompt_imagen+' Render as a dramatic hand-painted adult anime / traditional manga illustration, never photorealistic and never 3D. Aged cinematic painting finish, visible expressive brushstrokes, dark ink contours, bold cel-like shadows, subtle paper texture. Burnt orange, amber, antique gold and earthy brown highlights, balanced by deep navy and black shadows; warm atmospheric backlight, drifting dust and mist. Preserve a believable adult anatomy and the king’s rugged identity. Vertical 9:16. No text, no watermark.';
+ const imagePrompt=scene.prompt_imagen.replace(/photorealistic|8k/gi,'')+' Render as a dramatic hand-painted adult anime / traditional manga illustration, never photorealistic and never 3D. Aged cinematic painting finish, visible expressive brushstrokes, dark ink contours, bold cel-like shadows, subtle paper texture. Burnt orange, amber, antique gold and earthy brown highlights, balanced by deep navy and black shadows; warm atmospheric backlight, drifting dust and mist. Preserve a believable adult anatomy and the king’s rugged identity. Vertical 9:16. No text, no watermark.';
  console.log('1/3 Generando imagen de referencia para la escena 1 con Agnes Image 2.1 Flash.');
  const imageRes=await fetch(base+'/v1/images/generations',{method:'POST',headers,body:JSON.stringify({model:'agnes-image-2.1-flash',prompt:imagePrompt,size:'1024x1536'}),signal:AbortSignal.timeout(180000)});
  if(!imageRes.ok) throw new Error('Agnes imagen HTTP '+imageRes.status+': '+(await imageRes.text()).slice(0,1000));
