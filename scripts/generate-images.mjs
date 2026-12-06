@@ -17,7 +17,7 @@ await mkdir(outDir,{recursive:true});
 const endpoint='https://apihub.agnes-ai.com/v1/images/generations';
 const model='agnes-image-2.1-flash';
 const style='Ilustración 2D minimalista y cinematográfica para documental bíblico, composición vertical 2:3, un único sujeto o símbolo protagonista, siluetas limpias, pocos elementos cuidadosamente elegidos, amplio espacio negativo, formas legibles en pantalla móvil, tinta oscura expresiva, sombreado tipo cel animation, textura sutil de papel, paleta limitada azul noche, oro envejecido y tonos tierra, luz dramática controlada. Cada imagen debe tener composición y acción distintas. Una sola escena completa, sin collage ni paneles, sin texto ni letras, sin logotipos ni marcas de agua, no fotografía ni 3D.';
-const character='Contexto bíblico anterior al diluvio: antiguo Cercano Oriente, vestimenta sencilla y arquitectura sobria de época. No incluir a José ni elementos egipcios faraónicos. Representar los Nefilim con prudencia y sin inventar rasgos físicos que el texto bíblico no describe.';
+const character='Contexto bíblico de la época del rey David, antiguo Israel y Filistea. Vestimenta, armas, arquitectura y objetos coherentes con la Edad del Hierro levantina. Mantener continuidad: David joven de cabello castaño rojizo; tres guerreros israelitas con vestimenta sencilla de cuero, lino y bronce envejecido.';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 let lastOvhRequestAt=0;
@@ -56,7 +56,7 @@ async function generateOvh(prompt,file,index){
     const detail=await response.text();
     if((response.status===408||response.status===425||response.status===429||response.status>=500)&&attempt<5){
      const delay=response.status===429?65000:Math.min(30000*attempt,120000);
-     console.warn(`OVHcloud HTTP ${response.status}; espera ${delay/1000}s antes de reintentar imagen ${index+1}/18.`);
+     console.warn(`OVHcloud HTTP ${response.status}; espera ${delay/1000}s antes de reintentar imagen ${index+1}/21.`);
      await wait(delay);continue;
     }
     throw new Error(`OVHcloud AI Endpoints HTTP ${response.status}: ${detail.slice(0,900)}`);
@@ -69,7 +69,7 @@ async function generateOvh(prompt,file,index){
    await writeFile(file,bytes);
    ovhGenerated++;
    await recordProviderEvent('images',{provider:'OVHcloud AI Endpoints / SDXL anónimo',status:'fallback',image:index+1});
-   console.log(`Imagen ${index+1}/18 creada con OVHcloud SDXL como respaldo (${bytes.length} bytes).`);
+   console.log(`Imagen ${index+1}/21 creada con OVHcloud SDXL como respaldo (${bytes.length} bytes).`);
    return {bytes,referenceUrl:null};
   }catch(error){
    if(attempt===5) throw error;
@@ -83,29 +83,8 @@ async function generateOvh(prompt,file,index){
 async function generate(shot,index){
  const file=`${outDir}/shot-${String(index+1).padStart(2,'0')}.png`;
  const existing=await readFile(file).catch(()=>null);
- if(existing && existing.length>20000 && !forceRegenerate){console.log(`Imagen ${index+1}/18 ya existe; se conserva y no se vuelve a generar.`);return {bytes:existing,referenceUrl:null};}
- const compositions=[
-  'Plano general panorámico de establecimiento; horizonte alto y figuras pequeñas.',
-  'Primerísimo primer plano de manos trabajando un objeto; fondo sin paisaje dominante.',
-  'Plano arquitectónico de una ciudad o construcción antigua; vista oblicua.',
-  'Composición simétrica de dos grupos humanos separados por un espacio central.',
-  'Naturaleza muerta cenital de un rollo, pergamino o herramienta sobre una mesa.',
-  'Plano medio de dos figuras humanas en una acción concreta junto a un umbral.',
-  'Contrapicado de una figura humana de escala normal frente al entorno.',
-  'Plano de acción de viajeros en movimiento; diagonales dinámicas.',
-  'Detalle simbólico de una piedra o sombra; encuadre macro.',
-  'Vista cenital de tres caminos que se bifurcan en el terreno.',
-  'Detalle de árbol genealógico dibujado a mano sobre pergamino, sin letras.',
-  'Plano medio de un gobernante ante su comunidad; arquitectura visible.',
-  'Plano general de exploradores observando un valle fértil desde una elevación.',
-  'Primer plano de un racimo de uvas sostenido por manos; fruto protagonista.',
-  'Plano subjetivo desde detrás de exploradores hacia una pared rocosa.',
-  'Escena de lluvia sobre un asentamiento antiguo; agua visible en primer plano.',
-  'Primer plano de un rollo bíblico cerrándose sobre una mesa.',
-  'Paisaje posterior a la tormenta con luz atravesando nubes.'
- ];
- const composition=compositions[index] || 'Composición narrativa propia y diferente.';
- const prompt=`${style} ${character} PLANO ${index+1} DE 18. CONTENIDO OBLIGATORIO: ${shot.visual}. COMPOSICIÓN EXCLUSIVA: ${composition} Representa literalmente el objeto, acción o lugar mencionado. No conviertas todo en un paisaje desértico. No uses la misma escena base, horizonte, grupo de figuras ni distribución visual de otros planos. Si se pide un objeto, debe dominar el encuadre; si se pide acción humana, debe ser visible; si se pide arquitectura, debe ocupar el encuadre. Cada solicitud produce una ilustración nueva e independiente. Sin texto dentro de la imagen.`;
+ if(existing && existing.length>20000 && !forceRegenerate){console.log(`Imagen ${index+1}/21 ya existe; se conserva y no se vuelve a generar.`);return {bytes:existing,referenceUrl:null};}
+ const prompt=`${style} ${character} CONTENIDO VISUAL OBLIGATORIO Y ESPECÍFICO DE ESTE PLANO: ${shot.visual}. Sigue exactamente la acción, el objeto y el encuadre descritos. No sustituyas la escena por un símbolo genérico. No añadas pergaminos, rollos, libros, uvas, frutas, piedras aisladas ni objetos que no estén pedidos. Si se describe un personaje, debe verse el personaje correcto; si se describe un pozo, debe verse el pozo; si se describe agua, debe verse el agua. Ilustración vertical 2:3, composición legible en pantalla móvil, coherencia narrativa y visual. Una sola ilustración, sin collage, sin paneles, sin texto ni letras, sin logotipos ni marcas de agua, no fotografía ni 3D.`;
  let lastAgnesError='No se configuró AGNES_API_KEY.';
  if(apiKey){
   for(let attempt=1;attempt<=3;attempt++){
@@ -128,7 +107,7 @@ async function generate(shot,index){
     const saved=await saveAgnesResult(await response.json(),file,index);
     agnesGenerated++;
     await recordProviderEvent('images',{provider:'Agnes AI',status:'healthy',image:index+1});
-    console.log(`Imagen ${index+1}/18 creada con Agnes AI (${saved.bytes.length} bytes).`);
+    console.log(`Imagen ${index+1}/21 creada con Agnes AI (${saved.bytes.length} bytes).`);
     return saved;
    }catch(error){
     lastAgnesError=error.message;
@@ -136,7 +115,7 @@ async function generate(shot,index){
    }
   }
  }
- console.warn(`Agnes no pudo generar la imagen ${index+1}/18: ${lastAgnesError}. Cambio automático a OVHcloud SDXL.`);
+ console.warn(`Agnes no pudo generar la imagen ${index+1}/21: ${lastAgnesError}. Cambio automático a OVHcloud SDXL.`);
  return await generateOvh(prompt,file,index);
 }
 const forceRegenerate=process.env.REGENERATE_IMAGES==='true';
@@ -162,6 +141,6 @@ for(let index=0;index<shots.length;index++){
  await sleep(3500);
 }
 await writeFile('output/provider-images.json',JSON.stringify({provider:ovhGenerated?'Agnes AI + OVHcloud SDXL':'Agnes AI',model,agnesGenerated,ovhGenerated,reused:shots.length-missingCount,generated:generatedCount,missing:0,forced:forceRegenerate},null,2));
-await recordProviderEvent('images',{provider:ovhGenerated?'Agnes AI + OVHcloud SDXL':'Agnes AI',status:'complete',reused:18-missingCount,generated:generatedCount,agnesGenerated,ovhGenerated});
+await recordProviderEvent('images',{provider:ovhGenerated?'Agnes AI + OVHcloud SDXL':'Agnes AI',status:'complete',reused:21-missingCount,generated:generatedCount,agnesGenerated,ovhGenerated});
 await writeFile('src/generated-shot-count.ts','export const generatedShotCount = '+shots.length+';\n');
 console.log('Las '+shots.length+' imágenes originales están listas.');
