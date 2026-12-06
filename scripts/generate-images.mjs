@@ -49,7 +49,7 @@ async function generateOvh(prompt,file,index){
    const response=await fetch(endpoint,{
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({model:modelId,prompt:'${style} ${character} '+prompt,size:'1024x1024'}),
+    body:JSON.stringify({model:modelId,prompt:`${style} ${character} ${prompt}`,size:'1024x1024'}),
     signal:AbortSignal.timeout(180000)
    });
    if(!response.ok){
