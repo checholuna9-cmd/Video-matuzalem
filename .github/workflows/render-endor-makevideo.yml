@@ -16,7 +16,7 @@ permissions:
   actions: write
 jobs:
   render:
-    if: inputs.confirmar == true
+    if: github.event_name == 'push' || inputs.confirmar == true
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
