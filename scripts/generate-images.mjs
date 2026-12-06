@@ -49,7 +49,7 @@ async function generateOvh(prompt,file,index){
    const response=await fetch(endpoint,{
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({model:modelId,prompt:'Minimalist cinematic 2D biblical documentary illustration, vertical composition with one clear focal subject, clean silhouettes, limited elements, generous negative space, dark ink outlines, traditional cel shading, subtle paper texture, restrained deep navy, aged gold and earth-tone palette. '+prompt,size:'1024x1024'}),
+    body:JSON.stringify({model:modelId,prompt:'Cinematic hand-painted adult-anime biblical illustration in the exact visual direction of The Three Mighty Warriors of David, traditional manga influence, expressive visible brushstrokes, dark ink contours, aged canvas and paper texture, traditional cel shading with painterly highlights, burnt orange, amber, copper, antique gold and warm earth tones contrasted with deep navy and black shadows, nostalgic epic atmosphere. '+prompt,size:'1024x1024'}),
     signal:AbortSignal.timeout(180000)
    });
    if(!response.ok){
