@@ -99,3 +99,37 @@ Objetivo de movimiento:
 - `.github/workflows/agnes-endor-test.yml` quedó exclusivamente manual (`workflow_dispatch`); los commits ya no disparan esta prueba ni consumen créditos automáticamente. La duración esperada se valida entre 4,5 y 5,8 segundos.
 - **No se lanzó la prueba todavía.** Antes de ejecutarla, confirmar en la cuenta de Agnes que el modelo y cualquier generación de imagen necesaria estén cubiertos por créditos gratuitos disponibles y que no haya facturación. Si no se puede comprobar, no ejecutar.
 - No se encontró la imagen original de Saúl ni el ZIP de siete imágenes en el árbol del repositorio ni en los archivos recuperados. El script ahora exige `episodes/pitonisa-endor/referencias/saul-montana.png` y se detiene si falta; no genera imágenes nuevas ni consume créditos de imagen. Hay que subir la imagen original a esa ruta antes de lanzar el workflow.
+
+## 11. Reproducción integral solicitada — 6 de diciembre de 2026
+
+El usuario autorizó rehacer el episodio completo reutilizando los recursos y proveedores ya configurados en el repositorio, con estas condiciones obligatorias:
+
+- Rehacer las siete escenas y todas sus imágenes; regenerar también la locución con Fish Audio, efectos, subtítulos y montaje final.
+- La dirección artística debe igualar la de «Los 3 Valientes del Rey David»: pintura antigua cinematográfica, anime adulto / manga tradicional, pinceladas visibles, contornos de tinta oscuros, naranja quemado, ámbar, cobre y oro de atardecer, sombras azul noche, textura pictórica envejecida y continuidad de personajes.
+- Formato final vertical 9:16, 1080x1920, 30 fps, aproximadamente 85 segundos.
+- El usuario desea videoclips image-to-video reales si existe un proveedor accesible y gratuito; no sustituirlos por simples zooms de imágenes fijas.
+- Prohibido gastar dinero o activar facturación. Solo usar créditos gratuitos ya disponibles o proveedores anónimos sin coste, tras verificar que no se genere ningún cargo.
+
+### Estado de proveedores comprobado en el repositorio
+
+- **Guion:** OpenRouter; el gestor `scripts/provider-manager.mjs` alterna modelos gratuitos de Gemma y el router gratuito. El episodio Endor ya tiene guion/locución en `locucion.txt`.
+- **Imágenes:** `scripts/generate-images.mjs` usa Agnes AI como proveedor principal y OVHcloud SDXL anónimo como respaldo automático. El script actual está preparado para 21 planos del episodio «3-valientes» y lee `src/generated-scenes.ts` o `SCENES_FILE`; no está conectado todavía al manifiesto Endor de siete escenas.
+- **Voz:** `scripts/generate-fish-audio.mjs` usa Fish Audio, modelo `s2.1-pro-free`, referencia fija Esqueleto, y secreto `FISH_API_KEY`; el workflow también referencia `FISH_REFERENCE_ID`. El historial de ejecución anterior registró HTTP 401 Invalid Token. El secreto existe como referencia en el workflow, pero GitHub no permite comprobar desde esta integración su valor ni si el token actual es válido. No imprimir secretos ni reemplazar la voz por otra.
+- **Vídeo image-to-video:** el único proveedor implementado en el repositorio es Agnes Video 2.5 Flash. La última prueba devolvió HTTP 503 `video_queue_full`. No hay segundo proveedor de vídeo configurado en el código actual. No afirmar que hay fallback de vídeo hasta integrar y verificar otro proveedor gratuito.
+- **Montaje:** FFmpeg y Remotion están contemplados. El ensamblador Endor exige siete clips MP4 reales (`clip_1.mp4` a `clip_7.mp4`), la locución y subtítulos; no simula movimiento con imágenes fijas.
+
+### Cambios ya realizados
+
+- `prompts_imagenes.json` se actualizó en el commit `6905f489cbff343ab5c212cc19b6eebac052cb2b`: los siete prompts de imagen y vídeo ahora usan la dirección pictórica de «Los 3 Valientes del Rey David» y se eliminaron los términos contradictorios de fotorealismo/live-action.
+
+### Pendiente antes de producción
+
+1. Adaptar el generador de imágenes para crear los siete planos/escenas de Endor usando el manifiesto propio y la misma ruta Agnes → OVHcloud.
+2. Preparar un workflow exclusivo de Endor que genere las imágenes, Fish Audio, efectos, subtítulos y checkpoint de revisión sin iniciar render final hasta aprobación.
+3. Validar el token Fish Audio (HTTP 401 previo) sin exponerlo; si falla, detener solo la etapa de voz y preservar los avances.
+4. Confirmar créditos gratuitos reales antes de cualquier solicitud a Agnes. Si no puede comprobarse el coste gratuito, no enviar solicitudes.
+5. Para vídeo, probar Agnes únicamente si hay créditos promocionales/free verificados. Si la cola falla, buscar un proveedor alternativo solo si está disponible con créditos gratuitos confirmados; nunca elegir un proveedor con facturación.
+6. No declarar producción completa hasta que existan y se validen los siete clips, audio, subtítulos y MP4 final.
+
+**Aún no se han generado imágenes, locución nueva ni videoclips en esta reproducción integral. No se han consumido créditos.**
+
