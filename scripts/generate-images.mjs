@@ -17,7 +17,7 @@ await mkdir(outDir,{recursive:true});
 const endpoint='https://apihub.agnes-ai.com/v1/images/generations';
 const model='agnes-image-2.1-flash';
 const style='Ilustración 2D minimalista y cinematográfica para documental bíblico, composición vertical 2:3, un único sujeto o símbolo protagonista, siluetas limpias, pocos elementos cuidadosamente elegidos, amplio espacio negativo, formas legibles en pantalla móvil, tinta oscura expresiva, sombreado tipo cel animation, textura sutil de papel, paleta limitada azul noche, oro envejecido y tonos tierra, luz dramática controlada. Cada imagen debe tener composición y acción distintas. Una sola escena completa, sin collage ni paneles, sin texto ni letras, sin logotipos ni marcas de agua, no fotografía ni 3D.';
-const character='Contexto bíblico de la época del rey David, antiguo Israel y Filistea. Vestimenta, armas, arquitectura y objetos coherentes con la Edad del Hierro levantina. Mantener continuidad: David joven de cabello castaño rojizo; tres guerreros israelitas con vestimenta sencilla de cuero, lino y bronce envejecido.';
+const character='Contexto bíblico de la época del rey David, antiguo Israel y Filistea. Vestimenta, armas, arquitectura y objetos coherentes con la Edad del Hierro levantina. Mantener continuidad: David es joven y de cabello castaño rojizo; los tres valientes son hombres adultos de 30 a 45 años, físicamente curtidos, nunca niños ni adolescentes, con vestimenta sencilla de cuero, lino y bronce envejecido. Sama es un guerrero adulto maduro, robusto, de barba oscura completa y rostro curtido.';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 let lastOvhRequestAt=0;
@@ -125,7 +125,7 @@ const validExisting = await Promise.all(shots.map(async (_,i)=>{
 }));
 const missingCount=validExisting.filter(x=>!x).length;
 if(missingCount===0){
- console.log('Las 18 imágenes válidas ya existen; se reutilizan sin consumir créditos.');
+ console.log('Las 21 imágenes válidas ya existen; se reutilizan sin consumir créditos.');
  await writeFile('output/provider-images.json',JSON.stringify({provider:'cache',reused:shots.length,generated:0,missing:0},null,2));
  await recordProviderEvent('images',{provider:'cache',status:'complete',reused:shots.length,generated:0});
  process.exit(0);
