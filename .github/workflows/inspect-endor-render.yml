@@ -2,11 +2,9 @@ name: Inspeccionar render Pitonisa de Endor
 
 on:
   workflow_dispatch:
-    inputs:
-      run_id:
-        description: "ID del render a inspeccionar"
-        required: true
-        default: "47611305288"
+  push:
+    paths:
+      - ".github/workflows/inspect-endor-render.yml"
 
 permissions:
   actions: read
@@ -20,7 +18,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: pitonisa-endor-makevideo
-          run-id: ${{ inputs.run_id }}
+          run-id: 47611305288
           github-token: ${{ github.token }}
           path: render
 
