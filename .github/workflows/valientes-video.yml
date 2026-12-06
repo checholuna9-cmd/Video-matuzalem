@@ -78,7 +78,7 @@ jobs:
           cp public/audio/narracion.mp3 public/audio/valientes.mp3
       - name: Validate Remotion and TypeScript
         run: npx tsc --noEmit
-      # Render autorizado expresamente para esta entrega.
+      # Render autorizado expresamente para esta entrega. Aprobación confirmada.
       - name: Render only after explicit approval
         if: inputs.render_aprobado == true || github.event.head_commit.message == 'RENDER_APROBADO_3_VALIENTES'
         run: |
