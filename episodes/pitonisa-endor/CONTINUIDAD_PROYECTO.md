@@ -133,3 +133,12 @@ El usuario autorizó rehacer el episodio completo reutilizando los recursos y pr
 
 **Aún no se han generado imágenes, locución nueva ni videoclips en esta reproducción integral. No se han consumido créditos.**
 
+## 12. Preparación técnica de reconstrucción — 6 de diciembre de 2026
+
+- Se añadió `scripts/prepare-endor.mjs`: convierte las siete escenas del manifiesto Endor en 21 planos (tres encuadres por escena), conserva la locución original de cada escena y vuelve a generar el SRT con tiempos distribuidos dentro de los 85 segundos.
+- Se adaptó `scripts/generate-images.mjs` para que tanto Agnes como el respaldo OVHcloud utilicen la pintura cinematográfica de «Los 3 Valientes del Rey David», con continuidad de Saúl, la pitonisa y Samuel. El generador recibe `SCENES_FILE=src/generated-scenes-endor.ts`.
+- Se creó `.github/workflows/endor-full-rebuild.yml`, exclusivamente manual. Tiene un bloqueo explícito `confirmar_creditos_gratis` que por defecto es false. No corre con cada push y no se ha despachado.
+- El workflow prepara siete escenas, 21 imágenes, efectos locales y locución Fish Audio, y guarda un checkpoint de revisión. No ejecuta render final ni crea videoclips image-to-video; esos pasos requieren que primero estén validados los recursos y que haya un proveedor de vídeo gratuito comprobado.
+- El flujo verifica que exista `FISH_API_KEY` sin revelar su contenido. La autenticación todavía puede fallar con el 401 histórico; si falla, no se sustituye la voz Esqueleto.
+- **No se inició el workflow, no se generaron imágenes/audio/vídeos y no se consumieron créditos.** No se puede verificar desde GitHub el saldo gratuito de Agnes/Fish ni garantizar que una solicitud a esos servicios no se facture. Por eso el control de créditos permanece cerrado hasta confirmar que la cuenta dispone de créditos gratuitos.
+
