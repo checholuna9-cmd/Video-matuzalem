@@ -19,7 +19,7 @@ const imageUrl='data:image/jpeg;base64,'+image.toString('base64');
 // CogVideoX-Flash is explicitly listed as free in Zhipu's official pricing.
 // Never switch to CogVideoX-3, CogVideoX-2, Vidu, or any paid model.
 const model='cogvideox-flash';
-const prompt='Animate this exact reference image as a continuous 5-second vertical cinematic shot. The same adult King Saul takes two slow natural steps along the rocky ridge; show believable leg, arm and torso movement, weight transfer and subtle breathing. His heavy cloak, hair and beard move in the wind; clouds and low mist drift behind him. Preserve his exact face, beard, clothing, composition and aged hand-painted anime/manga style with visible brushstrokes, dark ink contours, burnt amber highlights and deep navy shadows. No cuts, no extra people, no morphing, no face or anatomy changes.';
+const prompt='Animate this exact image as a 5-second vertical shot. Adult King Saul takes two slow natural steps along the rocky ridge, with clear leg, arm and torso movement and subtle breathing. His cloak, hair and beard flutter in the wind; clouds and mist drift behind him. Preserve his exact face, clothing, composition and aged hand-painted anime style, visible brushstrokes, dark ink, amber highlights and deep navy shadows. No cuts, extra people, morphing or anatomy changes.';
 if(prompt.length>512) throw new Error('El prompt excede el límite oficial de 512 caracteres.');
 const base='https://open.bigmodel.cn/api/paas/v4';
 const headers={Authorization:'Bearer '+apiKey,'Content-Type':'application/json'};
