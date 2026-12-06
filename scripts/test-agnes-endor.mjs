@@ -15,7 +15,7 @@ try {
  imageBytes=await readFile(imagePath);
  console.log('1/3 Reutilizando imagen de referencia ya generada; no se vuelve a consumir generación de imagen.');
 } catch {
- const imagePrompt=scene.prompt_imagen+' Photorealistic live-action biblical historical thriller, consistent realistic human anatomy, cinematic night lighting, vertical portrait composition 9:16. No text, no watermark.';
+ const imagePrompt=scene.prompt_imagen+' Render as a dramatic hand-painted adult anime / traditional manga illustration, never photorealistic and never 3D. Aged cinematic painting finish, visible expressive brushstrokes, dark ink contours, bold cel-like shadows, subtle paper texture. Burnt orange, amber, antique gold and earthy brown highlights, balanced by deep navy and black shadows; warm atmospheric backlight, drifting dust and mist. Preserve a believable adult anatomy and the king’s rugged identity. Vertical 9:16. No text, no watermark.';
  console.log('1/3 Generando imagen de referencia para la escena 1 con Agnes Image 2.1 Flash.');
  const imageRes=await fetch(base+'/v1/images/generations',{method:'POST',headers,body:JSON.stringify({model:'agnes-image-2.1-flash',prompt:imagePrompt,size:'1024x1536'}),signal:AbortSignal.timeout(180000)});
  if(!imageRes.ok) throw new Error('Agnes imagen HTTP '+imageRes.status+': '+(await imageRes.text()).slice(0,1000));
@@ -28,7 +28,7 @@ try {
 }
 if(imageBytes.length<20000)throw new Error('Imagen de referencia inválida: '+imageBytes.length+' bytes.');
 console.log('2/3 Enviando prueba image-to-video. Modelo bloqueado: agnes-video-2.5-flash (720P promocional).');
-const motionPrompt=scene.prompt_video+' Duration exactly 11 seconds. Preserve the reference image as the first frame. Vertical 9:16, cinematic photorealism. No cuts, no camera movement, no zoom.';
+const motionPrompt='Create one continuous 5-second animated shot from the supplied reference image. The same rugged bearded King Saul walks slowly and visibly along the rocky mountain ridge, taking two or three natural careful steps; show coordinated leg, arm and torso movement, realistic weight transfer and subtle breathing. His heavy cloak, hair and beard respond naturally to the wind. Storm clouds and low mist drift behind him. The camera performs a smooth lateral tracking move alongside Saul, maintaining a medium-full view and stable composition; this must be real camera travel, not a digital zoom. Preserve exactly the same face, beard, clothing, silhouette and painterly adult-anime / traditional-manga look: visible brushstrokes, dark ink contours, aged painting texture, burnt orange and amber dusk highlights against deep navy shadows. Vertical 9:16. No cuts, no extra people, no new objects, no morphing, no anatomy or face distortion, no photorealism, no 3D.';
 let videoRes, videoText;
 for(let attempt=1;attempt<=6;attempt++){
  videoRes=await fetch(base+'/v1/videos',{method:'POST',headers,body:JSON.stringify({model:'agnes-video-2.5-flash',prompt:motionPrompt,mode:'keyframe',first_frame:'data:image/png;base64,'+imageBytes.toString('base64'),seconds:'11',size:'720P',n:1}),signal:AbortSignal.timeout(180000)});
