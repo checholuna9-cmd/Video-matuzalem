@@ -3,7 +3,7 @@ import {mkdir, readFile, writeFile} from 'node:fs/promises';
 
 const apiKey=process.env.AGNES_API_KEY || '';
 
-const source=await readFile(process.env.SCENES_FILE || 'src/generated-scenes.ts','utf8');
+const source=await readFile(process.env.SCENES_FILE || 'src/generated-scenes-endor.ts','utf8');
 const match=source.match(/export const scenes = ([\s\S]*?) as const;/);
 const scenes=match?JSON.parse(match[1]):null;
 if(!scenes || scenes.length<1 || scenes.some(s=>!Array.isArray(s.shots)||s.shots.length!==3)) {
@@ -16,8 +16,8 @@ const outDir='public/images';
 await mkdir(outDir,{recursive:true});
 const endpoint='https://apihub.agnes-ai.com/v1/images/generations';
 const model='agnes-image-2.1-flash';
-const style='Ilustración 2D minimalista y cinematográfica para documental bíblico, composición vertical 2:3, un único sujeto o símbolo protagonista, siluetas limpias, pocos elementos cuidadosamente elegidos, amplio espacio negativo, formas legibles en pantalla móvil, tinta oscura expresiva, sombreado tipo cel animation, textura sutil de papel, paleta limitada azul noche, oro envejecido y tonos tierra, luz dramática controlada. Cada imagen debe tener composición y acción distintas. Una sola escena completa, sin collage ni paneles, sin texto ni letras, sin logotipos ni marcas de agua, no fotografía ni 3D.';
-const character='Contexto bíblico de la época del rey David, antiguo Israel y Filistea. Vestimenta, armas, arquitectura y objetos coherentes con la Edad del Hierro levantina. Mantener continuidad: David es joven y de cabello castaño rojizo; los tres valientes son hombres adultos de 30 a 45 años, físicamente curtidos, nunca niños ni adolescentes, con vestimenta sencilla de cuero, lino y bronce envejecido. Sama es un guerrero adulto maduro, robusto, de barba oscura completa y rostro curtido.';
+const style='Dirección artística idéntica a Los 3 Valientes del Rey David: ilustración pictórica cinematográfica de anime adulto y manga tradicional, pintura antigua hecha a mano, pinceladas visibles y enérgicas, contornos de tinta oscuros y expresivos, sombreado cel tradicional con luces pictóricas, textura sutil de lienzo y papel envejecido. Paleta dominante de naranja quemado, ámbar, cobre, oro de atardecer y marrones cálidos, contrastada con sombras profundas azul noche y negro. Contraluz dramático, atmósfera nostálgica y polvorienta, composición vertical épica, acabado artesanal de alto detalle. Cada imagen debe tener composición y acción distintas. Una sola escena completa, sin collage ni paneles, sin texto ni letras, sin logotipos ni marcas de agua, no fotografía, no fotorealismo, no 3D.';
+const character='Contexto bíblico de 1 Samuel 28, antiguo Israel durante el reinado de Saúl. Mantener continuidad absoluta entre planos: Saúl es un rey israelita adulto de mediana edad, alto, rostro curtido y angustiado, cabello oscuro largo ondulado con algunas hebras grises, barba oscura espesa con canas sutiles; viste las mismas túnicas antiguas marrón oscuro y una pesada capa de lana negra-marrón. La pitonisa es una mujer anciana de rostro marcado, expresión intensa y ropa sencilla oscura. Samuel es un profeta anciano de barba y cabello blancos, rostro severo y manto antiguo oscuro. Vestuario, arquitectura, armas y objetos coherentes con la Edad del Hierro levantina. Todos los personajes son adultos; no alterar identidad, edad, rostro ni vestuario entre escenas.';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 let lastOvhRequestAt=0;
