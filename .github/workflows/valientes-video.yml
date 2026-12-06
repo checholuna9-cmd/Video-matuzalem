@@ -74,7 +74,7 @@ jobs:
           DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 public/audio/narracion.mp3)
           FRAMES=$(node -e "console.log(Math.ceil(Number(process.argv[1])*30))" "$DURATION")
           if [ "$FRAMES" -lt 2250 ] || [ "$FRAMES" -gt 2850 ]; then echo "Audio duration $DURATION s is outside 75-95 seconds; stop before render."; exit 1; fi
-          printf 'export const valientesAudioFrames = %s;\\n' "$FRAMES" > src/valientes-audio-duration.ts
+          echo "export const valientesAudioFrames = ${FRAMES};" > src/valientes-audio-duration.ts
           cp public/audio/narracion.mp3 public/audio/valientes.mp3
       - name: Validate Remotion and TypeScript
         run: npx tsc --noEmit
