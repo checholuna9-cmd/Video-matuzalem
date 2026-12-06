@@ -1,0 +1,49 @@
+name: Render Pitonisa de Endor con makevideo (sin API)
+on:
+  workflow_dispatch:
+    inputs:
+      confirmar:
+        description: "Confirmar render local con makevideo (sin proveedor externo ni API)"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: write
+jobs:
+  render:
+    if: inputs.confirmar == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Instalar makevideo desde GitHub
+        run: |
+          mkdir -p .makevideo
+          npm install --prefix .makevideo --no-save github:random00000000/makevideo
+      - name: Preparar voz local y modelos
+        run: ./.makevideo/node_modules/.bin/makevideo setup
+      - name: Validar guion y generar vista previa
+        run: |
+          ./.makevideo/node_modules/.bin/makevideo check episodes/pitonisa-endor/makevideo.json --json
+          ./.makevideo/node_modules/.bin/makevideo preview episodes/pitonisa-endor/makevideo.json
+      - name: Renderizar MP4
+        run: ./.makevideo/node_modules/.bin/makevideo episodes/pitonisa-endor/makevideo.json --json
+      - name: Validar MP4 real
+        run: |
+          set -euo pipefail
+          test -s episodes/pitonisa-endor/output/pitonisa-endor-makevideo.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=width,height,codec_name -of json episodes/pitonisa-endor/output/pitonisa-endor-makevideo.mp4 | tee episodes/pitonisa-endor/output/validacion.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pitonisa-endor-makevideo
+          path: |
+            episodes/pitonisa-endor/output/
+            episodes/pitonisa-endor/makevideo-preview.png
+          if-no-files-found: warn
+          retention-days: 7
