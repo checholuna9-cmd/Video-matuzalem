@@ -1,0 +1,77 @@
+{
+  "title": "La Noche Prohibida del Rey Saul - La Pitonisa de Endor",
+  "output": "output/pitonisa-endor-makevideo.mp4",
+  "format": "shorts",
+  "fps": 30,
+  "style": "history",
+  "theme": "midnight",
+  "voice": "fast",
+  "speed": 1,
+  "captions": true,
+  "captionStyle": "bold",
+  "music": "tension",
+  "musicVolume": 0.12,
+  "transition": "auto",
+  "quality": "standard",
+  "youtube": true,
+  "thumbnailText": "LA PITONISA DE ENDOR",
+  "pronounce": {
+    "Saúl": "Sa-ul",
+    "Endor": "En-dor",
+    "Samuel": "Sa-muel"
+  },
+  "scenes": [
+    {
+      "type": "chapter",
+      "title": "La noche prohibida",
+      "subtitle": "El misterio de la pitonisa de Endor",
+      "search": "biblical ancient Israel rocky mountain storm night moonlight historical painting",
+      "say": "¿Sabías que en la Biblia existe una noche tan oscura... que un rey desesperado rompió su propia ley... para hablar con los muertos? Esta es la inquietante historia... de la pitonisa de Endor.",
+      "pan": "in",
+      "transition": "fade"
+    },
+    {
+      "type": "image",
+      "title": "El silencio de Dios",
+      "search": "King Saul ancient Israel biblical dramatic painting alone in war tent fire",
+      "say": "El rey Saúl estaba acorralado por un ejército filisteo gigantesco. Buscó respuestas en Dios... pero el cielo guardó un silencio absoluto. Sin sueños, sin profetas y sin esperanza... el terror se apoderó de su mente.",
+      "pan": "in"
+    },
+    {
+      "type": "image",
+      "title": "El viaje secreto",
+      "search": "ancient biblical travelers hooded cloaks night rocky path cave historical art",
+      "say": "Años antes, el propio Saúl había expulsado a todos los adivinos del reino. Pero esa noche se quitó su corona, se disfrazó con ropas comunes... y cruzó en secreto las líneas enemigas hasta una cueva oculta en Endor.",
+      "pan": "left"
+    },
+    {
+      "type": "image",
+      "title": "El ritual prohibido",
+      "search": "Witch of Endor King Saul cave biblical illustration dark ancient art",
+      "say": "Allí encontró a una mujer que invocaba espíritus. Bajo juramento de no castigarla, Saúl le pidió lo impensable: que hiciera subir desde el más allá... al difunto profeta Samuel.",
+      "pan": "in"
+    },
+    {
+      "type": "image",
+      "title": "La aparición",
+      "search": "Witch of Endor apparition prophet Samuel rising from mist biblical painting",
+      "say": "Cuando la mujer comenzó el ritual, lanzó un grito de terror. Vio surgir de las sombras la figura de un anciano envuelto en un manto... y en ese instante descubrió que el hombre disfrazado... era el mismísimo rey.",
+      "pan": "right"
+    },
+    {
+      "type": "image",
+      "title": "La sentencia de Samuel",
+      "search": "Prophet Samuel ghostly elderly white beard dark cloak biblical painting closeup",
+      "say": "La aparición miró a Saúl con frialdad y pronunció una sentencia helada: Dios se había apartado de él... y al amanecer, tanto Saúl como sus hijos... caerían en batalla.",
+      "pan": "in"
+    },
+    {
+      "type": "image",
+      "title": "El final del rey",
+      "search": "King Saul collapsed despair cave biblical painting dark dramatic",
+      "say": "Saúl se desplomó sin fuerzas en el suelo de aquella cueva... sabiendo que estaba viviendo sus últimas horas. ¿Conocías este pasaje oculto... de la Biblia?",
+      "pan": "out",
+      "transition": "dip"
+    }
+  ]
+}
