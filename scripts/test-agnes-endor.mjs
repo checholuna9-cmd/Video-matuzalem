@@ -1,4 +1,4 @@
-import {readFile, mkdir, writeFile, access} from 'node:fs/promises';
+import {readFile, mkdir, writeFile} from 'node:fs/promises';
 import {setTimeout as sleep} from 'node:timers/promises';
 const key=process.env.AGNES_API_KEY;
 if(!key) throw new Error('Falta AGNES_API_KEY en GitHub Secrets.');
@@ -8,22 +8,11 @@ const manifest=JSON.parse(await readFile(root+'/prompts_imagenes.json','utf8'));
 const scene=manifest.escenas.find(s=>Number(s.id)===1);
 if(!scene?.prompt_imagen || !scene?.prompt_video) throw new Error('La escena 1 no tiene prompts completos.');
 const headers={Authorization:'Bearer '+key,'Content-Type':'application/json'}, base='https://apihub.agnes-ai.com';
-const imagePath=out+'/escena_1.png';
-let imageBytes;
-try {
- await access(imagePath);
- imageBytes=await readFile(imagePath);
- console.log('1/3 Reutilizando imagen de referencia ya generada; no se vuelve a consumir generación de imagen.');
-} catch {
- const imagePrompt=scene.prompt_imagen.replace(/photorealistic|8k/gi,'')+' Render as a dramatic hand-painted adult anime / traditional manga illustration, never photorealistic and never 3D. Aged cinematic painting finish, visible expressive brushstrokes, dark ink contours, bold cel-like shadows, subtle paper texture. Burnt orange, amber, antique gold and earthy brown highlights, balanced by deep navy and black shadows; warm atmospheric backlight, drifting dust and mist. Preserve a believable adult anatomy and the king’s rugged identity. Vertical 9:16. No text, no watermark.';
- console.log('1/3 Generando imagen de referencia para la escena 1 con Agnes Image 2.1 Flash.');
- const imageRes=await fetch(base+'/v1/images/generations',{method:'POST',headers,body:JSON.stringify({model:'agnes-image-2.1-flash',prompt:imagePrompt,size:'1024x1536'}),signal:AbortSignal.timeout(180000)});
- if(!imageRes.ok) throw new Error('Agnes imagen HTTP '+imageRes.status+': '+(await imageRes.text()).slice(0,1000));
- const imageJson=await imageRes.json(), imageItem=imageJson.data?.[0];
- if(imageItem?.b64_json) imageBytes=Buffer.from(imageItem.b64_json,'base64');
- else if(imageItem?.url){const d=await fetch(imageItem.url,{signal:AbortSignal.timeout(120000)});if(!d.ok)throw new Error('No se pudo descargar imagen: HTTP '+d.status);imageBytes=Buffer.from(await d.arrayBuffer());}
- else throw new Error('Agnes no devolvió data[0].url ni b64_json.');
- if(imageBytes.length<20000)throw new Error('Imagen de referencia inválida: '+imageBytes.length+' bytes.');
+const imagePath=root+'/referencias/saul-montana.png';
+const imageBytes=await readFile(imagePath).catch(()=>{throw new Error('Falta la imagen original de Saúl. Súbela a episodes/pitonisa-endor/referencias/saul-montana.png antes de ejecutar; no se generará una imagen nueva ni se consumirán créditos de imagen.');});
+if(imageBytes.length<20000)throw new Error('Imagen original de referencia inválida: '+imageBytes.length+' bytes.');
+console.log('1/3 Imagen original de Saúl cargada desde el repositorio; no se consume generación de imagen.');
+if(imageBytes.length<20000)throw new Error('Imagen de referencia inválida: '+imageBytes.length+' bytes.');
  await writeFile(imagePath,imageBytes);
 }
 if(imageBytes.length<20000)throw new Error('Imagen de referencia inválida: '+imageBytes.length+' bytes.');
