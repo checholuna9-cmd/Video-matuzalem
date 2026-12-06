@@ -1,0 +1,1 @@
+Recuperar la imagen de Saúl desde el artefacto histórico de Agnes (run 47603883425) y ejecutar una única prueba image-to-video de 5 segundos con Agnes Video 2.5 Flash. No usar proveedores pagos ni activar facturación.
