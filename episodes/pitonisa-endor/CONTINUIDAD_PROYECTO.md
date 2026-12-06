@@ -92,3 +92,10 @@ Objetivo de movimiento:
 ## 9. Mensaje para retomar en una nueva conversación
 
 «Quiero continuar el proyecto de GitHub `checholuna9-cmd/Video-matuzalem`. Lee primero `episodes/pitonisa-endor/CONTINUIDAD_PROYECTO.md` y revisa el estado real del repositorio. Seguimos con la prueba de 5 segundos de Saúl caminando en la montaña, con movimiento corporal real y cámara dinámica. Solo créditos gratuitos; no gastar dinero ni activar facturación. No usar ElevenLabs ni repetir los renders rechazados. No afirmes que algo se generó sin comprobar el archivo.»
+
+## 10. Corrección preparada — 6 de diciembre de 2026
+- Se ajustó `scripts/test-agnes-endor.mjs` para una única prueba image-to-video de 5 segundos de Saúl caminando (dos o tres pasos visibles), con movimiento corporal y travelling lateral real de cámara.
+- La imagen de referencia, si debe generarse porque no existe en el checkpoint, usa pintura anime adulta / manga tradicional, pinceladas visibles, contornos de tinta, textura de pintura antigua, naranjas quemados, ámbar y oro envejecido con sombras azul noche; se eliminaron términos contradictorios de fotorealismo.
+- `.github/workflows/agnes-endor-test.yml` quedó exclusivamente manual (`workflow_dispatch`); los commits ya no disparan esta prueba ni consumen créditos automáticamente. La duración esperada se valida entre 4,5 y 5,8 segundos.
+- **No se lanzó la prueba todavía.** Antes de ejecutarla, confirmar en la cuenta de Agnes que el modelo y cualquier generación de imagen necesaria estén cubiertos por créditos gratuitos disponibles y que no haya facturación. Si no se puede comprobar, no ejecutar.
+- No se encontró la imagen original de Saúl ni el ZIP de siete imágenes en el árbol del repositorio; la prueba actual puede generar una imagen de referencia nueva si no hay una imagen ya guardada en `output/agnes-test/escena_1.png`. Para usar la imagen original, incorporarla a ese checkpoint antes de lanzar el workflow.
