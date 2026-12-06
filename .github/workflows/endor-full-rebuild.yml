@@ -12,6 +12,11 @@ name: Endor - reconstrucción completa (solo créditos gratuitos)
         required: true
         type: boolean
         default: true
+      probar_video_zhipu:
+        description: "Generar un único clip de prueba de 5 segundos con CogVideoX-Flash gratuito"
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: write
@@ -50,6 +55,7 @@ jobs:
         run: |
           node --check scripts/prepare-endor.mjs
           node --check scripts/generate-images.mjs
+          node --check scripts/test-zhipu-endor-video.mjs
           node --check scripts/generate-fish-audio.mjs
           node --check scripts/generate-transition-sfx.mjs
           node --check scripts/provider-manager.mjs
@@ -84,6 +90,22 @@ jobs:
           test "$COUNT" -eq 21 || { echo "Se esperaban 21 imágenes y hay $COUNT"; exit 1; }
           ffmpeg -y -pattern_type glob -i 'public/images/shot-*.png' -vf "scale=240:360,tile=7x3" -frames:v 1 output/endor-revision-21-imagenes.jpg
           test -s output/endor-revision-21-imagenes.jpg
+      - name: Probar un clip real con Zhipu CogVideoX-Flash (modelo gratuito)
+        if: inputs.probar_video_zhipu == true
+        env:
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$ZHIPU_API_KEY" || { echo "Falta el secreto ZHIPU_API_KEY; no se intentará ningún proveedor de vídeo de pago."; exit 1; }
+          node scripts/test-zhipu-endor-video.mjs
+      - name: Validar clip Zhipu de 5 segundos
+        if: inputs.probar_video_zhipu == true
+        run: |
+          set -euo pipefail
+          test -s output/zhipu-video-test/clip_1.mp4
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/zhipu-video-test/clip_1.mp4)
+          echo "Duración del clip Zhipu: ${DURATION}s"
+          awk -v d="$DURATION" 'BEGIN { if (d < 4.5 || d > 6.0) exit 1 }'
       - name: Generar locución Fish Audio con la voz Esqueleto
         env:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
