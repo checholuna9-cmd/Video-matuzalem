@@ -161,3 +161,18 @@ El usuario autorizó rehacer el episodio completo reutilizando los recursos y pr
 - Script de esa prueba autónoma: `scripts/test-zhipu-standalone.mjs`. Produce un fotograma de Saúl con la dirección pictórica del proyecto y un clip vertical de cinco segundos; los dos modelos están fijados por nombre y no existe fallback a modelos pagos.
 - Para lanzar esta prueba independiente, guardar primero la API Key de Zhipu como secreto de repositorio `ZHIPU_API_KEY`; luego abrir la pestaña Actions, seleccionar «Zhipu - prueba gratuita de imagen a videoclip Endor», pulsar Run workflow y marcar la confirmación. El control está desactivado por defecto.
 - La prueba autónoma tampoco se ha ejecutado todavía; no se han consumido créditos.
+
+
+## 12. Nueva alternativa de vídeo — Replicate / MiniMax Video-01 (6 de diciembre de 2026)
+
+El usuario confirmó que ya tiene lista su cuenta de Replicate. Se agregó una prueba independiente y manual:
+- Script: `scripts/test-replicate-endor-video.mjs`
+- Workflow: `.github/workflows/replicate-video-test.yml`
+- Proveedor/modelo: Replicate, `minimax/video-01` (Hailuo), un único clip de 6 segundos image-to-video.
+- El workflow exige marcar explícitamente la casilla de confirmación; su valor predeterminado es false. No se ejecuta automáticamente con commits.
+- Requiere el secreto de GitHub Actions `REPLICATE_API_TOKEN`, que el usuario debe crear en Settings → Secrets and variables → Actions. Nunca pedir que pegue el token en el chat ni imprimirlo.
+- Requiere la imagen original de Saúl en `episodes/pitonisa-endor/referencias/saul-montana.png`. Esta imagen no estaba en el árbol del repositorio cuando se creó el workflow; hay que subirla antes de ejecutar.
+- El script comprime la imagen a JPEG menor de 256 KB, consulta primero el esquema público del modelo para identificar el campo de imagen y solo entonces envía una única predicción. No cambia a otro modelo, no reintenta generación y no habilita facturación. Si la API rechaza la solicitud por saldo, permisos o límites (HTTP 402/403/429), se detiene.
+- Replicate documenta que MiniMax Video-01 genera videos de 6 segundos a partir de prompts o imágenes. La página del modelo lo describe como un modelo con precio por video; por tanto, no asumir que la prueba API será gratuita solo por tener cuenta. Ejecutar únicamente si la cuenta muestra créditos promocionales gratuitos suficientes y no hay método de pago/facturación activada. Si no hay certeza, no ejecutar.
+- Para ejecutar: añadir el secreto `REPLICATE_API_TOKEN`, subir la referencia de Saúl a la ruta indicada y abrir Actions → “Replicate - prueba gratuita de videoclip Endor” → Run workflow. Marcar la confirmación solo tras comprobar saldo gratuito y ausencia de facturación.
+- El resultado esperado, si la cuenta permite el uso gratuito, será `output/replicate-video-test/clip_1.mp4`, subido como artefacto de Actions para revisión. Todavía no se ha lanzado ninguna generación y no existe ningún videoclip de Replicate confirmado.
