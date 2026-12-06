@@ -1,0 +1,47 @@
+name: Agnes - prueba image-to-video Endor
+'on':
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      confirmar_prueba:
+        description: 'Ejecutar una sola prueba con Agnes Video 2.5 Flash (promoción $0 publicada)'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: write
+jobs:
+  probar-una-escena:
+    if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[agnes-video-test]')) || (github.event_name == 'workflow_dispatch' && inputs.confirmar_prueba == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verificar que existe el secreto sin revelar su contenido
+        env:
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+        run: test -n "$AGNES_API_KEY" || { echo "Falta el secreto AGNES_API_KEY"; exit 1; }
+      - name: Generar una imagen y un único clip con Agnes Video 2.5 Flash
+        env:
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+        run: node scripts/test-agnes-endor.mjs
+      - name: Validar duración y formato del clip
+        run: |
+          set -euo pipefail
+          ffmpeg -version >/dev/null
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/agnes-test/clip_1.mp4 | tee output/agnes-test/duracion.txt
+          DURATION=$(cat output/agnes-test/duracion.txt)
+          awk -v d="$DURATION" 'BEGIN { if (d < 10.4 || d > 11.8) exit 1 }' || { echo "El clip no alcanza la duración esperada de 11 s."; exit 1; }
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 output/agnes-test/clip_1.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agnes-prueba-pitonisa-endor
+          path: output/agnes-test/
+          if-no-files-found: warn
+          retention-days: 7
