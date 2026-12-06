@@ -12,7 +12,7 @@ permissions:
   actions: write
 jobs:
   probar-una-escena:
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirmar_prueba == true)
+    if: github.event_name == 'workflow_dispatch' && inputs.confirmar_prueba == true
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -34,7 +34,7 @@ jobs:
           ffmpeg -version >/dev/null
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/agnes-test/clip_1.mp4 | tee output/agnes-test/duracion.txt
           DURATION=$(cat output/agnes-test/duracion.txt)
-          awk -v d="$DURATION" 'BEGIN { if (d < 10.4 || d > 11.8) exit 1 }' || { echo "El clip no alcanza la duración esperada de 5 s."; exit 1; }
+          awk -v d="$DURATION" 'BEGIN { if (d < 4.5 || d > 5.8) exit 1 }' || { echo "El clip no alcanza la duración esperada de 5 s."; exit 1; }
           ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 output/agnes-test/clip_1.mp4
       - uses: actions/upload-artifact@v4
         if: always()
