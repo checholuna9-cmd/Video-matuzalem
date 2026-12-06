@@ -79,7 +79,7 @@ jobs:
       - name: Validate Remotion and TypeScript
         run: npx tsc --noEmit
       - name: Render only after explicit approval
-        if: inputs.render_aprobado == true || github.event_name == 'push'
+        if: inputs.render_aprobado == true
         run: |
           mkdir -p out
           npx remotion render src/index.ts Valientes out/los-3-valientes.mp4 --codec h264 --concurrency=1
