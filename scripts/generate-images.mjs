@@ -3,7 +3,7 @@ import {mkdir, readFile, writeFile} from 'node:fs/promises';
 
 const apiKey=process.env.AGNES_API_KEY || '';
 
-const source=await readFile(process.env.SCENES_FILE || 'src/generated-scenes-endor.ts','utf8');
+const source=await readFile(process.env.SCENES_FILE || 'src/generated-scenes.ts','utf8');
 const match=source.match(/export const scenes = ([\s\S]*?) as const;/);
 const scenes=match?JSON.parse(match[1]):null;
 if(!scenes || scenes.length<1 || scenes.some(s=>!Array.isArray(s.shots)||s.shots.length!==3)) {
