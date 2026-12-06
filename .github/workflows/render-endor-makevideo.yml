@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/render-endor-makevideo.yml'
+      - 'episodes/pitonisa-endor/makevideo.json'
   workflow_dispatch:
     inputs:
       confirmar:
