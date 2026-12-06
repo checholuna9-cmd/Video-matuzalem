@@ -1,0 +1,48 @@
+name: Inspeccionar render Pitonisa de Endor
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID del render a inspeccionar"
+        required: true
+        default: "47611305288"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar artefacto del render
+        uses: actions/download-artifact@v4
+        with:
+          name: pitonisa-endor-makevideo
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: render
+
+      - name: Extraer fotogramas representativos
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          file="$(find render -type f -iname '*.mp4' | head -n 1)"
+          test -n "$file"
+          mkdir -p inspeccion
+          for spec in "1:5:Escena 1 - Saul en la cresta" "2:17:Escena 2 - tienda de guerra" "3:29:Escena 3 - viajeros a Endor" "4:42:Escena 4 - interior de la cueva" "5:55:Escena 5 - aparicion de Samuel" "6:67:Escena 6 - primer plano de Samuel" "7:80:Escena 7 - Saul desplomado"; do
+            IFS=: read -r n sec label <<< "$spec"
+            ffmpeg -y -ss "$sec" -i "$file" -frames:v 1 -vf "scale=360:640:force_original_aspect_ratio=decrease,pad=360:640:(ow-iw)/2:(oh-ih)/2" "inspeccion/escena-$n.jpg" >/dev/null 2>&1
+          done
+          ffmpeg -y -i "inspeccion/escena-%d.jpg" -frames:v 7 -vf "tile=2x4:padding=12:margin=12" "inspeccion/contacto.jpg" >/dev/null 2>&1 || true
+          ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$file" > inspeccion/duracion.txt
+
+      - name: Subir fotogramas para revisión
+        uses: actions/upload-artifact@v4
+        with:
+          name: inspeccion-visual-pitonisa-endor
+          path: inspeccion/
+          retention-days: 7
