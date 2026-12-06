@@ -6,7 +6,7 @@
   "style": "history",
   "theme": "midnight",
   "voice": "fast",
-  "speed": 1,
+  "speed": 1.15,
   "captions": true,
   "captionStyle": "bold",
   "music": "tension",
@@ -33,14 +33,14 @@
     {
       "type": "image",
       "title": "El silencio de Dios",
-      "search": "Saul king of Israel biblical illustration sitting in darkness tent",
+      "search": "TheKingSaul Painting Of The King Saul Lidia Kozenitzky",
       "say": "Saúl estaba cercado por los filisteos. Buscó una respuesta de Dios, pero solo encontró silencio. Ni los sueños ni los profetas le dieron una señal. El miedo comenzó a dominarlo.",
       "pan": "in"
     },
     {
       "type": "image",
       "title": "El viaje secreto",
-      "search": "biblical travelers ancient robes night desert cave illustration",
+      "search": "A Column of Oriental Travelers Scattered by a Dust Storm Israelites Passing through the Wilderness William West",
       "say": "Aunque había expulsado a los adivinos, Saúl se disfrazó y viajó de noche hasta Endor. Sus pasos lo llevaron por caminos oscuros, lejos de sus soldados, buscando en secreto a una mujer que invocaba espíritus.",
       "pan": "left"
     },
