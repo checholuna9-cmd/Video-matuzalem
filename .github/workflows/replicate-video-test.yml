@@ -1,0 +1,50 @@
+name: Replicate - prueba gratuita de videoclip Endor
+'on':
+  workflow_dispatch:
+    inputs:
+      confirmar_prueba_con_creditos_gratuitos:
+        description: "Confirmo una única prueba con créditos gratuitos disponibles; no agregar tarjeta ni activar facturación"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  replicate-free-video-test:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirmar_prueba_con_creditos_gratuitos == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Verificar imagen y secreto sin mostrarlos
+        env:
+          REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
+        run: |
+          test -n "$REPLICATE_API_TOKEN" || { echo "Falta REPLICATE_API_TOKEN. No se enviará ninguna solicitud."; exit 1; }
+          test -s episodes/pitonisa-endor/referencias/saul-montana.png || { echo "Falta la imagen original de Saúl en episodes/pitonisa-endor/referencias/saul-montana.png."; exit 1; }
+      - name: Validar script
+        run: node --check scripts/test-replicate-endor-video.mjs
+      - name: Generar una sola prueba MiniMax Video-01
+        env:
+          REPLICATE_API_TOKEN: ${{ secrets.REPLICATE_API_TOKEN }}
+        run: node scripts/test-replicate-endor-video.mjs
+      - name: Validar el MP4
+        run: |
+          set -euo pipefail
+          test -s output/replicate-video-test/clip_1.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/replicate-video-test/clip_1.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 output/replicate-video-test/clip_1.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replicate-prueba-video-endor
+          path: output/replicate-video-test/
+          if-no-files-found: warn
+          retention-days: 7
