@@ -12,6 +12,8 @@ jobs:
           node-version: 20
       - name: Instalar dependencias del proyecto
         run: npm install
+      - name: Preparar módulos generados para TypeScript
+        run: node scripts/prepare-valientes.mjs
       - name: Validar TypeScript y componentes Remotion
         run: npx tsc --noEmit
       - name: Validar sintaxis de todos los scripts
