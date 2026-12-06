@@ -1,0 +1,94 @@
+# Documento de continuidad — Proyecto audiovisual «La Pitonisa de Endor»
+
+**Última actualización:** 6 de diciembre de 2026  
+**Repositorio:** `checholuna9-cmd/Video-matuzalem`  
+**Carpeta del episodio:** `episodes/pitonisa-endor/`
+
+Este documento permite retomar el trabajo aunque se pierda el historial de ChatGPT. Leerlo antes de modificar archivos, ejecutar renders o contratar/generar servicios.
+
+## 1. Objetivo del proyecto
+
+Producir un video bíblico vertical **9:16**, de aproximadamente **85 segundos**, sobre **«La Noche Prohibida del Rey Saúl – La Pitonisa de Endor»**, basado en 1 Samuel 28.
+
+El proyecto no se considera terminado hasta que el usuario revise y apruebe el resultado. No presentar como bueno ningún render anterior que el usuario ya rechazó.
+
+## 2. Estructura narrativa: siete escenas
+
+1. Saúl solo en una montaña, angustiado y de noche.
+2. Saúl dentro de una tienda militar, junto a un brasero casi apagado.
+3. Tres viajeros avanzando por el camino hacia Endor.
+4. Saúl disfrazado frente a la pitonisa dentro de una cueva.
+5. Aparición sobrenatural de Samuel.
+6. Primer plano de Samuel pronunciando la sentencia.
+7. Saúl desplomado en la cueva.
+
+Las imágenes originales de las siete escenas fueron compartidas en conversaciones anteriores. No pedir al usuario que las vuelva a subir sin antes comprobar si siguen disponibles en los archivos del proyecto o en el historial. En una sesión anterior se identificaron como `42599_2.webp`, `42584_2.webp`, `42600_2.webp`, `42601_2.webp`, `42602_2.webp`, `42603_2.webp` y `42604_2.webp`, respectivamente. Se había preparado un ZIP llamado `pitonisa_endor_7_imagenes.zip`; verificar su existencia antes de reutilizarlo.
+
+## 3. Dirección artística obligatoria
+
+Usar la imagen de referencia que aportó el usuario únicamente para el estilo visual, la paleta, la iluminación y las pinceladas; no copiar su contenido.
+
+- Pintura digital cinematográfica, anime adulto / manga tradicional, con atmósfera dramática tipo *Attack on Titan*.
+- No aspecto fotográfico ni render 3D.
+- Pinceladas visibles, contornos oscuros de tinta, sombras marcadas y acabado artesanal de pintura antigua.
+- Personajes adultos, anatomía creíble y expresiones intensas.
+- Paleta de naranja quemado, ámbar, dorado y marrón, con sombras azul oscuro y negras.
+- Contraluz cálido, humo, polvo y textura pictórica.
+- Mantener continuidad visual de Saúl, Samuel y la pitonisa entre escenas; respetar las referencias de personaje.
+- Composición vertical 9:16. Encuadrar los sujetos completos y evitar recortes accidentales.
+
+## 4. Movimiento requerido en el video
+
+El usuario quiere **movimiento real de los personajes**, no una sucesión de imágenes estáticas con zoom.
+
+Incluir, cuando corresponda:
+- Movimiento corporal natural: caminar, cambiar de postura, girar la cabeza, gesticular y reaccionar.
+- Movimiento ambiental: fuego, humo, polvo, telas y cabello.
+- Cámara dinámica: travelling, acercamientos, primeros planos y cambios de encuadre con intención narrativa.
+- Movimiento fluido y coherente; evitar deformaciones de caras, manos, anatomía, vestuario y objetos.
+- No resolver toda la animación con zoom o paneo.
+
+## 5. Historial técnico y problemas que no deben repetirse
+
+- Se preparó un proyecto fuente de Remotion, pero la instalación/ejecución de Remotion quedó bloqueada por falta de acceso a npm en aquel entorno.
+- Un MP4 de prueba de 85 segundos se generó con FFmpeg, no con Remotion, y utilizó imágenes genéricas antiguas de Wikimedia en lugar de las imágenes originales.
+- Hubo renders posteriores con subtítulos en español y locución sintética local, pero la calidad visual y de audio fue deficiente.
+- El usuario rechazó esos resultados. No volver a entregarlos como versiones satisfactorias ni repetir el mismo flujo sin corregir la causa.
+- CapCut no funcionó en el Android del usuario. No insistir con CapCut salvo que el usuario cambie de entorno y lo solicite.
+
+## 6. Proveedores y límites de gasto
+
+- El usuario pidió explícitamente dejar de lado ElevenLabs. No recomendarlo ni usarlo para este proyecto.
+- El usuario acepta utilizar **créditos gratuitos ya disponibles**, pero no autoriza gastar dinero ni activar facturación.
+- Antes de cualquier generación, verificar que el uso sea realmente gratuito o esté cubierto por créditos existentes. Si no se puede verificar, detenerse y pedir autorización; nunca activar pagos.
+- En pruebas anteriores, Agnes devolvió errores HTTP 503 `video_queue_full`. No repetir llamadas en bucle ni afirmar que un video se generó si no existe un resultado comprobable.
+- La documentación consultada describía Agnes Video 2.5 Flash como modelo 720p, con clips de 4 a 12 segundos y una promoción gratuita temporal. La promoción, el acceso y la disponibilidad de cola pueden cambiar: comprobarlos de nuevo en la cuenta/consola antes de usarlo.
+- Se exploraron como alternativas Runway (con capacidades de movimiento/actuación, pero con consumo de créditos posiblemente pago) y Viggle (que anunciaba créditos gratuitos de bienvenida). No asumir que siguen disponibles ni que la cuenta del usuario los tiene.
+- Una clave de Agnes se había configurado previamente como secreto de GitHub según el historial. **No imprimir, copiar ni exponer secretos.** No asumir el nombre exacto del secreto: revisar el workflow existente y referenciarlo mediante `secrets.*`.
+
+## 7. Próxima prueba acordada
+
+La siguiente prueba concreta es generar un clip de **5 segundos** a partir de la imagen original de Saúl en la montaña (escena 1).
+
+Objetivo de movimiento:
+- Saúl camina de forma natural por la cresta rocosa.
+- Movimiento visible de piernas, brazos, torso y ropa/capa, sin alterar su identidad ni vestuario.
+- Viento suave moviendo la capa y el cabello; polvo/niebla o nubes con movimiento sutil.
+- Cámara con travelling cinematográfico acompañando al personaje, no solo zoom.
+- Mantener el estilo pictórico y la paleta cálida/oscura de la referencia.
+- Evitar cambios de rostro, extremidades extra, deformaciones, saltos de continuidad o elementos inventados.
+- Probar primero una sola escena; mostrar el resultado para aprobación antes de generar las demás.
+
+## 8. Forma de trabajo al retomar
+
+1. Inspeccionar el estado real del repositorio y los archivos de `episodes/pitonisa-endor/` antes de hacer cambios.
+2. Revisar workflows existentes y confirmar si el secreto de Agnes está configurado sin revelar su valor.
+3. Confirmar proveedor, modelo, disponibilidad y coste/créditos antes de lanzar cualquier tarea.
+4. Ejecutar una sola prueba de 5 segundos de la escena 1.
+5. Comprobar el archivo de salida y reproducir/inspeccionar el resultado antes de informar que funcionó.
+6. Pedir aprobación del usuario antes de continuar con las demás escenas.
+7. Mantener este documento actualizado con decisiones, resultados reales, errores y próximos pasos.
+
+## 9. Mensaje para retomar en una nueva conversación
+
+«Quiero continuar el proyecto de GitHub `checholuna9-cmd/Video-matuzalem`. Lee primero `episodes/pitonisa-endor/CONTINUIDAD_PROYECTO.md` y revisa el estado real del repositorio. Seguimos con la prueba de 5 segundos de Saúl caminando en la montaña, con movimiento corporal real y cámara dinámica. Solo créditos gratuitos; no gastar dinero ni activar facturación. No usar ElevenLabs ni repetir los renders rechazados. No afirmes que algo se generó sin comprobar el archivo.»
