@@ -58,7 +58,7 @@ jobs:
       - name: Generate 21 original images with Agnes and OVH fallback
         env:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
-          REGENERATE_IMAGES: ${{ github.event_name == 'push' && 'true' || inputs.regenerar_imagenes }}
+          REGENERATE_IMAGES: ${{ github.event_name == 'workflow_dispatch' && inputs.regenerar_imagenes || 'false' }}
           SCENES_FILE: src/generated-scenes-valientes.ts
         run: node scripts/generate-images.mjs
       - name: Create contact sheet for visual approval
