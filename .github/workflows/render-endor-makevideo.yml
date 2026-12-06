@@ -27,7 +27,7 @@ jobs:
       - name: Instalar makevideo desde GitHub
         run: |
           mkdir -p .makevideo
-          npm install --prefix .makevideo --no-save github:random00000000/makevideo
+          npm install --prefix .makevideo --no-save --onnxruntime-node-install-cuda=skip github:random00000000/makevideo
       - name: Preparar voz local y modelos
         run: ./.makevideo/node_modules/.bin/makevideo setup fast
       - name: Validar guion y generar vista previa
