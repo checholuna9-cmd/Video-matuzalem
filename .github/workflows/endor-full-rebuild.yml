@@ -71,6 +71,10 @@ jobs:
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
           REGENERATE_IMAGES: ${{ inputs.regenerar_imagenes && 'true' || 'false' }}
           SCENES_FILE: src/generated-scenes-endor.ts
+          IMAGE_STYLE: >-
+            Pintura cinematográfica antigua, anime adulto con influencia de manga tradicional, pinceladas visibles y enérgicas, contornos de tinta oscuros, sombreado cel tradicional con luces pictóricas, textura de lienzo envejecido, naranja quemado, ámbar, cobre, oro de atardecer y marrones cálidos, sombras profundas azul noche y negro, atmósfera nostálgica y épica, no fotografía, no fotorealismo, no 3D.
+          CHARACTER_CONTEXT: >-
+            Continuidad de 1 Samuel 28: Saúl es un rey israelita adulto de mediana edad, rostro curtido y angustiado, cabello oscuro largo ondulado con algunas hebras grises, barba oscura espesa con canas sutiles, túnicas marrón oscuro y pesada capa de lana negra-marrón. La pitonisa es una mujer anciana de rostro marcado y ropa sencilla oscura. Samuel es un profeta anciano de barba y cabello blancos, rostro severo y manto antiguo oscuro. Todos adultos; mantener rostros, edades y vestuario idénticos entre planos.
         run: node scripts/generate-images.mjs
       - name: Crear hoja de revisión de las 21 imágenes
         run: |
