@@ -1,5 +1,9 @@
 name: Render Pitonisa de Endor con makevideo (sin API)
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/render-endor-makevideo.yml'
   workflow_dispatch:
     inputs:
       confirmar:
@@ -26,7 +30,7 @@ jobs:
           mkdir -p .makevideo
           npm install --prefix .makevideo --no-save github:random00000000/makevideo
       - name: Preparar voz local y modelos
-        run: ./.makevideo/node_modules/.bin/makevideo setup
+        run: ./.makevideo/node_modules/.bin/makevideo setup fast
       - name: Validar guion y generar vista previa
         run: |
           ./.makevideo/node_modules/.bin/makevideo check episodes/pitonisa-endor/makevideo.json --json
@@ -43,7 +47,6 @@ jobs:
         with:
           name: pitonisa-endor-makevideo
           path: |
-            episodes/pitonisa-endor/output/
-            episodes/pitonisa-endor/makevideo-preview.png
+            episodes/pitonisa-endor/
           if-no-files-found: warn
           retention-days: 7
