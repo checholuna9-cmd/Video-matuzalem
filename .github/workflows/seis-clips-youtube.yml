@@ -1,0 +1,78 @@
+name: Crear 6 clips de YouTube
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: "URL pública del video de YouTube"
+        required: true
+        default: "https://youtu.be/kofEUIpnMig"
+      vertical:
+        description: "Convertir a formato vertical 9:16"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  clips:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Instalar FFmpeg y yt-dlp
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pip
+          python3 -m pip install --user --break-system-packages -U yt-dlp
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Descargar video fuente
+        env:
+          VIDEO_URL: ${{ inputs.video_url }}
+        run: |
+          mkdir -p work clips
+          yt-dlp --no-playlist -f "bv*+ba/b" --merge-output-format mp4 -o "work/source.%(ext)s" "$VIDEO_URL"
+          FILE=$(find work -maxdepth 1 -type f | head -n 1)
+          test -n "$FILE"
+          ffmpeg -v error -i "$FILE" -f null -
+          echo "SOURCE=$FILE" >> "$GITHUB_ENV"
+
+      - name: Crear seis clips verticales
+        env:
+          VERTICAL: ${{ inputs.vertical }}
+        run: |
+          set -euo pipefail
+          make_filter() {
+            if [ "$VERTICAL" = "true" ]; then
+              echo "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920"
+            else
+              echo "scale=1920:-2"
+            fi
+          }
+          FILTER=$(make_filter)
+          cut_clip() {
+            NAME="$1"; START="$2"; END="$3"
+            DURATION=$(python3 -c "print($END - $START)")
+            ffmpeg -y -ss "$START" -i "$SOURCE" -t "$DURATION" \
+              -vf "$FILTER,setsar=1" -r 30 -c:v libx264 -preset veryfast -crf 21 \
+              -c:a aac -b:a 160k -movflags +faststart "clips/$NAME.mp4"
+          }
+          cut_clip "clip-01-mal-y-sufrimiento" 133 150
+          cut_clip "clip-02-proposito-de-la-vida" 181 221
+          cut_clip "clip-03-injusticia-y-eternidad" 262 300
+          cut_clip "clip-04-libre-albedrio-y-mal" 343 377
+          cut_clip "clip-05-moralidad-violencia-ateismo" 477 504
+          cut_clip "clip-06-motivacion-del-invitado" 597 620
+          for f in clips/*.mp4; do
+            ffprobe -v error -show_entries format=duration -of csv=p=0 "$f"
+          done
+
+      - name: Publicar los seis MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: seis-clips-verticales
+          path: clips/*.mp4
+          if-no-files-found: error
+          retention-days: 7
