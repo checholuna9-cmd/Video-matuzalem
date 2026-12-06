@@ -26,50 +26,50 @@
       "title": "La noche prohibida",
       "subtitle": "El misterio de la pitonisa de Endor",
       "search": "biblical ancient Israel rocky mountain storm night moonlight historical painting",
-      "say": "Una noche, un rey desesperado rompió su propia ley para consultar a los muertos. Así comenzó el misterio de la pitonisa de Endor.",
+      "say": "Una noche, un rey desesperado rompió su propia ley para consultar a los muertos. El ejército enemigo se acercaba y el miedo lo consumía. Así comenzó el misterio de la pitonisa de Endor.",
       "pan": "in",
       "transition": "fade"
     },
     {
       "type": "image",
       "title": "El silencio de Dios",
-      "search": "King Saul sitting alone beside a dying brazier inside ancient Israelite military tent biblical painting",
-      "say": "Saúl estaba cercado por los filisteos. Buscó una respuesta de Dios, pero solo encontró silencio. El miedo comenzó a dominarlo.",
+      "search": "Saul king of Israel biblical illustration sitting in darkness tent",
+      "say": "Saúl estaba cercado por los filisteos. Buscó una respuesta de Dios, pero solo encontró silencio. Ni los sueños ni los profetas le dieron una señal. El miedo comenzó a dominarlo.",
       "pan": "in"
     },
     {
       "type": "image",
       "title": "El viaje secreto",
-      "search": "biblical ancient men wearing hooded robes walking at night rocky desert path toward cave historical painting",
-      "say": "Aunque había expulsado a los adivinos, Saúl se disfrazó y viajó de noche hasta Endor, buscando en secreto a una mujer que invocaba espíritus.",
+      "search": "biblical travelers ancient robes night desert cave illustration",
+      "say": "Aunque había expulsado a los adivinos, Saúl se disfrazó y viajó de noche hasta Endor. Sus pasos lo llevaron por caminos oscuros, lejos de sus soldados, buscando en secreto a una mujer que invocaba espíritus.",
       "pan": "left"
     },
     {
       "type": "image",
       "title": "El ritual prohibido",
-      "search": "Jacob Cornelisz van Oostsanen Saul and the Witch of Endor Rijksmuseum painting",
-      "say": "En la cueva le pidió que hiciera subir al profeta Samuel. La mujer aceptó, sin saber quién era aquel visitante.",
+      "search": "Saul and the Witch of Endor biblical illustration Tissot",
+      "say": "En la cueva le pidió que hiciera subir al profeta Samuel. La mujer dudó, pues aquella práctica estaba prohibida. Pero Saúl insistió. Ella aceptó, sin saber quién era aquel visitante.",
       "pan": "in"
     },
     {
       "type": "image",
       "title": "La aparición",
       "search": "Witch of Endor apparition prophet Samuel rising from mist biblical painting",
-      "say": "Al comenzar el ritual, ella gritó al ver surgir a un anciano envuelto en un manto. Entonces comprendió que estaba ante el rey Saúl.",
+      "say": "Al comenzar el ritual, ella gritó al ver surgir a un anciano envuelto en un manto. La aparición la llenó de espanto. Entonces comprendió que estaba ante el rey Saúl.",
       "pan": "right"
     },
     {
       "type": "image",
       "title": "La sentencia de Samuel",
       "search": "Prophet Samuel ghostly elderly white beard dark cloak biblical painting closeup",
-      "say": "Samuel anunció una sentencia terrible: Dios se había apartado de Saúl. Al amanecer, él y sus hijos caerían en batalla.",
+      "say": "Samuel anunció una sentencia terrible: Dios se había apartado de Saúl. Le recordó su desobediencia y declaró que el reino sería entregado a otro. Al amanecer, él y sus hijos caerían en batalla.",
       "pan": "in"
     },
     {
       "type": "image",
       "title": "El final del rey",
       "search": "King Saul collapsed despair cave biblical painting dark dramatic",
-      "say": "Saúl se desplomó, sin fuerzas, consciente de que su final estaba cerca. ¿Conocías esta historia de la Biblia?",
+      "say": "Saúl se desplomó, sin fuerzas, sobre el suelo de la cueva. La noche que buscó respuestas terminó con una condena. Su final estaba cerca. ¿Conocías esta historia de la Biblia?",
       "pan": "out",
       "transition": "dip"
     }
