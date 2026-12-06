@@ -1,0 +1,56 @@
+name: Zhipu - prueba gratuita de imagen a videoclip Endor
+'on':
+  workflow_dispatch:
+    inputs:
+      confirmar_solo_modelos_gratuitos:
+        description: "Confirmo probar únicamente CogView-3-Flash y CogVideoX-Flash, ambos listados como gratuitos"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: write
+jobs:
+  zhipu-free-smoke-test:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirmar_solo_modelos_gratuitos == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar FFmpeg para preparar el fotograma
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Verificar secreto sin mostrarlo
+        env:
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+        run: |
+          test -n "$ZHIPU_API_KEY" || { echo "Falta ZHIPU_API_KEY. No se enviará ninguna solicitud."; exit 1; }
+      - name: Validar scripts
+        run: |
+          node --check scripts/test-zhipu-endor-video.mjs
+          node --check scripts/test-zhipu-standalone.mjs
+      - name: Generar un fotograma y un clip con modelos gratuitos
+        env:
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+        run: node scripts/test-zhipu-standalone.mjs
+      - name: Validar el MP4
+        run: |
+          set -euo pipefail
+          test -s output/zhipu-video-test/clip_1.mp4
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 output/zhipu-video-test/clip_1.mp4)
+          echo "Duración: ${DURATION}s"
+          awk -v d="$DURATION" 'BEGIN { if (d < 4.5 || d > 6.0) exit 1 }'
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 output/zhipu-video-test/clip_1.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zhipu-prueba-gratuita-endor
+          path: |
+            output/zhipu-video-test/
+            public/images/shot-01.png
+          if-no-files-found: warn
+          retention-days: 7
