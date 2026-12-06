@@ -1,1 +1,1 @@
-Prueba aislada de una sola escena. Modelo permitido: agnes-video-2.5-flash (720P). Sin fallback a modelos pagos. Reintentos automáticos ante cola llena; reutiliza la imagen existente.
+Prueba aislada de una sola escena. Modelo permitido: agnes-video-2.5-flash (720P). Sin fallback a modelos pagos. Reintentos automáticos ante cola llena; reutiliza la imagen existente. Lanzamiento de prueba actualizado.
