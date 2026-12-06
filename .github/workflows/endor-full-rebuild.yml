@@ -1,0 +1,108 @@
+name: Endor - reconstrucción completa (solo créditos gratuitos)
+'on':
+  workflow_dispatch:
+    inputs:
+      confirmar_creditos_gratis:
+        description: "Confirmo que Agnes/Fish están cubiertos por créditos gratuitos y que no se activará ningún cobro"
+        required: true
+        type: boolean
+        default: false
+      regenerar_imagenes:
+        description: "Regenerar las 21 ilustraciones desde cero"
+        required: true
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: endor-full-rebuild
+  cancel-in-progress: false
+jobs:
+  prepare-assets:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirmar_creditos_gratis == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar dependencias del proyecto
+        run: npm install
+      - name: Recuperar checkpoint de esta producción
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/images/
+            public/audio/fish-parts/
+            public/audio/narracion.mp3
+            public/sfx/
+            output/fish-audio-manifest.json
+            output/provider-images.json
+            output/provider-state.json
+          key: endor-assets-${{ github.run_id }}
+          restore-keys: |
+            endor-assets-
+      - name: Preparar siete escenas, 21 planos, locución y subtítulos
+        run: node scripts/prepare-endor.mjs
+      - name: Validar scripts y estructura antes de llamar proveedores
+        run: |
+          node --check scripts/prepare-endor.mjs
+          node --check scripts/generate-images.mjs
+          node --check scripts/generate-fish-audio.mjs
+          node --check scripts/generate-transition-sfx.mjs
+          node --check scripts/provider-manager.mjs
+          test -s output/narracion.txt
+          test -s episodes/pitonisa-endor/subtitulos.srt
+      - name: Verificar presencia de credenciales sin revelar secretos
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+        run: |
+          test -n "$FISH_API_KEY" || { echo "Falta FISH_API_KEY; no se cambiará la voz ni se usará un proveedor alternativo."; exit 1; }
+          if [ -z "$AGNES_API_KEY" ]; then echo "AGNES_API_KEY no está configurada; el generador intentará OVHcloud SDXL de respaldo."; fi
+      - name: Instalar FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Generar efectos sonoros locales sin créditos
+        run: node scripts/generate-transition-sfx.mjs
+      - name: Regenerar 21 imágenes con Agnes y respaldo OVHcloud SDXL
+        env:
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
+          REGENERATE_IMAGES: ${{ inputs.regenerar_imagenes && 'true' || 'false' }}
+          SCENES_FILE: src/generated-scenes-endor.ts
+        run: node scripts/generate-images.mjs
+      - name: Crear hoja de revisión de las 21 imágenes
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          COUNT=$(find public/images -maxdepth 1 -type f -name 'shot-*.png' | wc -l)
+          test "$COUNT" -eq 21 || { echo "Se esperaban 21 imágenes y hay $COUNT"; exit 1; }
+          ffmpeg -y -pattern_type glob -i 'public/images/shot-*.png' -vf "scale=240:360,tile=7x3" -frames:v 1 output/endor-revision-21-imagenes.jpg
+          test -s output/endor-revision-21-imagenes.jpg
+      - name: Generar locución Fish Audio con la voz Esqueleto
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+          FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
+        run: node scripts/generate-fish-audio.mjs
+      - name: Validar duración de locución sin modificar la voz
+        run: |
+          set -euo pipefail
+          DURATION=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 public/audio/narracion.mp3)
+          echo "Duración Fish Audio: ${DURATION}s"
+          awk -v d="$DURATION" 'BEGIN { if (d < 70 || d > 100) exit 1 }' || { echo "La locución quedó fuera del rango esperado; se conserva para revisión y no se renderiza."; exit 1; }
+      - name: Guardar checkpoint y materiales de revisión aunque una etapa falle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: endor-reconstruccion-revision-${{ github.run_id }}
+          path: |
+            output/
+            public/images/
+            public/audio/
+            public/sfx/
+            episodes/pitonisa-endor/locucion.txt
+            episodes/pitonisa-endor/subtitulos.srt
+            src/generated-scenes-endor.ts
+          if-no-files-found: warn
+          retention-days: 7
