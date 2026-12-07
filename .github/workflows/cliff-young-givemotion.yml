@@ -24,10 +24,10 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install FFmpeg and Chrome dependencies
+      - name: Install FFmpeg and Givemotion
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg chromium-browser
+          sudo apt-get install -y ffmpeg
           npm install --no-save givemotion
 
       - name: Download narration audio only
