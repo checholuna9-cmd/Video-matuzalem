@@ -1,0 +1,41 @@
+name: Render TikTok image
+on:
+  push:
+    paths:
+      - '.github/workflows/render-tiktok-image.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Render SVG with embedded real photo
+        run: |
+          npm install sharp
+          node <<'NODE'
+          const fs = require('fs');
+          const sharp = require('sharp');
+          (async () => {
+            const svgUrl = 'https://raw.githubusercontent.com/checholuna9-cmd/Video-matuzalem/main/publicaciones/tiktok-frase-calle-imparable.svg';
+            const photoUrl = 'https://images.pexels.com/photos/22711193/pexels-photo-22711193.jpeg?auto=compress&cs=tinysrgb&w=1800';
+            const [svgResponse, photoResponse] = await Promise.all([fetch(svgUrl), fetch(photoUrl)]);
+            if (!svgResponse.ok || !photoResponse.ok) throw new Error('No se pudo descargar el SVG o la fotografía de Pexels');
+            let svg = await svgResponse.text();
+            const photo = Buffer.from(await photoResponse.arrayBuffer()).toString('base64');
+            svg = svg.replace(/https:\/\/images\.pexels\.com\/photos\/22711193\/[^"' )]+/g, 'data:image/jpeg;base64,' + photo);
+            fs.mkdirSync('publicaciones', { recursive: true });
+            await sharp(Buffer.from(svg)).png().toFile('publicaciones/tiktok-frase-calle-imparable.png');
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
+      - name: Commit PNG
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add publicaciones/tiktok-frase-calle-imparable.png
+          git diff --cached --quiet || git commit -m "Add TikTok PNG render"
+          git push
