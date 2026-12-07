@@ -1,0 +1,57 @@
+name: "Cliff Young — Givemotion (solo audio)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      audio_url:
+        description: "URL directa al MP3 de la narración (el video original no se usa)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install FFmpeg and Chrome dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg chromium-browser
+          npm install --no-save givemotion
+
+      - name: Download narration audio only
+        env:
+          AUDIO_URL: ${{ inputs.audio_url }}
+        run: |
+          mkdir -p work
+          curl -L --fail --retry 3 --max-time 180 "$AUDIO_URL" -o work/narration.mp3
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 work/narration.mp3
+
+      - name: Render vertical visuals with Givemotion
+        run: |
+          npx givemotion render episodes/cliff-young-givemotion/video.html -o work/visuals.mp4 --quality standard --fps 30
+
+      - name: Mux the supplied audio (no music, no source video)
+        run: |
+          DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 work/narration.mp3)
+          ffmpeg -y -i work/visuals.mp4 -i work/narration.mp3 -t "$DURATION" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest work/cliff-young-final.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_type -of json work/cliff-young-final.mp4
+
+      - name: Upload finished MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: cliff-young-givemotion-video
+          path: work/cliff-young-final.mp4
+          if-no-files-found: error
+          retention-days: 7
