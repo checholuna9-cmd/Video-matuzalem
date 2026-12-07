@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <title>IMPARABLE — Mañana vuelve a empezar</title>
+  <defs>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0.02"/>
+      <stop offset="0.42" stop-color="#000" stop-opacity="0.08"/>
+      <stop offset="0.68" stop-color="#000" stop-opacity="0.43"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.58"/>
+    </linearGradient>
+  </defs>
+  <image x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice" xlink:href="https://images.pexels.com/photos/5652507/pexels-photo-5652507.jpeg"/>
+  <rect width="1080" height="1920" fill="url(#shade)"/>
+  <text x="540" y="1275" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="400">Mañana vuelve</text>
+  <text x="540" y="1345" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="400">a empezar.</text>
+  <text x="540" y="1415" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="400">Descansa y vuelve</text>
+  <text x="540" y="1485" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="400">con esperanza.</text>
+  <text x="540" y="1815" text-anchor="middle" fill="#fff" opacity="0.78" font-family="Arial, Helvetica, sans-serif" font-size="23" letter-spacing="5" font-weight="400">IMPARABLE</text>
+</svg>
