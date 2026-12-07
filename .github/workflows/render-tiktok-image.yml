@@ -12,30 +12,36 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Render SVG with embedded real photo
+      - name: Render branded IMPARABLE images with real Pexels photos
         run: |
           npm install sharp
           node <<'NODE'
           const fs = require('fs');
           const sharp = require('sharp');
+          const items = [
+            ['imparable-cada-paso', 'https://images.pexels.com/photos/16532541/pexels-photo-16532541.jpeg'],
+            ['imparable-tu-historia', 'https://images.pexels.com/photos/23973569/pexels-photo-23973569.jpeg'],
+            ['imparable-dios-no-abandona', 'https://images.pexels.com/photos/5091753/pexels-photo-5091753.jpeg'],
+            ['imparable-manana-empieza', 'https://images.pexels.com/photos/5652507/pexels-photo-5652507.jpeg']
+          ];
           (async () => {
-            const svgUrl = 'https://raw.githubusercontent.com/checholuna9-cmd/Video-matuzalem/main/publicaciones/tiktok-frase-montanas-imparable.svg';
-            const photoUrl = 'https://images.pexels.com/photos/11516470/pexels-photo-11516470.jpeg';
-            const [svgResponse, photoResponse] = await Promise.all([fetch(svgUrl), fetch(photoUrl)]);
-            if (!svgResponse.ok || !photoResponse.ok) throw new Error('No se pudo descargar el SVG o la fotografía de Pexels');
-            let svg = await svgResponse.text();
-            const photo = Buffer.from(await photoResponse.arrayBuffer()).toString('base64');
-            svg = svg.replace(/https:\/\/images\.pexels\.com\/photos\/11516470\/[^"' )]+/g, 'data:image/jpeg;base64,' + photo);
-            fs.mkdirSync('publicaciones', { recursive: true });
-            const rendered = sharp(Buffer.from(svg));
-            await rendered.clone().png().toFile('publicaciones/tiktok-frase-montanas-imparable.png');
-            await rendered.clone().jpeg({ quality: 90, mozjpeg: true }).toFile('publicaciones/tiktok-frase-montanas-imparable.jpg');
+            for (const [name, photoUrl] of items) {
+              const svgPath = `publicaciones/${name}.svg`;
+              const response = await fetch(photoUrl);
+              if (!response.ok) throw new Error(`No se pudo descargar la fotografía: ${photoUrl}`);
+              const photo = Buffer.from(await response.arrayBuffer()).toString('base64');
+              let svg = fs.readFileSync(svgPath, 'utf8');
+              svg = svg.replace(photoUrl, 'data:image/jpeg;base64,' + photo);
+              const rendered = sharp(Buffer.from(svg)).resize(1080, 1920, { fit: 'fill' });
+              await rendered.clone().png().toFile(`publicaciones/${name}.png`);
+              await rendered.clone().jpeg({ quality: 90, mozjpeg: true }).toFile(`publicaciones/${name}.jpg`);
+            }
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
-      - name: Commit PNG and JPEG
+      - name: Commit rendered PNG and JPEG files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add publicaciones/tiktok-frase-montanas-imparable.png publicaciones/tiktok-frase-montanas-imparable.jpg
-          git diff --cached --quiet || git commit -m "Add mountain landscape TikTok render"
+          git add publicaciones/imparable-cada-paso.png publicaciones/imparable-cada-paso.jpg publicaciones/imparable-tu-historia.png publicaciones/imparable-tu-historia.jpg publicaciones/imparable-dios-no-abandona.png publicaciones/imparable-dios-no-abandona.jpg publicaciones/imparable-manana-empieza.png publicaciones/imparable-manana-empieza.jpg
+          git diff --cached --quiet || git commit -m "Render four branded IMPARABLE TikTok posts"
           git push
