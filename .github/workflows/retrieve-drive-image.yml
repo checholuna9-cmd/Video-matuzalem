@@ -12,7 +12,7 @@ jobs:
         run: |
           python -m pip install --quiet gdown
           mkdir -p output
-          gdown --fuzzy "https://drive.google.com/file/d/1Hm548tpot1N75NZIEgZGd0Mp4wbBtWNg/view?usp=drivesdk" -O output/drive-image
+          gdown "https://drive.google.com/uc?id=1Hm548tpot1N75NZIEgZGd0Mp4wbBtWNg" -O output/drive-image
           python - <<'PY'
           from PIL import Image
           import os
