@@ -19,23 +19,23 @@ jobs:
           const fs = require('fs');
           const sharp = require('sharp');
           (async () => {
-            const svgUrl = 'https://raw.githubusercontent.com/checholuna9-cmd/Video-matuzalem/main/publicaciones/tiktok-frase-calle-imparable.svg';
-            const photoUrl = 'https://images.pexels.com/photos/22711193/pexels-photo-22711193.jpeg?auto=compress&cs=tinysrgb&w=1800';
+            const svgUrl = 'https://raw.githubusercontent.com/checholuna9-cmd/Video-matuzalem/main/publicaciones/tiktok-frase-montanas-imparable.svg';
+            const photoUrl = 'https://images.pexels.com/photos/11516470/pexels-photo-11516470.jpeg';
             const [svgResponse, photoResponse] = await Promise.all([fetch(svgUrl), fetch(photoUrl)]);
             if (!svgResponse.ok || !photoResponse.ok) throw new Error('No se pudo descargar el SVG o la fotografía de Pexels');
             let svg = await svgResponse.text();
             const photo = Buffer.from(await photoResponse.arrayBuffer()).toString('base64');
-            svg = svg.replace(/https:\/\/images\.pexels\.com\/photos\/22711193\/[^"' )]+/g, 'data:image/jpeg;base64,' + photo);
+            svg = svg.replace(/https:\/\/images\.pexels\.com\/photos\/11516470\/[^"' )]+/g, 'data:image/jpeg;base64,' + photo);
             fs.mkdirSync('publicaciones', { recursive: true });
             const rendered = sharp(Buffer.from(svg));
-            await rendered.clone().png().toFile('publicaciones/tiktok-frase-calle-imparable.png');
-            await rendered.clone().jpeg({ quality: 90, mozjpeg: true }).toFile('publicaciones/tiktok-frase-calle-imparable.jpg');
+            await rendered.clone().png().toFile('publicaciones/tiktok-frase-montanas-imparable.png');
+            await rendered.clone().jpeg({ quality: 90, mozjpeg: true }).toFile('publicaciones/tiktok-frase-montanas-imparable.jpg');
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
       - name: Commit PNG and JPEG
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add publicaciones/tiktok-frase-calle-imparable.png publicaciones/tiktok-frase-calle-imparable.jpg
-          git diff --cached --quiet || git commit -m "Add TikTok JPEG render"
+          git add publicaciones/tiktok-frase-montanas-imparable.png publicaciones/tiktok-frase-montanas-imparable.jpg
+          git diff --cached --quiet || git commit -m "Add mountain landscape TikTok render"
           git push
