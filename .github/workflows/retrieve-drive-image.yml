@@ -10,7 +10,7 @@ jobs:
     steps:
       - name: Download shared image from Google Drive
         run: |
-          python -m pip install --quiet gdown
+          python -m pip install --quiet gdown pillow
           mkdir -p output
           gdown "https://drive.google.com/uc?id=1Hm548tpot1N75NZIEgZGd0Mp4wbBtWNg" -O output/drive-image
           python - <<'PY'
