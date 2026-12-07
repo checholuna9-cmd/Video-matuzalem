@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10151d"/><stop offset=".48" stop-color="#3c2921"/><stop offset="1" stop-color="#b36a32"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#ffe4a0" stop-opacity=".95"/><stop offset=".35" stop-color="#f0a34d" stop-opacity=".48"/><stop offset="1" stop-color="#e28a3d" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0c5"/><stop offset="1" stop-color="#d9a65d"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="34"/></filter>
+ <pattern id="grain" width="120" height="120" patternUnits="userSpaceOnUse"><circle cx="12" cy="20" r="1" fill="#fff" opacity=".12"/><circle cx="82" cy="65" r="1.2" fill="#fff" opacity=".1"/><circle cx="48" cy="102" r=".8" fill="#fff" opacity=".1"/></pattern>
+</defs>
+<rect width="1080" height="1080" fill="url(#bg)"/>
+<circle cx="760" cy="390" r="300" fill="url(#sun)" filter="url(#blur)"/>
+<path d="M0 760 Q170 650 330 760 T680 730 T1080 690 V1080 H0Z" fill="#171b20" opacity=".72"/>
+<path d="M0 860 Q220 730 430 860 T850 820 T1080 800 V1080 H0Z" fill="#0d1218" opacity=".88"/>
+<path d="M760 0 L1080 0 1080 1080 920 1080 Q850 750 900 520 Q950 260 760 0Z" fill="#f1b46c" opacity=".06"/>
+<rect x="58" y="58" width="964" height="964" rx="8" fill="none" stroke="#e3b66f" stroke-opacity=".72" stroke-width="2"/>
+<rect x="76" y="76" width="928" height="928" rx="4" fill="none" stroke="#fff0cf" stroke-opacity=".2"/>
+<text x="540" y="245" text-anchor="middle" fill="#e9c58a" font-family="Georgia,serif" font-size="25" letter-spacing="9">UNA PROMESA PARA TU VIDA</text>
+<path d="M350 290 H730" stroke="#d9ad6d" stroke-width="2" opacity=".8"/>
+<text x="540" y="435" text-anchor="middle" fill="url(#gold)" font-family="Georgia,serif" font-size="76" font-weight="bold" letter-spacing="2">NO TEMAS</text>
+<text x="540" y="535" text-anchor="middle" fill="#fff4df" font-family="Georgia,serif" font-size="48">porque yo estoy</text>
+<text x="540" y="610" text-anchor="middle" fill="#fff4df" font-family="Georgia,serif" font-size="64" font-style="italic">contigo.</text>
+<path d="M390 665 H690" stroke="#d9ad6d" stroke-width="2" opacity=".8"/>
+<text x="540" y="730" text-anchor="middle" fill="#e6c18b" font-family="Arial,sans-serif" font-size="28" letter-spacing="5">ISAÍAS 41:10</text>
+<text x="540" y="920" text-anchor="middle" fill="#fff0d6" font-family="Arial,sans-serif" font-size="27" font-weight="bold" letter-spacing="8">IMPARABLE</text>
+<text x="540" y="958" text-anchor="middle" fill="#e3bd85" font-family="Arial,sans-serif" font-size="14" letter-spacing="4">FE • FUERZA • ESPERANZA</text>
+<rect width="1080" height="1080" fill="url(#grain)"/>
+</svg>
