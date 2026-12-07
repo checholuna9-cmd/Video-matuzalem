@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es" data-width="1080" data-height="1920" data-fps="30">
+<head>
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#120f0d;color:#f8ead3;font-family:Georgia,serif}
+main{position:relative;width:1080px;height:1920px;background:linear-gradient(180deg,#241b16,#090d12 65%,#21150f);overflow:hidden}
+.grain{position:absolute;inset:0;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+.scene{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:100px 86px;opacity:0;animation:appear 101s linear both}
+.scene:nth-child(2){animation-delay:0s}.scene:nth-child(3){animation-delay:16s}.scene:nth-child(4){animation-delay:32s}.scene:nth-child(5){animation-delay:49s}.scene:nth-child(6){animation-delay:67s}.scene:nth-child(7){animation-delay:84s}
+@keyframes appear{0%,15%{opacity:0;transform:scale(1.04)}18%,85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
+.kicker{font:600 24px Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#d99a57;margin-bottom:42px}
+h1{font-size:100px;line-height:.98;margin:0 0 42px;text-shadow:0 10px 40px #000}
+p{font:34px/1.45 Arial,sans-serif;color:#e6d7c3;max-width:850px;margin:0 auto}
+.rule{width:160px;height:4px;background:#c57c3d;margin:46px auto}
+.number{font:bold 190px Arial,sans-serif;color:#d99a57;line-height:1;margin:32px}
+.land{position:absolute;bottom:0;left:-5%;width:110%;height:34%;background:linear-gradient(180deg,#503321,#17100c);clip-path:polygon(0 42%,20% 20%,42% 36%,64% 8%,100% 28%,100% 100%,0 100%)}
+.runner{position:absolute;bottom:24%;left:50%;width:16px;height:250px;background:#17110d;border-radius:20px;transform:rotate(-9deg);box-shadow:0 -86px 0 -20px #17110d}
+.runner:before{content:"";position:absolute;top:-125px;left:-28px;width:72px;height:72px;border-radius:50%;background:#17110d}
+.runner:after{content:"";position:absolute;top:110px;left:-85px;width:190px;height:22px;background:#17110d;transform:rotate(24deg);border-radius:20px}
+.sun{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#e6a45d,#a74f28 70%,transparent 72%);top:16%;left:calc(50% - 210px);opacity:.65}
+</style>
+</head>
+<body><main>
+<div class="sun"></div><div class="land"></div><div class="runner"></div><div class="grain"></div>
+<section class="scene"><div><div class="kicker">Una historia real</div><h1>EL HOMBRE<br>QUE NO<br>SE RINDIÓ</h1><div class="rule"></div><p>Cliff Young · 1983</p></div></section>
+<section class="scene"><div><div class="kicker">Un origen humilde</div><h1>Un granjero.<br>61 años.</h1><p>Sin fama, sin patrocinadores. Solo una voluntad que nadie esperaba.</p></div></section>
+<section class="scene"><div><div class="kicker">La prueba imposible</div><h1>875 km</h1><p>Una carrera de resistencia entre Sídney y Melbourne. Una distancia que parecía inalcanzable.</p></div></section>
+<section class="scene"><div><div class="kicker">Contra todo pronóstico</div><h1>Mientras otros<br>dormían…</h1><p>Cliff siguió avanzando con su particular trote, paso a paso, hora tras hora.</p></div></section>
+<section class="scene"><div><div class="kicker">La sorpresa</div><h1>El hombre<br>que nadie<br>imaginaba</h1><p>Su perseverancia cambió el rumbo de la competencia y sorprendió al país.</p></div></section>
+<section class="scene"><div><div class="kicker">La victoria</div><h1>5 días<br>15 horas<br>4 minutos</h1><p>Cliff Young llegó primero. Su historia quedó como símbolo de resistencia y humildad.</p></div></section>
+<section class="scene"><div><div class="kicker">El mensaje</div><h1>NO DEJES<br>DE AVANZAR</h1><div class="rule"></div><p>A veces, la fuerza no está en correr más rápido. Está en no abandonar.</p></div></section>
+</main></body></html>
