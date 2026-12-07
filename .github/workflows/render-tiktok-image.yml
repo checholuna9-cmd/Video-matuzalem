@@ -27,13 +27,15 @@ jobs:
             const photo = Buffer.from(await photoResponse.arrayBuffer()).toString('base64');
             svg = svg.replace(/https:\/\/images\.pexels\.com\/photos\/22711193\/[^"' )]+/g, 'data:image/jpeg;base64,' + photo);
             fs.mkdirSync('publicaciones', { recursive: true });
-            await sharp(Buffer.from(svg)).png().toFile('publicaciones/tiktok-frase-calle-imparable.png');
+            const rendered = sharp(Buffer.from(svg));
+            await rendered.clone().png().toFile('publicaciones/tiktok-frase-calle-imparable.png');
+            await rendered.clone().jpeg({ quality: 90, mozjpeg: true }).toFile('publicaciones/tiktok-frase-calle-imparable.jpg');
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
-      - name: Commit PNG
+      - name: Commit PNG and JPEG
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add publicaciones/tiktok-frase-calle-imparable.png
-          git diff --cached --quiet || git commit -m "Add TikTok PNG render"
+          git add publicaciones/tiktok-frase-calle-imparable.png publicaciones/tiktok-frase-calle-imparable.jpg
+          git diff --cached --quiet || git commit -m "Add TikTok JPEG render"
           git push
