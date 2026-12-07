@@ -1,0 +1,35 @@
+name: Retrieve shared Drive image
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  retrieve:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download shared image from Google Drive
+        run: |
+          python -m pip install --quiet gdown
+          mkdir -p output
+          gdown --fuzzy "https://drive.google.com/file/d/1Hm548tpot1N75NZIEgZGd0Mp4wbBtWNg/view?usp=drivesdk" -O output/drive-image
+          python - <<'PY'
+          from PIL import Image
+          import os
+          path = "output/drive-image"
+          with Image.open(path) as im:
+              fmt = (im.format or "").lower()
+              ext = {"jpeg": "jpg", "png": "png", "webp": "webp", "gif": "gif"}.get(fmt)
+              if not ext:
+                  raise SystemExit("El archivo descargado no es un formato de imagen compatible")
+              target = f"output/imagen-recibida.{ext}"
+              im.verify()
+          os.rename(path, target)
+          print("Imagen descargada y validada:", target)
+          PY
+      - name: Upload image as a private workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: imagen-drive-recibida
+          path: output/imagen-recibida.*
+          retention-days: 2
