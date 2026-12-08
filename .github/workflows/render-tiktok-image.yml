@@ -1,6 +1,10 @@
 name: Render TikTok image
 on:
   push:
+    paths-ignore:
+      - 'publicaciones/*.png'
+      - 'publicaciones/*.jpg'
+      - 'publicaciones/*.jpeg'
   workflow_dispatch:
 permissions:
   contents: write
