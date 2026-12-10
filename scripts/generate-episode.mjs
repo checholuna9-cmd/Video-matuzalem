@@ -2,7 +2,7 @@ import {freeTextModel,recordProviderEvent} from './provider-manager.mjs';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 
 const apiKey = process.env.OPENROUTER_API_KEY;
-const freeLlmBaseUrl = (process.env.FREELLMAPI_BASE_URL || '').replace(/\\/+$/, '');
+const freeLlmBaseUrl = (process.env.FREELLMAPI_BASE_URL || '').replace(/\/+$/, '');
 const freeLlmApiKey = process.env.FREELLMAPI_API_KEY;
 const freeLlmModel = process.env.FREELLMAPI_MODEL || 'auto:cheap';
 const freeLlmFreeOnlyConfirmed = process.env.FREELLMAPI_FREE_ONLY_CONFIRMED === 'true';
@@ -99,7 +99,7 @@ async function requestScene(index) {
         response = await fetch(freeLlmBaseUrl + '/chat/completions', {
           method:'POST',
           headers:{'Content-Type':'application/json','Authorization':'Bearer ' + freeLlmApiKey},
-          body:JSON.stringify({model:freeLlmModel,messages:[{role:'user',content:prompt + (lastError ? '\\nCorrige este error de validación y devuelve el objeto completo: ' + lastError : '')}],temperature:0.25,max_tokens:5000}),
+          body:JSON.stringify({model:freeLlmModel,messages:[{role:'user',content:prompt + (lastError ? '\nCorrige este error de validación y devuelve el objeto completo: ' + lastError : '')}],temperature:0.25,max_tokens:5000}),
           signal:AbortSignal.timeout(60000)
         });
         if (response.ok) {
@@ -129,7 +129,7 @@ async function requestScene(index) {
           response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
             method:'POST',
             headers:{'Content-Type':'application/json','Authorization':'Bearer ' + apiKey,'HTTP-Referer':'https://github.com/checholuna9-cmd/Video-matuzalem','X-Title':'Documentales bíblicos'},
-            body:JSON.stringify({model:selectedModel,messages:[{role:'user',content:prompt + (lastError ? '\\nCorrige este error de validación y devuelve el objeto completo: ' + lastError : '')}],temperature:0.25,max_tokens:5000}),
+            body:JSON.stringify({model:selectedModel,messages:[{role:'user',content:prompt + (lastError ? '\nCorrige este error de validación y devuelve el objeto completo: ' + lastError : '')}],temperature:0.25,max_tokens:5000}),
             signal:AbortSignal.timeout(60000)
           });
         } catch (error) {
