@@ -75,10 +75,11 @@ jobs:
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
           FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
         run: |
+          test -n "$OPENROUTER_API_KEY" || { echo 'Falta OPENROUTER_API_KEY, necesario como respaldo gratuito.'; exit 1; }
           if [ "$FREELLMAPI_FREE_ONLY_CONFIRMED" = "true" ] && [ -n "$FREELLMAPI_BASE_URL" ] && [ -n "$FREELLMAPI_API_KEY" ]; then
-            echo 'FreeLLMAPI habilitado; la cadena debe contener exclusivamente modelos gratuitos.'
+            echo 'FreeLLMAPI habilitado como proveedor principal; OpenRouter queda como respaldo.'
           else
-            test -n "$OPENROUTER_API_KEY" || { echo 'Falta OPENROUTER_API_KEY y FreeLLMAPI no está habilitado correctamente.'; exit 1; }
+            echo 'FreeLLMAPI no está habilitado; se usará OpenRouter como hasta ahora.'
           fi
           test -n "$FISH_API_KEY" || { echo 'Falta FISH_API_KEY; no se usará una voz alternativa.'; exit 1; }
       - name: Crear guion y escenas animadas 2D con OpenRouter
