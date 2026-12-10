@@ -24,8 +24,10 @@ Documentación oficial:
 
 Si la confirmación no es exactamente `true`, el código no usa FreeLLMAPI. La clave `OPENROUTER_API_KEY` se mantiene obligatoria para el respaldo. Si la pasarela falla, se registra el fallo y se prueba OpenRouter. Si no se configura FreeLLMAPI, el flujo actual de OpenRouter permanece igual.
 
-## Prueba
+## Prueba sin generar videos
 
-Ejecuta manualmente el workflow **OpenRouter - guion y video** con un tema distinto al piloto predeterminado (por ejemplo, `La vida cotidiana en Jericó durante el siglo primero`) para que se solicite un guion al proveedor. Deja `render_aprobado=false`: esta prueba no autoriza el render final. Revisa `output/provider-state.json` en el artefacto checkpoint para confirmar qué proveedor atendió el guion.
+Después de integrar esta rama en `main` y guardar las claves/variables, ejecuta manualmente el workflow **Test FreeLLMAPI gateway**. Solo hace una solicitud de texto breve a FreeLLMAPI: no genera guion de episodio, imágenes, narración ni video, y no llama a OpenRouter. El log muestra el modelo solicitado y la cabecera `X-Routed-Via` si el servidor la devuelve.
+
+Para probar luego el fallback real dentro del generador, ejecuta **OpenRouter - guion y video** con un tema distinto al piloto predeterminado (por ejemplo, `La vida cotidiana en Jericó durante el siglo primero`). Esa prueba sí continúa con las etapas habituales de audio e imágenes, pero deja `render_aprobado=false` para bloquear el render final.
 
 No añadas claves de proveedores ni tokens al código, commits o archivos del repositorio. Usa únicamente GitHub Secrets.
