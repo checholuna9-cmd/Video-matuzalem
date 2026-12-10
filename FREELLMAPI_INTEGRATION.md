@@ -26,6 +26,6 @@ Si la confirmación no es exactamente `true`, el código no usa FreeLLMAPI. Si l
 
 ## Prueba
 
-Ejecuta manualmente el workflow **OpenRouter - guion y video** con el tema de prueba. Deja `render_aprobado=false`: esta prueba no autoriza el render final. Revisa `output/provider-state.json` en el artefacto checkpoint para confirmar qué proveedor atendió el guion.
+Ejecuta manualmente el workflow **OpenRouter - guion y video** con un tema distinto al piloto predeterminado (por ejemplo, `La vida cotidiana en Jericó durante el siglo primero`) para que se solicite un guion al proveedor. Deja `render_aprobado=false`: esta prueba no autoriza el render final. Revisa `output/provider-state.json` en el artefacto checkpoint para confirmar qué proveedor atendió el guion.
 
 No añadas claves de proveedores ni tokens al código, commits o archivos del repositorio. Usa únicamente GitHub Secrets.
