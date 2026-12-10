@@ -1,6 +1,6 @@
 # Integración opcional de FreeLLMAPI
 
-Esta integración añade FreeLLMAPI como primer proveedor opcional de **texto/guion**. OpenRouter continúa como respaldo gratuito. No modifica Agnes/OVH para imágenes, Fish Audio para la voz, FFmpeg ni Remotion.
+Esta integración añade FreeLLMAPI como primer proveedor opcional de **texto/guion**. OpenRouter continúa como respaldo gratuito y su clave sigue siendo obligatoria. No modifica Agnes/OVH para imágenes, Fish Audio para la voz, FFmpeg ni Remotion.
 
 ## Importante: FreeLLMAPI no es un servicio gratuito alojado para este repositorio
 
@@ -22,7 +22,7 @@ Documentación oficial:
    - `FREELLMAPI_FREE_ONLY_CONFIRMED` = `true` (solo después de comprobar que la cadena no contiene modelos pagos).
    - `FREELLMAPI_MODEL` = `auto:cheap` (o un ID de modelo gratuito habilitado).
 
-Si la confirmación no es exactamente `true`, el código no usa FreeLLMAPI. Si la pasarela falla, se registra el fallo y se prueba OpenRouter. Si no se configura FreeLLMAPI, el flujo actual de OpenRouter permanece igual.
+Si la confirmación no es exactamente `true`, el código no usa FreeLLMAPI. La clave `OPENROUTER_API_KEY` se mantiene obligatoria para el respaldo. Si la pasarela falla, se registra el fallo y se prueba OpenRouter. Si no se configura FreeLLMAPI, el flujo actual de OpenRouter permanece igual.
 
 ## Prueba
 
