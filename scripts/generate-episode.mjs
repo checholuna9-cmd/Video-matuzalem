@@ -111,12 +111,14 @@ async function requestScene(index) {
           lastError = 'FreeLLMAPI HTTP ' + response.status + ': ' + body.slice(0,500);
           await recordProviderEvent('script',{provider:'FreeLLMAPI',status:'failed',scene:index+1,error:lastError});
           console.warn(lastError + '; se probará OpenRouter.');
+          lastError = '';
           response = null;
         }
       } catch (error) {
         lastError = error.message;
         await recordProviderEvent('script',{provider:'FreeLLMAPI',status:'failed',scene:index+1,error:lastError.slice(0,500)});
         console.warn('FreeLLMAPI no está disponible: ' + lastError + '. Se probará OpenRouter.');
+        lastError = '';
         response = null;
       }
     }
