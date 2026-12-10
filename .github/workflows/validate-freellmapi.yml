@@ -1,0 +1,27 @@
+name: Validate FreeLLMAPI integration
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/gemini-video.yml'
+      - 'FREELLMAPI_INTEGRATION.md'
+      - '.github/workflows/validate-freellmapi.yml'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Check JavaScript syntax
+        run: |
+          node --check scripts/provider-manager.mjs
+          node --check scripts/generate-episode.mjs
+      - name: Check TypeScript
+        run: npx tsc --noEmit
