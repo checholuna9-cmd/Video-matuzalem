@@ -2,8 +2,13 @@ import {freeTextModel,recordProviderEvent} from './provider-manager.mjs';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 
 const apiKey = process.env.OPENROUTER_API_KEY;
+const freeLlmBaseUrl = (process.env.FREELLMAPI_BASE_URL || '').replace(/\/+$/, '');
+const freeLlmApiKey = process.env.FREELLMAPI_API_KEY;
+const freeLlmModel = process.env.FREELLMAPI_MODEL || 'auto:cheap';
+const freeLlmFreeOnlyConfirmed = process.env.FREELLMAPI_FREE_ONLY_CONFIRMED === 'true';
+const useFreeLlmApi = Boolean(freeLlmBaseUrl && freeLlmApiKey && freeLlmFreeOnlyConfirmed);
 const topic = process.env.VIDEO_TOPIC || 'Los gigantes antes del diluvio: qué dice realmente Génesis 6';
-// Free-only automatic routing; no paid model is ever selected.
+// The gateway is opt-in and used only after the operator confirms its fallback chain contains free-tier models only.
 
 const fixed = [
   {start:0,duration:210,accent:'#e9bd72'},
@@ -25,7 +30,7 @@ const chapters = [
 
 const pilotTopic='Los gigantes antes del diluvio: qué dice realmente Génesis 6';
 const isPilotPreset=topic===pilotTopic;
-if (!apiKey && !isPilotPreset) throw new Error('Falta el secreto OPENROUTER_API_KEY en GitHub Actions.');
+if (!apiKey && !useFreeLlmApi && !isPilotPreset) throw new Error('Configura OpenRouter o activa FreeLLMAPI con URL, clave y confirmación free-only.');
 const pilotPreset=[
  {narration:'Antes del diluvio, Génesis describe una humanidad que crece y se extiende por la tierra, pero también un mundo marcado por la violencia. En medio de ese relato aparece una referencia enigmática: los Nefilim.',eyebrow:chapters[0].eyebrow,title:chapters[0].title,sub:chapters[0].sub,shots:[
   {visual:'Un paisaje antiguo al amanecer, pequeñas figuras humanas dispersas bajo un cielo inmenso; una sombra de tormenta cubre lentamente el horizonte.'},
@@ -86,41 +91,64 @@ async function requestScene(index) {
   for (let generationAttempt = 1; generationAttempt <= 2; generationAttempt++) {
     let response;
     let selectedModel = freeTextModel(generationAttempt);
-    for (let apiAttempt = 1; apiAttempt <= 3; apiAttempt++) {
-      selectedModel = freeTextModel(generationAttempt + apiAttempt - 1);
+
+    // Try the optional FreeLLMAPI gateway first; on failure, use OpenRouter.
+    if (useFreeLlmApi) {
+      selectedModel = freeLlmModel;
       try {
-        response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        response = await fetch(freeLlmBaseUrl + '/chat/completions', {
           method:'POST',
-          headers:{
-            'Content-Type':'application/json',
-            'Authorization':'Bearer ' + apiKey,
-            'HTTP-Referer':'https://github.com/checholuna9-cmd/Video-matuzalem',
-            'X-Title':'Documentales bíblicos'
-          },
-          body:JSON.stringify({
-            model:selectedModel,
-            messages:[{role:'user',content:prompt + (lastError ? '\nCorrige este error de validación y devuelve el objeto completo: ' + lastError : '')}],
-            temperature:0.25,
-            max_tokens:5000,
-          }),
+          headers:{'Content-Type':'application/json','Authorization':'Bearer ' + freeLlmApiKey},
+          body:JSON.stringify({model:freeLlmModel,messages:[{role:'user',content:prompt + (lastError ? '\nCorrige este error de validación y devuelve el objeto completo: ' + lastError : '')}],temperature:0.25,max_tokens:5000}),
           signal:AbortSignal.timeout(60000)
         });
+        if (response.ok) {
+          const routedVia = response.headers.get('x-routed-via');
+          await recordProviderEvent('script',{provider:'FreeLLMAPI' + (routedVia ? '/' + routedVia : ''),status:'healthy',scene:index+1});
+          console.log('FreeLLMAPI respondió para la escena ' + (index + 1) + (routedVia ? ' vía ' + routedVia : '') + '.');
+        } else {
+          const body = await response.text();
+          lastError = 'FreeLLMAPI HTTP ' + response.status + ': ' + body.slice(0,500);
+          await recordProviderEvent('script',{provider:'FreeLLMAPI',status:'failed',scene:index+1,error:lastError});
+          console.warn(lastError + '; se probará OpenRouter.');
+          lastError = '';
+          response = null;
+        }
       } catch (error) {
         lastError = error.message;
-        if (apiAttempt === 3) { response = null; break; }
-        console.warn('Conexión OpenRouter: reintento ' + apiAttempt + '/3 para escena ' + (index + 1) + '.');
-        await new Promise(resolve => setTimeout(resolve,3000 * Math.pow(2,apiAttempt - 1)));
-        continue;
+        await recordProviderEvent('script',{provider:'FreeLLMAPI',status:'failed',scene:index+1,error:lastError.slice(0,500)});
+        console.warn('FreeLLMAPI no está disponible: ' + lastError + '. Se probará OpenRouter.');
+        lastError = '';
+        response = null;
       }
-      if (response.ok) break;
-      const body = await response.text();
-      lastError = 'HTTP ' + response.status + ': ' + body.slice(0,700);
-      if (![408,425,429,500,502,503,504].includes(response.status) || apiAttempt === 3) {
-        throw new Error('OpenRouter falló en escena ' + (index + 1) + ': ' + lastError);
+    }
+
+    if (!response || !response.ok) {
+      if (!apiKey) throw new Error('FreeLLMAPI falló y no hay OPENROUTER_API_KEY configurada para el respaldo: ' + lastError);
+      for (let apiAttempt = 1; apiAttempt <= 3; apiAttempt++) {
+        selectedModel = freeTextModel(generationAttempt + apiAttempt - 1);
+        try {
+          response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+            method:'POST',
+            headers:{'Content-Type':'application/json','Authorization':'Bearer ' + apiKey,'HTTP-Referer':'https://github.com/checholuna9-cmd/Video-matuzalem','X-Title':'Documentales bíblicos'},
+            body:JSON.stringify({model:selectedModel,messages:[{role:'user',content:prompt + (lastError ? '\nCorrige este error de validación y devuelve el objeto completo: ' + lastError : '')}],temperature:0.25,max_tokens:5000}),
+            signal:AbortSignal.timeout(60000)
+          });
+        } catch (error) {
+          lastError = error.message;
+          if (apiAttempt === 3) { response = null; break; }
+          console.warn('Conexión OpenRouter: reintento ' + apiAttempt + '/3 para escena ' + (index + 1) + '.');
+          await new Promise(resolve => setTimeout(resolve,3000 * Math.pow(2,apiAttempt - 1)));
+          continue;
+        }
+        if (response.ok) break;
+        const body = await response.text();
+        lastError = 'HTTP ' + response.status + ': ' + body.slice(0,700);
+        if (![408,425,429,500,502,503,504].includes(response.status) || apiAttempt === 3) throw new Error('OpenRouter falló en escena ' + (index + 1) + ': ' + lastError);
+        console.warn('OpenRouter HTTP ' + response.status + ' con modelo ' + selectedModel + '; probando otro modelo gratuito.');
+        const retryDelay=response.status===429?30000*apiAttempt:Math.min(4000*Math.pow(2,apiAttempt-1),20000);
+        await new Promise(resolve=>setTimeout(resolve,retryDelay));
       }
-      console.warn('OpenRouter HTTP ' + response.status + ' con modelo ' + selectedModel + '; probando otro modelo gratuito.');
-      const retryDelay=response.status===429?30000*apiAttempt:Math.min(4000*Math.pow(2,apiAttempt-1),20000);
-      await new Promise(resolve=>setTimeout(resolve,retryDelay));
     }
 
     if (!response || !response.ok) {

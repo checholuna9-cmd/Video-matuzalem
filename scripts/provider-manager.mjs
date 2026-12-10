@@ -42,7 +42,7 @@ export async function withProviderFallback(stage,providers,operation){
 }
 export const providerPolicy={
  paidProvidersAllowed:false,
- text:'OpenRouter free router + explicit free models',
+ text:'FreeLLMAPI optional gateway (explicit free-only confirmation) → OpenRouter free models',
  images:'Agnes primary; OVHcloud SDXL anonymous fallback; reuse checkpoint',
  speech:'Fish Audio / Esqueleto voz only; stop on failure and preserve completed chunks; never switch voices',
  sound:'Local FFmpeg synthesis; no API credits',

@@ -68,15 +68,27 @@ jobs:
       - name: Verificar credenciales obligatorias antes de consumir créditos
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          FREELLMAPI_BASE_URL: ${{ secrets.FREELLMAPI_BASE_URL }}
+          FREELLMAPI_API_KEY: ${{ secrets.FREELLMAPI_API_KEY }}
+          FREELLMAPI_FREE_ONLY_CONFIRMED: ${{ vars.FREELLMAPI_FREE_ONLY_CONFIRMED }}
           AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
           FISH_REFERENCE_ID: ${{ secrets.FISH_REFERENCE_ID }}
         run: |
-          test -n "$OPENROUTER_API_KEY" || { echo 'Falta OPENROUTER_API_KEY'; exit 1; }
+          test -n "$OPENROUTER_API_KEY" || { echo 'Falta OPENROUTER_API_KEY, necesario como respaldo gratuito.'; exit 1; }
+          if [ "$FREELLMAPI_FREE_ONLY_CONFIRMED" = "true" ] && [ -n "$FREELLMAPI_BASE_URL" ] && [ -n "$FREELLMAPI_API_KEY" ]; then
+            echo 'FreeLLMAPI habilitado como proveedor principal; OpenRouter queda como respaldo.'
+          else
+            echo 'FreeLLMAPI no está habilitado; se usará OpenRouter como hasta ahora.'
+          fi
           test -n "$FISH_API_KEY" || { echo 'Falta FISH_API_KEY; no se usará una voz alternativa.'; exit 1; }
       - name: Crear guion y escenas animadas 2D con OpenRouter
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          FREELLMAPI_BASE_URL: ${{ secrets.FREELLMAPI_BASE_URL }}
+          FREELLMAPI_API_KEY: ${{ secrets.FREELLMAPI_API_KEY }}
+          FREELLMAPI_MODEL: ${{ vars.FREELLMAPI_MODEL || 'auto:cheap' }}
+          FREELLMAPI_FREE_ONLY_CONFIRMED: ${{ vars.FREELLMAPI_FREE_ONLY_CONFIRMED }}
           VIDEO_TOPIC: "${{ inputs.tema || 'Los gigantes antes del diluvio: qué dice realmente Génesis 6' }}"
         run: node scripts/generate-episode.mjs
       - name: Instalar FFmpeg
