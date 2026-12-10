@@ -1,6 +1,13 @@
 name: Validate FreeLLMAPI integration
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/gemini-video.yml'
+      - '.github/workflows/validate-freellmapi.yml'
+      - 'FREELLMAPI_INTEGRATION.md'
   pull_request:
     paths:
       - 'scripts/**'
