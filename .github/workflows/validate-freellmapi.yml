@@ -23,5 +23,6 @@ jobs:
         run: |
           node --check scripts/provider-manager.mjs
           node --check scripts/generate-episode.mjs
+          node --check scripts/test-freellmapi.mjs
       - name: Check TypeScript
         run: npx tsc --noEmit
