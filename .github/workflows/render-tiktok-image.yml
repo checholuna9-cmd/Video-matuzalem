@@ -1,6 +1,9 @@
 name: Render TikTok image
 on:
   push:
+    paths:
+      - 'publicaciones/*.svg'
+      - '.github/workflows/render-tiktok-image.yml'
     paths-ignore:
       - 'publicaciones/*.png'
       - 'publicaciones/*.jpg'
@@ -16,36 +19,65 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Render branded IMPARABLE images with real Pexels photos
+      - name: Render branded IMPARABLE images using each SVG's own Pexels photo
         run: |
           npm install sharp
           node <<'NODE'
           const fs = require('fs');
           const sharp = require('sharp');
-          const items = [
-            ['imparable-cada-paso', 'https://images.pexels.com/photos/16532541/pexels-photo-16532541.jpeg'],
-            ['imparable-tu-historia', 'https://images.pexels.com/photos/23973569/pexels-photo-23973569.jpeg'],
-            ['imparable-dios-no-abandona', 'https://images.pexels.com/photos/5091753/pexels-photo-5091753.jpeg'],
-            ['imparable-manana-empieza', 'https://images.pexels.com/photos/5652507/pexels-photo-5652507.jpeg']
+
+          const names = [
+            'imparable-cada-paso',
+            'imparable-tu-historia',
+            'imparable-dios-no-abandona',
+            'imparable-manana-empieza'
           ];
+
           (async () => {
-            for (const [name, photoUrl] of items) {
+            for (const name of names) {
               const svgPath = `publicaciones/${name}.svg`;
-              const response = await fetch(photoUrl);
-              if (!response.ok) throw new Error(`No se pudo descargar la fotografía: ${photoUrl}`);
-              const photo = Buffer.from(await response.arrayBuffer()).toString('base64');
-              let svg = fs.readFileSync(svgPath, 'utf8');
-              svg = svg.replace(photoUrl, 'data:image/jpeg;base64,' + photo);
-              const rendered = sharp(Buffer.from(svg)).resize(1080, 1920, { fit: 'fill' });
-              await rendered.clone().png().toFile(`publicaciones/${name}.png`);
-              await rendered.clone().jpeg({ quality: 90, mozjpeg: true }).toFile(`publicaciones/${name}.jpg`);
+              const svgOriginal = fs.readFileSync(svgPath, 'utf8');
+              const match = svgOriginal.match(/(?:xlink:href|href)="(https:\/\/images\.pexels\.com\/photos\/[^"]+\.jpe?g[^"]*)"/i);
+              if (!match) throw new Error(`No se encontró una URL de foto Pexels en ${svgPath}`);
+
+              const photoUrl = match[1];
+              const response = await fetch(photoUrl, { headers: { 'User-Agent': 'IMPARABLE-image-renderer/1.0' } });
+              if (!response.ok) throw new Error(`Pexels respondió HTTP ${response.status} para ${photoUrl}`);
+              const contentType = response.headers.get('content-type') || '';
+              if (!contentType.includes('image/')) throw new Error(`La URL no devolvió una imagen: ${contentType}`);
+
+              const photoBuffer = Buffer.from(await response.arrayBuffer());
+              if (photoBuffer.length < 30000) throw new Error(`La fotografía descargada es demasiado pequeña (${photoBuffer.length} bytes): ${photoUrl}`);
+
+              const embedded = svgOriginal.replace(photoUrl, `data:${contentType};base64,${photoBuffer.toString('base64')}`);
+              const rendered = sharp(Buffer.from(embedded)).resize(1080, 1920, { fit: 'fill' });
+
+              const pngPath = `publicaciones/${name}.png`;
+              const jpgPath = `publicaciones/${name}.jpg`;
+              await rendered.clone().png().toFile(pngPath);
+              await rendered.clone().jpeg({ quality: 90, mozjpeg: true }).toFile(jpgPath);
+
+              const pngSize = fs.statSync(pngPath).size;
+              const jpgSize = fs.statSync(jpgPath).size;
+              if (pngSize < 150000 || jpgSize < 80000) {
+                throw new Error(`La imagen renderizada parece no contener la fotografía: ${name} (PNG ${pngSize} bytes, JPG ${jpgSize} bytes)`);
+              }
+
+              const metadata = await sharp(jpgPath).metadata();
+              if (metadata.width !== 1080 || metadata.height !== 1920) {
+                throw new Error(`Dimensiones incorrectas en ${jpgPath}: ${metadata.width}x${metadata.height}`);
+              }
+              console.log(`OK ${name}: foto Pexels incrustada, 1080x1920, PNG ${pngSize} bytes, JPG ${jpgSize} bytes`);
             }
-          })().catch(e => { console.error(e); process.exit(1); });
+          })().catch(error => {
+            console.error(error);
+            process.exit(1);
+          });
           NODE
       - name: Commit rendered PNG and JPEG files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add publicaciones/imparable-cada-paso.png publicaciones/imparable-cada-paso.jpg publicaciones/imparable-tu-historia.png publicaciones/imparable-tu-historia.jpg publicaciones/imparable-dios-no-abandona.png publicaciones/imparable-dios-no-abandona.jpg publicaciones/imparable-manana-empieza.png publicaciones/imparable-manana-empieza.jpg
-          git diff --cached --quiet || git commit -m "Render four branded IMPARABLE TikTok posts"
+          git diff --cached --quiet || git commit -m "Fix and validate real-photo TikTok renders"
           git push
