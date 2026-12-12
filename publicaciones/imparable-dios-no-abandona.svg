@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1920" viewBox="0 0 1080 1920">
-  <title>IMPARABLE — Mi fuerza y mi escudo</title>
+  <title>IMPARABLE — Dios sostiene tus pasos</title>
   <defs>
     <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#000" stop-opacity="0.02"/>
@@ -8,10 +8,10 @@
       <stop offset="1" stop-color="#000" stop-opacity="0.58"/>
     </linearGradient>
   </defs>
-  <image x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice" xlink:href="https://images.pexels.com/photos/18170636/pexels-photo-18170636.jpeg"/>
+  <image x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice" xlink:href="https://images.pexels.com/photos/34955053/pexels-photo-34955053.jpeg?cs=srgb&dl=pexels-meliksah-kama-847804713-34955053.jpg&fm=jpg"/>
   <rect width="1080" height="1920" fill="url(#shade)"/>
-  <text x="540" y="1275" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="400">El Señor es mi fuerza</text>
-  <text x="540" y="1345" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="400">y mi escudo.</text>
-  <text x="540" y="1415" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="400">Salmo 28:7</text>
+  <text x="540" y="1275" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="400">Dios renueva tus fuerzas</text>
+  <text x="540" y="1345" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="400">cuando confías en Él.</text>
+  <text x="540" y="1415" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="400">Isaías 40:31</text>
   <text x="540" y="1815" text-anchor="middle" fill="#fff" opacity="0.78" font-family="Arial, Helvetica, sans-serif" font-size="23" letter-spacing="5" font-weight="400">IMPARABLE</text>
 </svg>
